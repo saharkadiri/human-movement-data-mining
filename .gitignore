@@ -26,3 +26,6 @@ data/features/*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# the personal notebook
+notebooks/00_sandbox_personal.ipynb
