@@ -2,83 +2,49 @@
 
 ## Configuration
 
-The mounted processed dataset is selected through `DATA_DIR`. Set it to the mount directory rather than to a personal hard-coded path:
+Set `DATA_DIR` to the mounted processed-dataset directory. Do not hard-code a personal machine path and do not commit dataset files to Git.
 
 ```bash
 export DATA_DIR=/path/to/mounted/processed-dataset
 ```
 
-Windows users may set `DATA_DIR` in their Python environment or notebook session. The implementation does not require rclone or a Google Drive package.
+The loader accepts either `DATA_DIR/{sensors,activity_labels,metadata}` or `DATA_DIR/processed/{sensors,activity_labels,metadata}`.
 
-A valid mount has either of these layouts:
+## Dataset files and real IMU channels
 
-```text
-$DATA_DIR/
-├── sensors/<participant>/<trial>_exo_processed.csv
-├── activity_labels/<participant>/
-├── metadata/trial_manifest.csv
-└── windowed_sensors.npy              # optional existing outputs
-```
+The supplied dataset read-me describes real exoskeleton measurements in `exo.csv` and simulated signals separately in `exo_sim.csv` / `imu_sim.csv`. The selected predictor channels are the real thigh, shank, and foot IMU accelerometer and gyroscope axes for both sides. Joint variables, insole variables, participant IDs, trial IDs, and activity IDs are not predictors.
 
-or the processed dataset may be below:
-
-```text
-$DATA_DIR/processed/{sensors,activity_labels,metadata}
-```
+Sensor files are discovered by the documented exoskeleton suffixes (`_exo.csv`, `_exo_processed.csv`). Activity files are matched using the documented `<subject>_<task>_activity_flag.csv` naming convention, with a cautious fallback search.
 
 ## Loading
 
-`src/io.py` automatically discovers participant directories, trial sensor CSV files, and matching activity-label CSV files. `discover_participants()` and `discover_trials()` return inventory metadata. `load_recordings()` streams recordings through an iterator, while `load_recording()` loads one sensor and optional label frame. The trial identifier is derived from the actual `<participant>_<trial>_exo_processed.csv` naming convention and can be enriched from `metadata/trial_manifest.csv`.
-
-## Real IMU channel selection
-
-`src/preprocessing.py` selects only exact real-signal channels matching thigh/shank/foot, left/right, accelerometer/gyroscope, and x/y/z. It excludes simulated signals, joints, torque, moment, and insole channels. Participant, trial, and activity identifiers are never predictor channels.
+`src/io.py` provides `get_data_dir`, `processed_root`, `discover_participants`, `discover_trials`, `load_recording`, and `load_recordings`. Each loaded recording retains participant and trial identifiers and keeps the sensor frame separate from the activity-flag frame.
 
 ## Missing-value policy
 
-The report separates missing counts, missing percentages, invalid/nonnumeric values, unusable channels, and interpolation decisions. Processed real IMU channels may receive linear interpolation for gaps of at most 2 samples. A completely unusable channel is logged and excluded. Existing data is not deleted merely because an unrelated exoskeleton column has missing values. This policy follows the observed EPIC processed-data report and remains reproducible in the notebooks.
+Only selected real IMU channels are preprocessed. Nonnumeric sensor values are converted to missing values. Linear interpolation is applied only to complete internal gaps of at most two samples. Longer gaps and edge gaps remain missing; any window containing non-finite sensor values is rejected and counted. Missing left/right activity flags remain unknown rather than being converted to inactive.
 
 ## Windowing
 
-The proposed and default parameters are:
+The dataset read-me documents the real exoskeleton sensor data at 200 Hz. The project workspace proposes approximately 2-second windows with 50% overlap, so the documented default is 400 samples with a 200-sample step. The sampling rate is estimated from a supported time column when possible; otherwise, the documented 200 Hz rate is recorded as a fallback.
 
-- Sampling frequency: 200 Hz, verified from the sensor `time` column when available.
-- Duration: 2 seconds.
-- Window: 400 samples.
-- Overlap: 50%.
-- Step: 200 samples.
-
-A 2000-sample (10-second) recording therefore produces `floor((2000-400)/200)+1 = 9` complete windows. Complete windows start at 0, 200, ..., 1600. Windows never cross participant or trial boundaries and are discarded if they contain mixed activity labels or non-finite samples. Incomplete tails are discarded consistently.
+A 2,000-sample recording at 200 Hz produces nine complete windows, starting at samples 0, 200, ..., 1,600. Windows never cross participant or trial boundaries. Incomplete tails are discarded.
 
 ## Outputs
 
-Windowing writes:
+- `windowed_sensors.npy`: `(n_windows, window_size, n_real_imu_channels)`
+- `windowed_labels.csv`: `activity_label`, `left_active`, `right_active`
+- `windowed_metadata.csv`: window ID, participant ID, trial ID, activity ID/label, sample bounds, duration, sampling frequency, and channel order
 
-```text
-windowed_sensors.npy       # shape (n_windows, 400, n_real_imu_channels)
-windowed_labels.csv        # window-level activity fields
-windowed_metadata.csv      # window_id, participant_id, trial_id, activity_id,
-                           # activity_label, start/end samples, duration, frequency
-```
+The metadata and labels row order corresponds exactly to the first dimension of the NumPy array.
 
-Members B and C consume the array and metadata together. Channel order is recorded for reproducibility.
+## Existing outputs
 
-## Existing-output safety
+The notebook does not overwrite existing outputs by default. Existing files are reused only if all three files exist and pass structural and compatibility checks. Set `FORCE_REGENERATE = True` only after the team explicitly authorizes regeneration.
 
-The notebooks set `FORCE_REGENERATE = False`. If all three expected files already exist, generation is skipped and a clear message is printed. Existing outputs are inspected for shape, window count, 3-D dimensions, channel count, and required metadata fields. Set `FORCE_REGENERATE = True` only to authorize explicit regeneration.
-
-## Running notebooks
-
-From the repository root:
+## Running tests and notebooks
 
 ```bash
-export DATA_DIR=/path/to/mounted/processed-dataset
-.venv/bin/python -m jupyter notebook notebooks/01_data_inventory.ipynb
-.venv/bin/python -m jupyter notebook notebooks/02_quality_checks.ipynb
-```
-
-Jupyter can also be started with:
-
-```bash
-.venv/bin/python -m jupyter notebook
+python -m pytest -q
+python -m jupyter notebook
 ```
