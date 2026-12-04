@@ -45,3 +45,17 @@ Dataset files are stored separately and are not committed to this repository.
 
 Git and GitHub are used for version control, collaboration, and code review.
 
+
+## Phase 2 data loading and windowing
+
+Configure the mounted processed dataset with `DATA_DIR`; do not place dataset files in Git:
+
+```bash
+export DATA_DIR=/path/to/mounted/processed-dataset
+.venv/bin/python -m pytest -q
+.venv/bin/python -m jupyter notebook
+```
+
+Reusable APIs are provided in `src/io.py`, `src/preprocessing.py`, and `src/windowing.py`. The default proposed window parameters are 200 Hz, 400 samples (2 seconds), 50% overlap, and a 200-sample step. Generated arrays have shape `(n_windows, 400, n_real_imu_channels)` and are paired with label and metadata CSV tables.
+
+The legacy mounted window files use an outdated schema. The quality notebook audits every recording and writes a new set locally under `data/processed/windowed_v2/`; mounted source and root-level legacy outputs are preserved. Set `FORCE_REGENERATE = True` explicitly to create or replace only that local versioned set. See [docs/data_access.md](docs/data_access.md) and [docs/decisions.md](docs/decisions.md).
