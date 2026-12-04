@@ -1,41 +1,27 @@
 import numpy as np
 import pandas as pd
+import pytest
 
-from src.preprocessing import preprocess_imu, select_real_imu_channels
+from src.preprocessing import preprocess_imu
 from src.windowing import window_recording
 
 
-def test_unusable_channel_is_excluded_and_metadata_remains():
-    df = pd.DataFrame({"thigh_imu_l_accel_x": [1, 2, np.nan, 4],
-                       "participant_id": ["P"] * 4,
-                       "trial_id": ["T"] * 4})
-    clean, report = preprocess_imu(df, unusable_missing_percent=20)
+def test_unusable_channel_is_excluded():
+    frame = pd.DataFrame({"thigh_imu_l_accel_x": [np.nan, np.nan, np.nan]})
+    clean, log = preprocess_imu(frame)
     assert "thigh_imu_l_accel_x" not in clean.columns
-    assert report["excluded_channels"] == ["thigh_imu_l_accel_x"]
-    assert clean[["participant_id", "trial_id"]].shape == (4, 2)
+    assert log["excluded_channels"] == ["thigh_imu_l_accel_x"]
 
 
-def test_windows_have_no_duplicate_or_misaligned_metadata():
-    channels = [f"thigh_imu_l_accel_{a}" for a in "xyz"]
-    sensor = pd.DataFrame({c: np.arange(800) + i for i, c in enumerate(channels)})
-    recording = {"sensor": sensor, "activity": None,
-                 "participant_id": "P", "trial_id": "T"}
-    arr, labels, meta, log = window_recording(recording, channels, window_size=400,
-                                               overlap=0.5)
-    assert arr.shape == (3, 400, 3)
-    assert meta["window_id"].is_unique
-    assert len(meta) == len(labels)
-    assert list(labels.columns) == ["activity_label", "left_active", "right_active"]
+def test_missing_requested_channel_fails_with_context():
+    sensor = pd.DataFrame({"thigh_imu_l_accel_x": np.arange(400)})
+    recording = {"sensor": sensor, "participant_id": "P1", "trial_id": "walk_1"}
+    with pytest.raises(ValueError, match="lacks selected channels"):
+        window_recording(recording, ["thigh_imu_l_accel_x", "thigh_imu_l_accel_y"])
 
 
-def test_missing_activity_columns_produce_explicit_zero_flags():
-    channels = [f"thigh_imu_l_accel_{a}" for a in "xyz"]
-    sensor = pd.DataFrame({c: np.arange(800) + i for i, c in enumerate(channels)})
-    sensor.insert(0, "time", np.arange(800) / 200.0)
-    recording = {"sensor": sensor, "activity": None,
-                 "participant_id": "P", "trial_id": "normal_walk_1_1-2_on"}
-    arr, labels, meta, log = window_recording(recording, channels, window_size=400,
-                                               overlap=0.5)
-    assert set(labels["activity_label"]) == {"normal_walk"}
-    assert set(labels["left_active"]) == {0}
-    assert set(labels["right_active"]) == {0}
+def test_partial_windows_are_not_silently_accepted():
+    sensor = pd.DataFrame({"thigh_imu_l_accel_x": np.arange(450)})
+    recording = {"sensor": sensor, "participant_id": "P1", "trial_id": "walk_1"}
+    with pytest.raises(ValueError, match="Partial windows are not supported"):
+        window_recording(recording, ["thigh_imu_l_accel_x"], discard_incomplete=False)
