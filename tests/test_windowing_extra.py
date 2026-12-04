@@ -28,7 +28,7 @@ def test_windows_have_no_duplicate_or_misaligned_metadata():
     assert list(labels.columns) == ["activity_label", "left_active", "right_active"]
 
 
-def test_missing_activity_columns_produce_explicit_zero_flags():
+def test_missing_activity_columns_remain_unlabeled():
     channels = [f"thigh_imu_l_accel_{a}" for a in "xyz"]
     sensor = pd.DataFrame({c: np.arange(800) + i for i, c in enumerate(channels)})
     sensor.insert(0, "time", np.arange(800) / 200.0)
@@ -37,5 +37,5 @@ def test_missing_activity_columns_produce_explicit_zero_flags():
     arr, labels, meta, log = window_recording(recording, channels, window_size=400,
                                                overlap=0.5)
     assert set(labels["activity_label"]) == {"normal_walk"}
-    assert set(labels["left_active"]) == {0}
-    assert set(labels["right_active"]) == {0}
+    assert labels["left_active"].isna().all()
+    assert labels["right_active"].isna().all()

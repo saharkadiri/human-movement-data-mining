@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import glob
 import os
 from pathlib import Path
 from typing import Iterable, Iterator, Optional
@@ -50,8 +49,8 @@ def discover_trials(participant_id: str,
     if manifest.is_file():
         try:
             manifest_rows = pd.read_csv(manifest)
-        except Exception as exc:
-            print(f"Warning: could not read trial manifest {manifest}: {exc}")
+        except (OSError, pd.errors.ParserError, UnicodeDecodeError) as exc:
+            raise ValueError(f"Could not read trial manifest {manifest}: {exc}") from exc
 
     recordings = []
     for path in sorted(participant_dir.glob("*.csv")):
@@ -68,6 +67,11 @@ def discover_trials(participant_id: str,
         activity_path = root / "activity_labels" / participant_id / f"{participant_id}_{trial_id}_activity_flag_processed.csv"
         if not activity_path.is_file():
             candidates = list((root / "activity_labels" / participant_id).glob(f"*{trial_id}*activity*.csv")) if (root / "activity_labels" / participant_id).is_dir() else []
+            if len(candidates) > 1:
+                raise ValueError(
+                    f"Ambiguous activity-label files for {participant_id}/{trial_id}: "
+                    f"{[str(path) for path in candidates]}"
+                )
             activity_path = candidates[0] if candidates else None
 
         metadata = {"participant_id": participant_id, "trial_id": trial_id,
@@ -108,7 +112,7 @@ def load_recording(recording: dict, nrows: Optional[int] = None) -> dict:
         if activity_path.is_file():
             activity = read_sensor_csv(activity_path, nrows=nrows)
         else:
-            print(f"Warning: activity-label file was listed but not found: {activity_path}")
+            raise FileNotFoundError(f"Activity-label file not found: {activity_path}")
     return {**recording, "sensor": sensor, "activity": activity,
             "participant_id": recording["participant_id"],
             "trial_id": recording["trial_id"]}
