@@ -10,7 +10,7 @@ Feature extraction converts each fixed-length IMU window into a row suitable for
 
 For every real IMU channel, the time-domain extractor calculates mean, population standard deviation, minimum, maximum, range, and RMS. These 216 channel statistics are accompanied by magnitude statistics for six complete left/right thigh, shank, and foot acceleration triads (36 magnitude statistics) and pairwise x-y, x-z, and y-z acceleration correlations (18 columns). The time-domain section therefore has 270 columns.
 
-The frequency-domain extractor calculates dominant non-DC frequency, one-sided Parseval spectral energy, and spectral entropy for each of the 36 channels. This adds 108 columns. The resulting `features_v1.csv` has **378 predictor columns** and 392 columns overall, including metadata and annotations.
+The frequency-domain extractor calculates dominant non-DC frequency, one-sided Parseval spectral energy, and Shannon spectral entropy (bits) for each of the 36 channels. This adds 108 columns. The resulting `features_v1.csv` has **378 predictor columns** and 392 columns overall, including metadata and annotations.
 
 ## Record fields and missing values
 
@@ -20,4 +20,4 @@ The generated dataset has only **2 missing values**, both in right-foot accelera
 
 ## Limitations
 
-Features do not cross window, participant, or trial boundaries. Units remain those of the processed sensor signals except for the documented frequency and dimensionless entropy/correlation interpretations. Any exclusion or later imputation of problematic columns must be recorded and performed without leakage.
+Features do not cross window, participant, or trial boundaries. Sensor-derived units remain those of the processed signals; dominant frequency is in Hz, spectral entropy in bits, and correlations are dimensionless. Any exclusion or later imputation of problematic columns must be recorded and performed without leakage.
