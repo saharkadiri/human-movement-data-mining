@@ -77,9 +77,9 @@ For each of the 36 real IMU channels, the extraction generates:
 
 - `_dominant_frequency`: frequency bin with the largest non-DC magnitude, in Hz
 - `_spectral_energy`: one-sided Parseval spectral energy; the implementation returns the sum of squared sample values
-- `_spectral_entropy`: normalized spectral entropy of the one-sided power distribution, in bits
+- `_spectral_entropy`: Shannon spectral entropy of the one-sided power distribution, in bits, calculated as `-sum(p * log2(p))`
 
-Spectral energy retains the squared units of the source signal. Spectral entropy is dimensionless and is 0 for a zero-power or single-bin spectrum under the implementation. DC is included in energy and entropy but excluded from dominant-frequency selection. A constant or zero signal has dominant frequency 0 Hz. These three families produce 108 columns.
+Spectral energy retains the squared units of the source signal. Spectral entropy is not normalized to the range [0, 1]; it is 0 for a zero-power or single-bin spectrum under the implementation. DC is included in energy and entropy but excluded from dominant-frequency selection. A constant or zero signal has dominant frequency 0 Hz. These three families produce 108 columns.
 
 ## Missing-value policy
 
@@ -97,5 +97,5 @@ No predictor column is constant across the dataset. No duplicate column names or
 - Features are computed independently within fixed 400-sample windows and do not cross windows, participants, or trials.
 - Window metadata and labels are preserved for grouping and participant/trial analysis but must remain excluded from predictors.
 - Sampling-frequency metadata is approximately 200 Hz; the extraction uses measured per-window frequency values for the FFT dominant-frequency calculation.
-- Spectral units and axis units are source-sensor units, except dominant frequency and spectral entropy as described above.
+- Sensor-derived feature units follow the source-sensor units; dominant frequency is in Hz and spectral entropy is in bits.
 - Feature dictionary entries do not imply a model is selected; data-derived preprocessing decisions such as imputation and scaling must occur within the documented leakage-safe evaluation protocol.
