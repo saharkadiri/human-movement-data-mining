@@ -59,3 +59,13 @@ export DATA_DIR=/path/to/mounted/processed-dataset
 Reusable APIs are provided in `src/io.py`, `src/preprocessing.py`, and `src/windowing.py`. The default proposed window parameters are 200 Hz, 400 samples (2 seconds), 50% overlap, and a 200-sample step. Generated arrays have shape `(n_windows, 400, n_real_imu_channels)` and are paired with label and metadata CSV tables.
 
 The legacy mounted window files use an outdated schema. The quality notebook audits every recording and writes a new set locally under `data/processed/windowed_v2/`; mounted source and root-level legacy outputs are preserved. Set `FORCE_REGENERATE = True` explicitly to create or replace only that local versioned set. See [docs/data_access.md](docs/data_access.md) and [docs/decisions.md](docs/decisions.md).
+
+## Phase 2 evaluation protocol
+
+Participant-independent internal model evaluation uses nested participant-based cross-validation on the Phase1And2 feature data. The current processed feature dataset contains 15 eligible participants and 168 trials (947 participant/trial combinations). The outer LOPO strategy in `src/splitting.py` creates 15 folds, holding out exactly one participant in each fold.
+
+Within each outer training partition, `src/splitting.py` uses 5-fold `GroupKFold` by `participant_id`. Model and hyperparameter choices are made only from the 14 outer-training participants. The outer held-out participant is absent from all inner training and validation data. Preprocessing, imputation, scaling, and feature selection must therefore be performed inside each pipeline/fold.
+
+The Phase3 validation dataset is excluded from internal development and remains untouched until final external validation. Phase3 must not influence feature selection, imputation statistics, model choice, or hyperparameters.
+
+See [docs/evaluation_protocol.md](docs/evaluation_protocol.md) for the full protocol and leakage rules.
