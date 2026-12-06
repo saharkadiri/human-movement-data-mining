@@ -69,3 +69,15 @@ Within each outer training partition, `src/splitting.py` uses 5-fold `GroupKFold
 The Phase3 validation dataset is excluded from internal development and remains untouched until final external validation. Phase3 must not influence feature selection, imputation statistics, model choice, or hyperparameters.
 
 See [docs/evaluation_protocol.md](docs/evaluation_protocol.md) for the full protocol and leakage rules.
+
+## Phase 3 classification
+
+The participant-independent classification pipeline uses the existing `features_v1.csv`, with nested Leave-One-Participant-Out evaluation and participant-grouped inner validation. Run the harness check and models from the repository root:
+
+```bash
+.venv/bin/python -m src.models --model dummy
+.venv/bin/python -m src.models --model lr
+.venv/bin/python -m src.models --model rf
+```
+
+The saved predictions and metrics are written to `results/tables/`. Open and run [notebooks/04_classification.ipynb](notebooks/04_classification.ipynb) to regenerate summary tables and confusion matrices under `results/figures/`. See [docs/evaluation_protocol.md](docs/evaluation_protocol.md) and [docs/handoff_A.md](docs/handoff_A.md) for details.
