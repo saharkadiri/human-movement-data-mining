@@ -19,7 +19,7 @@ Silhouette compares how close a sample is to its own cluster with how far it is 
 
 ### How the curve changes and how to read it
 
-The mean is highest for K=4 (**0.2255**) and close for K=5 (**0.2223**). It falls sharply from K=5 to K=6 (**0.1234**), then remains lower for K=7–12 (about **0.109–0.123**) with a small increase at K=11–12. This indicates that K=4 and K=5 gave better cohesion/separation according to this score than the larger tested K values. The modest absolute values and the feature-space nature of the measure mean this does not establish that four or five real activities exist.
+The current mean is highest for K=4 (**0.2256**) and close for K=5 (**0.2223**). It falls sharply from K=5 to K=6 (**0.1233**), then remains lower for K=7–12 (about **0.108–0.123**) with a small increase at K=11–12. This indicates that K=4 and K=5 gave better cohesion/separation according to this score than the larger tested K values. The modest absolute values and the feature-space nature of the measure mean this does not establish that four or five real activities exist.
 
 Every fold independently chose the K with the best valid Silhouette score on its training participants. K=4 was selected for 14 folds and K=5 for the BT11 fold. The global curve is therefore **descriptive** and is not the single K used to evaluate all held-out participants.
 
