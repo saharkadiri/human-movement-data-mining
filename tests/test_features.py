@@ -56,6 +56,35 @@ def test_axis_correlations_known_relationships_and_constant_edge():
     assert np.isnan(edge["acc_x_corr_acc_z"])
 
 
+def test_axis_correlations_return_nan_when_first_or_second_axis_is_constant():
+    varying = np.arange(31, dtype=np.float64)
+    other_varying = np.square(varying)
+
+    constant_first = calculate_axis_correlations(
+        np.full(31, 0.1), varying, other_varying
+    )
+    assert np.isnan(constant_first["acc_x_corr_acc_y"])
+    assert np.isnan(constant_first["acc_x_corr_acc_z"])
+
+    constant_second = calculate_axis_correlations(
+        varying, np.full(31, 0.3), other_varying
+    )
+    assert np.isnan(constant_second["acc_x_corr_acc_y"])
+    assert np.isnan(constant_second["acc_y_corr_acc_z"])
+
+
+def test_axis_correlations_return_nan_for_distinct_constant_float_axes():
+    result = calculate_axis_correlations(
+        np.full(31, 0.1),
+        np.full(31, 0.3),
+        np.arange(31, dtype=np.float64),
+    )
+
+    assert np.isnan(result["acc_x_corr_acc_y"])
+    assert np.isnan(result["acc_x_corr_acc_z"])
+    assert np.isnan(result["acc_y_corr_acc_z"])
+
+
 def test_window_extraction_includes_magnitudes_metadata_and_axis_grouping():
     channels = [
         "thigh_imu_l_accel_x",
