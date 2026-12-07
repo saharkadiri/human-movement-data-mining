@@ -61,16 +61,18 @@ This accounts for the omitted negative-frequency terms.
 - **Dominant frequency:** the largest magnitude among non-DC bins, mapped to
   its frequency using the corresponding window's `fs`. If there is no
   non-DC signal content, the result is `0.0`.
-- **Spectral energy:** sum of the weighted one-sided squared magnitudes divided
-  by `N**2`. By Parseval's identity, this is the signal's mean-square value,
-  including any DC component.
+- **Spectral energy:** the weighted one-sided squared magnitudes are scaled
+  according to Parseval's identity to equal `sum(x[n]**2)` for the window,
+  including its DC component. This is the sum of squared samples, not the
+  mean-square value; its units are the squared source-signal units.
 - **Spectral entropy:** Shannon entropy in bits of the same normalized
   one-sided power distribution, including DC. Zero-probability bins contribute
   zero; a zero-power signal returns `0.0`.
 
 No detrending or spectral window/taper is applied. These choices keep the
-features tied directly to the samples provided in each window and make energy
-values comparable under the documented mean-square convention.
+features tied directly to the samples provided in each window. Because the
+current windows all have a fixed 400-sample length, the sum-of-squares feature
+uses the same sample-count convention across rows.
 
 ## Integration and predictor separation
 
@@ -92,7 +94,7 @@ automatically create or overwrite a dataset file.
 
 Added tests cover:
 
-- A bin-aligned 2 Hz sine wave and its expected mean-square energy.
+- A bin-aligned 2 Hz sine wave and its expected sum-of-squares energy.
 - Zero and constant/DC signals.
 - Concentrated versus distributed spectral power and entropy.
 - Independent processing of multiple channels and windows, including
