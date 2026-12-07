@@ -16,7 +16,7 @@ The frequency-domain extractor calculates dominant non-DC frequency, one-sided P
 
 `window_id`, participant/trial identifiers, sample/time metadata, sampling frequency, window index, and sensor channel order are retained separately. `activity_label`, `left_active`, and `right_active` are retained as target/annotation fields; `activity_label` is deduplicated when present in both metadata and labels. None of these fields is included as a predictor.
 
-The generated dataset has only **2 missing values**, both in right-foot acceleration correlations for window `BT10_lift_weight_2_1_0lbs-l-l_on_000008`. The Y-axis is constant in that window, making its Pearson correlation with the X and Z axes undefined. The implementation correctly preserves these values as `NaN`; no extraction-time zero replacement or imputation is performed. PCA or machine-learning pipelines must impute inside fitted training partitions.
+The current generated dataset has **3 missing values**, all in right-foot acceleration correlations for window `BT10_lift_weight_2_1_0lbs-l-l_on_000008`. The right-foot X, Y, and Z axes are each constant in that window, so all three Pearson correlations are undefined. The implementation correctly preserves these values as `NaN`; no extraction-time zero replacement or imputation is performed. PCA or machine-learning pipelines must impute inside fitted training partitions.
 
 ## Limitations
 

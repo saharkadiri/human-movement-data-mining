@@ -50,12 +50,13 @@ This prevents participant, trial, window, timing, and label identifiers from bec
 
 ## Missing values and preprocessing
 
-The feature CSV has two missing values, both in predictor correlation columns:
+The current feature CSV has three missing values, all in predictor correlation columns from the same window:
 
 - `foot_imu_r_accel_x_corr_foot_imu_r_accel_y`
+- `foot_imu_r_accel_x_corr_foot_imu_r_accel_z`
 - `foot_imu_r_accel_y_corr_foot_imu_r_accel_z`
 
-They are valid undefined correlation values in windows with zero or undefined variance. The original feature CSV is not modified.
+They are valid undefined correlation values for window `BT10_lift_weight_2_1_0lbs-l-l_on_000008` (`window_index = 8394`), where the right-foot X, Y, and Z acceleration axes are constant. The original feature CSV is not modified.
 
 `src/model_selection.py` includes `SimpleImputer(strategy="median")` in each scikit-learn pipeline. The imputer is fitted only on inner-training data during model selection and on complete outer-training data when the selected pipeline is refitted. It is never fitted on inner validation, outer test data, or the complete feature dataset. Optional scaling is also confined to the pipeline training fold.
 
