@@ -1,0 +1,5 @@
+,thigh_imu_l_accel_magnitude_rms,thigh_imu_r_accel_magnitude_rms,foot_imu_l_accel_magnitude_rms,foot_imu_r_accel_magnitude_rms
+thigh_imu_l_accel_magnitude_rms,1.0,0.9843641283856153,0.7046865063781431,0.7096237167167929
+thigh_imu_r_accel_magnitude_rms,0.9843641283856153,1.0,0.7043185378893108,0.7189669135681104
+foot_imu_l_accel_magnitude_rms,0.7046865063781431,0.7043185378893108,1.0,0.941876512560014
+foot_imu_r_accel_magnitude_rms,0.7096237167167929,0.7189669135681104,0.941876512560014,1.0
