@@ -15,7 +15,7 @@ The clustering protocol is based on the documented Leave-One-Participant-Out (LO
 For each fold, the notebook:
 
 1. Replaces non-finite feature values with missing values and reports missingness.
-2. Fits a median `SimpleImputer` on the training participants and transforms the held-out participant with that fitted imputer. The feature dictionary documents two undefined correlation values.
+2. Fits a median `SimpleImputer` on the training participants and transforms the held-out participant with that fitted imputer. The current feature file contains three undefined correlation values in one right-foot window; these remain missing in the source data and are imputed only inside each training fold.
 3. Fits a `StandardScaler` on the imputed training features and applies it to the held-out participant without refitting.
 4. Samples up to 2,000 training rows for Silhouette evaluation with a fixed seed and near-equal allocation by participant. Participants with fewer available rows contribute all their rows, and remaining sample capacity is redistributed across participants with rows left. The same sampled rows and precomputed pairwise distances are used across K values within each fold.
 5. Fits K-means on all scaled training-participant rows for every K in `[4, 5, 6, 7, 8, 9, 10, 11, 12]`. Initialization is `k-means++`, `n_init=10`, and `random_state=42`. Invalid Silhouette cases are recorded with a status rather than treated as valid scores.
@@ -28,7 +28,7 @@ This separation prevents validation-participant data from affecting imputation, 
 
 The notebook aggregates the training-fold Silhouette scores for each K and plots their means with fold standard-deviation error bars. This global table and plot are descriptive only. The notebook does **not** choose one global K: each fold selects its own K from its own training-fold scores, without using held-out features or labels.
 
-For the current data, the global mean Silhouette is highest for K=4 (about 0.2255), followed by K=5 (about 0.2223). K=4 is selected in 14 folds; K=5 is selected for held-out participant BT11. Silhouette describes cluster cohesion and separation. It does not show that K is optimal for activity recognition.
+For the current results, the global mean Silhouette is highest for K=4 (about 0.2256), followed by K=5 (about 0.2223). K=4 is selected in 14 folds; K=5 is selected for held-out participant BT11. Silhouette describes cluster cohesion and separation. It does not show that K is optimal for activity recognition.
 
 ## External comparison with activity labels
 

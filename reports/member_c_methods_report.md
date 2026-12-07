@@ -19,7 +19,9 @@ Neither workflow treats cluster IDs or association rules as activity predictions
 
 The clustering notebook selects **378 numerical movement predictors** using the project's predictor-selection helper. Participant and trial IDs, `activity_label`, timestamps, window identifiers, and annotation/metadata columns are excluded from the clustering matrix. The activity label is kept aside for external comparison only.
 
-Two undefined acceleration-axis correlations are missing in the dataset. For every LOPO fold:
+The predictors combine time- and frequency-domain summaries: 216 statistics over 36 real IMU channels, 36 statistics over six acceleration-magnitude triads, 18 acceleration-axis correlations, and 108 frequency-domain features (three per channel). The frequency features are dominant non-DC frequency in Hz, spectral energy as the **sum of squared samples** for a window, and Shannon spectral entropy in bits. The 400-sample windows use their measured sampling frequency (approximately 200 Hz) when mapping FFT bins to frequency. Further implementation details are in [`docs/feature_dictionary.md`](../docs/feature_dictionary.md) and [`docs/FFT_IMPLEMENTATION_REPORT.md`](../docs/FFT_IMPLEMENTATION_REPORT.md).
+
+Three undefined acceleration-axis correlations are missing in one right-foot window: the X, Y, and Z axes are each constant, so all three pairwise correlations are undefined. For every LOPO fold:
 
 1. A median `SimpleImputer` is fitted on that fold's 14 training participants.
 2. The fitted imputer transforms both the training and held-out features.
@@ -48,7 +50,7 @@ For each K in every fold, Silhouette is calculated on the sampled training windo
 
 Current results:
 
-- The mean Silhouette across folds is highest at **K=4: 0.2255**, followed by **K=5: 0.2223**. All nine K values had valid scores in all 15 folds.
+- The current mean Silhouette across folds is highest at **K=4: 0.2256**, followed by **K=5: 0.2223**. All nine K values had valid scores in all 15 folds.
 - Fold-specific selection chose **K=4 in 14 folds** and **K=5 in one fold** (held-out participant BT11).
 - Global mean Silhouette is descriptive only; it is not used as a single K for evaluating every participant.
 

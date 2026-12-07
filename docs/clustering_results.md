@@ -2,6 +2,8 @@
 
 This note describes the files produced by [`notebooks/06_clustering.ipynb`](../notebooks/06_clustering.ipynb) from `data/features/features_v1.csv`. The reported values below are from the current 14,504-row feature dataset and the notebook's 15-fold participant-level LOPO evaluation. Each fold selects its own K using its training Silhouette scores. Re-run the notebook to regenerate the output files.
 
+The latest run reports three undefined right-foot acceleration correlation features in one window. They remain unchanged in the source CSV and are median-imputed using only each fold's training participants before scaling and clustering.
+
 ## Output files
 
 ### Silhouette-versus-K table
@@ -21,15 +23,15 @@ Current mean Silhouette scores:
 
 | K | Mean Silhouette |
 | ---: | ---: |
-| 4 | 0.225547 |
-| 5 | 0.222281 |
-| 6 | 0.123391 |
-| 7 | 0.122404 |
-| 8 | 0.109747 |
-| 9 | 0.109189 |
-| 10 | 0.108929 |
-| 11 | 0.111809 |
-| 12 | 0.113374 |
+| 4 | 0.225567 |
+| 5 | 0.222286 |
+| 6 | 0.123308 |
+| 7 | 0.122756 |
+| 8 | 0.110010 |
+| 9 | 0.109427 |
+| 10 | 0.108313 |
+| 11 | 0.111647 |
+| 12 | 0.114289 |
 
 K=4 has the highest global mean score, with K=5 close behind. The fold-specific selections are listed in `clustering_selected_k_by_fold.csv`; K=4 was selected for 14 participants and K=5 for BT11. Silhouette scores are unsupervised partition diagnostics, not evidence of the best activity-recognition model.
 
@@ -44,21 +46,21 @@ The first file records every tested K and its training Silhouette score/status f
 
 | Held-out participant | Selected K | Selected training Silhouette |
 | --- | ---: | ---: |
-| BT01 | 4 | 0.224155 |
-| BT02 | 4 | 0.223488 |
-| BT03 | 4 | 0.224139 |
-| BT06 | 4 | 0.221526 |
-| BT07 | 4 | 0.225001 |
-| BT08 | 4 | 0.225361 |
-| BT09 | 4 | 0.223291 |
+| BT01 | 4 | 0.224160 |
+| BT02 | 4 | 0.223493 |
+| BT03 | 4 | 0.224144 |
+| BT06 | 4 | 0.221532 |
+| BT07 | 4 | 0.225007 |
+| BT08 | 4 | 0.225366 |
+| BT09 | 4 | 0.223296 |
 | BT10 | 4 | 0.225740 |
-| BT11 | 5 | 0.228255 |
-| BT12 | 4 | 0.225155 |
-| BT13 | 4 | 0.231131 |
-| BT14 | 4 | 0.228512 |
-| BT15 | 4 | 0.224523 |
-| BT16 | 4 | 0.224212 |
-| BT17 | 4 | 0.228937 |
+| BT11 | 5 | 0.228260 |
+| BT12 | 4 | 0.225161 |
+| BT13 | 4 | 0.231136 |
+| BT14 | 4 | 0.228517 |
+| BT15 | 4 | 0.224528 |
+| BT16 | 4 | 0.224217 |
+| BT17 | 4 | 0.228942 |
 
 ### Silhouette-versus-K figure
 
