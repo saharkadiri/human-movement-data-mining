@@ -60,18 +60,24 @@ Reusable APIs are provided in `src/io.py`, `src/preprocessing.py`, and `src/wind
 
 The legacy mounted window files use an outdated schema. The quality notebook audits every recording and writes a new set locally under `data/processed/windowed_v2/`; mounted source and root-level legacy outputs are preserved. Set `FORCE_REGENERATE = True` explicitly to create or replace only that local versioned set. See [docs/data_access.md](docs/data_access.md) and [docs/decisions.md](docs/decisions.md).
 
-## Evaluation protocol overview
+## Phase 2 evaluation protocol
 
-The current workflows use the `data/features/features_v1.csv` feature table and
-participant-level outer Leave-One-Participant-Out (LOPO) evaluation. With the
-current 15 participants, this produces 15 outer folds. Classification and PCA
-use five-fold participant-grouped inner validation for model/hyperparameter
-selection. Clustering and association-rule analysis do not use inner GroupKFold:
-they select or learn fold-specific structures from outer-training participants
-and evaluate them on the held-out participant.
+Participant-independent internal model evaluation uses nested participant-based cross-validation on the Phase1And2 feature data. The current processed feature dataset contains 15 eligible participants and 168 trials (947 participant/trial combinations). The outer LOPO strategy in `src/splitting.py` creates 15 folds, holding out exactly one participant in each fold.
 
-Preprocessing and other learned transformations are fitted only on the relevant
-training partition. These runs do not constitute external validation on an
-independent dataset. For details on the unsupervised workflows, see the
-[clustering guide](docs/clustering_notebook_guide.md) and
-[association-rule guide](docs/association_rules.md).
+Within each outer training partition, `src/splitting.py` uses 5-fold `GroupKFold` by `participant_id`. Model and hyperparameter choices are made only from the 14 outer-training participants. The outer held-out participant is absent from all inner training and validation data. Preprocessing, imputation, scaling, and feature selection must therefore be performed inside each pipeline/fold.
+
+The Phase3 validation dataset is excluded from internal development and remains untouched until final external validation. Phase3 must not influence feature selection, imputation statistics, model choice, or hyperparameters.
+
+See [docs/evaluation_protocol.md](docs/evaluation_protocol.md) for the full protocol and leakage rules.
+
+## Phase 3 classification
+
+The participant-independent classification pipeline uses the existing `features_v1.csv`, with nested Leave-One-Participant-Out evaluation and participant-grouped inner validation. Run the harness check and models from the repository root:
+
+```bash
+.venv/bin/python -m src.models --model dummy
+.venv/bin/python -m src.models --model lr
+.venv/bin/python -m src.models --model rf
+```
+
+The saved predictions and metrics are written to `results/tables/`. Open and run [notebooks/04_classification.ipynb](notebooks/04_classification.ipynb) to regenerate summary tables and confusion matrices under `results/figures/`. See [docs/evaluation_protocol.md](docs/evaluation_protocol.md) and [docs/handoff_A.md](docs/handoff_A.md) for details.
