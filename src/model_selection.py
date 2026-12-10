@@ -16,6 +16,7 @@ from sklearn.metrics import (
     accuracy_score,
     balanced_accuracy_score,
     f1_score,
+    make_scorer,
 )
 
 from src.leakage_checks import (
@@ -28,6 +29,21 @@ from src.leakage_checks import (
     validate_predictor_columns,
 )
 from src.splitting import inner_group_kfold_splits, outer_lopo_splits
+
+
+def _selection_scorer(scoring: str | Any, target_classes: np.ndarray) -> Any:
+    """Resolve the configured inner-selection metric, preserving global class order."""
+    if callable(scoring):
+        return scoring
+    if str(scoring).lower().replace("-", "_") in {"macro_f1", "f1_macro"}:
+        return make_scorer(
+            f1_score,
+            labels=target_classes,
+            average="macro",
+            pos_label=None,
+            zero_division=0,
+        )
+    return scoring
 
 
 def build_pipeline(
@@ -53,7 +69,7 @@ def nested_lopo_evaluate(
     target_column: str = "activity_label",
     predictor_columns: Sequence[str] | None = None,
     inner_splits: int = 5,
-    scoring: str = "accuracy",
+    scoring: str | Any = "f1_macro",
     scale: bool = True,
     impute: bool = True,
 ) -> pd.DataFrame:
@@ -131,7 +147,7 @@ def nested_lopo_evaluate(
                 pipeline,
                 prefixed_grid,
                 cv=inner_splits_indices,
-                scoring=scoring,
+                scoring=_selection_scorer(scoring, target_classes),
                 refit=True,
                 error_score="raise",
             )
