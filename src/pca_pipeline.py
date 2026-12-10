@@ -104,7 +104,7 @@ def evaluate_pca_lopo(
     target_column: str = "activity_label",
     predictor_columns: Sequence[str] | None = None,
     inner_splits: int = 5,
-    scoring: str = "accuracy",
+    scoring: str = "f1_macro",
     max_iter: int = 300,
     tol: float = 1e-2,
 ) -> pd.DataFrame:
