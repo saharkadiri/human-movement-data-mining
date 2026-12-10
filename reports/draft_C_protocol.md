@@ -1,5 +1,13 @@
 # P2-16: Evaluation Protocol and Leakage Prevention
 
+> Historical Phase 2 draft. This text predates the PCA, clustering, and
+> association-rule evaluation implementations. The current high-level split
+> overview is in the [README](../README.md); see the
+> [clustering guide](../docs/clustering_notebook_guide.md) and
+> [association-rule guide](../docs/association_rules.md) for those workflows.
+> Statements below about methods not yet being implemented describe the earlier
+> project state and are not the current protocol.
+
 ## A. Why We Split by Participant
 
 Randomly splitting windows is inappropriate because windows from the same recording are temporally and statistically similar. Windows from one participant or trial can therefore appear in both the training and test sets, allowing a model to exploit participant-specific or repeated-trial patterns rather than learning general movement characteristics. This produces an overly optimistic estimate of performance.

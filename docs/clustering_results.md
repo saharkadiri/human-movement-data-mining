@@ -2,7 +2,7 @@
 
 This note describes the files produced by [`notebooks/06_clustering.ipynb`](../notebooks/06_clustering.ipynb) from `data/features/features_v1.csv`. The reported values below are from the current 14,504-row feature dataset and the notebook's 15-fold participant-level LOPO evaluation. Each fold selects its own K using its training Silhouette scores. Re-run the notebook to regenerate the output files.
 
-The latest run reports three undefined right-foot acceleration correlation features in one window. They remain unchanged in the source CSV and are median-imputed using only each fold's training participants before scaling and clustering.
+The latest run reports three undefined right-foot acceleration correlations in one window. The X, Y, and Z axes are each constant there, so the Pearson correlations are undefined; these are not missing sensor readings. The values remain unchanged in the source CSV and are median-imputed using only each fold's training participants before scaling and clustering.
 
 ## Output files
 
