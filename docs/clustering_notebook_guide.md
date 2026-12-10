@@ -15,7 +15,7 @@ The clustering protocol is based on the documented Leave-One-Participant-Out (LO
 For each fold, the notebook:
 
 1. Replaces non-finite feature values with missing values and reports missingness.
-2. Fits a median `SimpleImputer` on the training participants and transforms the held-out participant with that fitted imputer. The current feature file contains three undefined correlation values in one right-foot window; these remain missing in the source data and are imputed only inside each training fold.
+2. Fits a median `SimpleImputer` on the training participants and transforms the held-out participant with that fitted imputer. The current feature file contains three undefined pairwise correlations in one right-foot window. Each right-foot acceleration axis is constant in that window, so these derived values are undefined; they are not missing sensor readings or other data-collection gaps. They remain unchanged in the source data and are imputed only inside each training fold.
 3. Fits a `StandardScaler` on the imputed training features and applies it to the held-out participant without refitting.
 4. Samples up to 2,000 training rows for Silhouette evaluation with a fixed seed and near-equal allocation by participant. Participants with fewer available rows contribute all their rows, and remaining sample capacity is redistributed across participants with rows left. The same sampled rows and precomputed pairwise distances are used across K values within each fold.
 5. Fits K-means on all scaled training-participant rows for every K in `[4, 5, 6, 7, 8, 9, 10, 11, 12]`. Initialization is `k-means++`, `n_init=10`, and `random_state=42`. Invalid Silhouette cases are recorded with a status rather than treated as valid scores.

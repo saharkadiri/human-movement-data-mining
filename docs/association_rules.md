@@ -39,7 +39,9 @@ FP-Growth mines frequent itemsets from training transactions. It builds a compac
 
 Training metrics describe rule discovery. Held-out support, confidence, and lift are calculated from test-window co-occurrences without mining new rules. The fold results contain 1,140 frequent-itemset records and 1,593 evaluations of training-discovered rules.
 
-A held-out evaluation is valid when both the antecedent and consequent occur at least once in that participant's windows. The aggregate summary reports `valid_heldout_evaluations`; average held-out support, confidence, and lift are calculated over those valid evaluations, ensuring the metrics use the same folds. It also reports `folds_present`, `total_lopo_folds`, and `recurrence_percent` (`folds_present / total_lopo_folds * 100`) to show rule stability separately from metric validity.
+A held-out evaluation is valid when both the antecedent and consequent occur at least once in that participant's windows. If either side is absent, confidence and/or lift are undefined; the notebook excludes all three held-out metrics for that fold from aggregate means. If both sides occur, the metrics are valid even when the joint pattern never occurs, in which case held-out support and confidence can be zero.
+
+The aggregate summary uses different fold sets for training and held-out metrics. `folds_present` counts folds where the rule was mined; mean training support, confidence, and lift average over those mined folds. `valid_heldout_evaluations` counts mined-rule folds where both rule sides occur in the held-out participant; mean held-out support, confidence, and lift average only over those valid evaluations. A rule mined in a fold but not evaluable on its held-out participant contributes to recurrence and training averages, but not held-out averages. A rule not mined in a fold is not recorded as a zero-valued rule or evaluation. `recurrence_percent` is `folds_present / total_lopo_folds * 100`.
 
 ## Observed rules
 
@@ -64,7 +66,7 @@ For example, the last rule says that among held-out windows categorized as high 
 
 The notebook uses the project's outer LOPO splitter. For each held-out participant, quantile boundaries and FP-Growth rules are learned from the other participants. The held-out feature values are binned with the training boundaries and used only to calculate metrics for those fixed rules. Activity labels are not included in transactions or used for rule selection.
 
-Results depend on the selected features, fold-relative quantiles, support/confidence thresholds, and windowing scheme. Overlapping windows may be correlated. A high confidence or lift does not imply causality, clinical meaning, or activity recognition performance. The rule summaries average metrics across folds where a rule was mined, as reported by `folds_present`.
+Results depend on the selected features, fold-relative quantiles, support/confidence thresholds, and windowing scheme. Overlapping windows may be correlated. A high confidence or lift does not imply causality, clinical meaning, or activity recognition performance. Training averages use `folds_present`; held-out averages use `valid_heldout_evaluations`.
 
 ## Outputs
 
@@ -76,7 +78,7 @@ The notebook writes these files:
 - `results/tables/association_rules_windows_by_participant.csv`: window contribution count by participant.
 - `results/tables/association_rule_bin_boundaries.csv`: training quantile boundaries by fold and feature.
 - `results/tables/association_rules_fold_summary.csv`: participants, windows, itemset, and rule counts by fold.
-- `results/tables/association_rules_summary.csv`: aggregate rule metrics across folds where each rule was mined.
+- `results/tables/association_rules_summary.csv`: training metrics averaged across folds where each rule was mined, and held-out metrics averaged across valid held-out evaluations.
 - `results/tables/association_rules_top_rules.csv`: up to 10 rules meeting the reporting criteria.
 - `results/figures/association_rules_feature_correlation.png`: annotated correlation heatmap.
 - `results/figures/association_rules_heldout_lift.png`: held-out lift for the reported rules.
