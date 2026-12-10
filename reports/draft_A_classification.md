@@ -6,7 +6,7 @@ This phase compares Logistic Regression (LR) and Random Forest (RF) for activity
 
 ## Evaluation and leakage safeguards
 
-Each model uses nested evaluation: 15 outer Leave-One-Participant-Out folds and five inner `GroupKFold` splits grouped by participant. Hyperparameters are selected with accuracy using outer-training participants only. The selected pipeline is refit on all outer-training rows and predicts the held-out participant once. Split assertions check participant separation and participant/trial integrity; saved outputs confirm that every participant is held out once and each of the 14,504 windows is predicted once.
+Each model uses nested evaluation: 15 outer Leave-One-Participant-Out folds and five inner `GroupKFold` splits grouped by participant. Hyperparameters are selected with macro-F1 using outer-training participants only. The selected pipeline is refit on all outer-training rows and predicts the held-out participant once. Split assertions check participant separation and participant/trial integrity; saved outputs confirm that every participant is held out once and each of the 14,504 windows is predicted once.
 
 LR uses median imputation, `StandardScaler`, and one-vs-rest `LogisticRegression(solver="liblinear")`, with `C = [0.1, 1.0, 10.0]`. This explicit one-vs-rest wrapper is needed because the installed scikit-learn version's `liblinear` solver does not directly handle multiclass targets. RF uses median imputation and a fixed-seed forest without scaling, tuning four configurations across `n_estimators` (50/100), `max_depth` (10/20), and `min_samples_leaf` (1/5). Both use macro-F1 and balanced accuracy for reporting.
 
@@ -16,12 +16,12 @@ Pooled outer-fold scores, calculated from concatenated held-out predictions, wer
 
 | Model | Macro-F1 | Balanced accuracy |
 |---|---:|---:|
-| LR | 0.8684 | 0.8612 |
-| RF | 0.8765 | 0.8619 |
+| LR | 0.8632 | 0.8568 |
+| RF | 0.8765 | 0.8620 |
 
-Across participants, LR macro-F1 ranged from 0.6406 to 0.9389; RF ranged from 0.8080 to 0.9327. RF's pooled macro-F1 was numerically higher in this run, while balanced accuracy was similar. This is a descriptive comparison only; it does not establish a statistically significant difference or external generalization beyond the evaluated participants.
+Across participants, LR macro-F1 ranged from 0.6187 to 0.9389; RF ranged from 0.8079 to 0.9327. RF's pooled macro-F1 was numerically higher in this run, while balanced accuracy was similar. This is a descriptive comparison only; it does not establish a statistically significant difference or external generalization beyond the evaluated participants.
 
-LR selected `C=0.1` in 14 folds and `C=1.0` in one. RF selected 100 trees, depth 20, and minimum leaf size 1 in all 15 folds. Mean outer-fold evaluation runtimes were 160.9 seconds (LR) and 137.5 seconds (RF).
+LR selected `C=0.1` in 10 folds, `C=1.0` in three folds, and `C=10.0` in two folds. RF selected 100 trees, depth 20, and minimum leaf size 1 in all 15 folds. Mean outer-fold evaluation runtimes were 191.6 seconds (LR) and 178.4 seconds (RF).
 
 ## Limitations and next steps
 

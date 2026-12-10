@@ -66,7 +66,7 @@ def calculate_axis_correlations(acc_x: Iterable[float],
         raise ValueError("Acceleration axes must have the same length")
 
     def correlation(a: np.ndarray, b: np.ndarray) -> float:
-        if a.size < 2:
+        if a.size < 2 or np.all(a == a[0]) or np.all(b == b[0]):
             return float("nan")
         a_centered = a - np.mean(a)
         b_centered = b - np.mean(b)

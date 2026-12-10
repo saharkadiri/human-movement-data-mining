@@ -40,7 +40,7 @@ def test_dummy_evaluation_holds_out_each_participant_once_and_saves_all_rows():
         [{"strategy": ["most_frequent"]}],
         model_name="dummy",
         inner_splits=2,
-        scoring="accuracy",
+        scoring="f1_macro",
         impute=True,
     )
 
