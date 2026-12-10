@@ -35,6 +35,19 @@ The implementation applies the following identifier and partition rules:
 
 Automated tests cover outer LOPO coverage, inner participant separation, outer-test exclusion, participant/trial integrity, predictor validation, missing identifiers, and omitted or overlapping indices.
 
+Column Why excluded?
+window_id Window identifier
+participant_id Participant grouping information
+trial_id Trial identification
+activity_label Prediction target
+start_sample, end_sample Sample positions
+start_time, end_time Timing information
+window_duration Window metadata
+sampling_frequency Metadata
+window_index Window identification
+sensor_channels Sensor metadata
+left_active, right_active Auxiliary labels
+
 ## E. Training-Only Fitting
 
 All operations that learn values from data must be fitted on training data only and applied unchanged to validation or test data:
