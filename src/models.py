@@ -22,7 +22,7 @@ from src.evaluation import (
 
 RANDOM_STATE = 42
 INNER_SPLITS = 5
-INNER_SCORING = "accuracy"
+INNER_SCORING = "f1_macro"
 SEARCH_JOBS = 5
 
 

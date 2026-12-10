@@ -15,6 +15,7 @@ from sklearn.metrics import (
     ConfusionMatrixDisplay,
     confusion_matrix,
     f1_score,
+    make_scorer,
     recall_score,
 )
 from sklearn.model_selection import GridSearchCV
@@ -34,6 +35,21 @@ from src.splitting import inner_group_kfold_splits, outer_lopo_splits
 
 
 DEFAULT_FEATURE_PATH = Path("data") / "features" / "features_v1.csv"
+def _selection_scorer(scoring: str | Any, target_classes: list[Any]) -> Any:
+    """Resolve the configured inner-selection metric, preserving global class order."""
+    if callable(scoring):
+        return scoring
+    if str(scoring).lower().replace("-", "_") in {"macro_f1", "f1_macro"}:
+        return make_scorer(
+            f1_score,
+            labels=target_classes,
+            average="macro",
+            pos_label=None,
+            zero_division=0,
+        )
+    return scoring
+
+
 REQUIRED_RECORD_COLUMNS = (
     "window_id",
     "participant_id",
@@ -164,7 +180,7 @@ def evaluate_classifier(
     target_column: str = "activity_label",
     predictor_columns: list[str] | tuple[str, ...] | None = None,
     inner_splits: int = 5,
-    scoring: str = "accuracy",
+    scoring: str | Any = "f1_macro",
     scale: bool = False,
     impute: bool = True,
     search_jobs: int = 1,
@@ -241,7 +257,7 @@ def evaluate_classifier(
             pipeline,
             search_grid,
             cv=inner_cv,
-            scoring=scoring,
+            scoring=_selection_scorer(scoring, classes),
             refit=True,
             error_score="raise",
             n_jobs=search_jobs,
