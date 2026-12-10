@@ -175,6 +175,7 @@ def nested_lopo_evaluate(
             "outer_n_train": len(outer_training),
             "outer_n_test": len(outer_test),
             "best_params": fold_best["best_params"],
+            "outer_test_indices": test_indices,
             "predictions": predictions,
             "y_true": y_outer_test.to_numpy(),
             "outer_accuracy": accuracy_score(y_outer_test, predictions),

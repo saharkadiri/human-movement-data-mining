@@ -80,9 +80,15 @@ def test_nested_evaluation_keeps_inner_and_outer_metrics_separate():
         "outer_accuracy",
         "outer_balanced_accuracy",
         "outer_macro_f1",
+        "outer_test_indices",
         "predictions",
         "y_true",
     }
+    for result in results.itertuples(index=False):
+        outer_test = data.iloc[result.outer_test_indices]
+        assert outer_test["participant_id"].nunique() == 1
+        assert outer_test["participant_id"].iloc[0] == result.held_out_participant
+        assert result.y_true.tolist() == outer_test["activity_label"].tolist()
 
 
 def test_nested_evaluation_passes_impute_option_to_pipeline(monkeypatch):
