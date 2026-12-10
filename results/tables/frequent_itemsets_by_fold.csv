@@ -1,0 +1,1141 @@
+fold,held_out_participant,itemset,itemset_size,training_support
+1,BT01,right foot acceleration magnitude RMS is low,1,0.3333581478448597
+1,BT01,left foot acceleration magnitude RMS is low,1,0.3333581478448597
+1,BT01,left thigh acceleration magnitude RMS is low,1,0.3333581478448597
+1,BT01,right thigh acceleration magnitude RMS is low,1,0.3333581478448597
+1,BT01,right thigh acceleration magnitude RMS is medium,1,0.33328370431028065
+1,BT01,left thigh acceleration magnitude RMS is medium,1,0.33328370431028065
+1,BT01,right foot acceleration magnitude RMS is medium,1,0.33328370431028065
+1,BT01,right foot acceleration magnitude RMS is high,1,0.3333581478448597
+1,BT01,left foot acceleration magnitude RMS is high,1,0.3333581478448597
+1,BT01,right thigh acceleration magnitude RMS is high,1,0.3333581478448597
+1,BT01,left thigh acceleration magnitude RMS is high,1,0.3333581478448597
+1,BT01,left foot acceleration magnitude RMS is medium,1,0.33328370431028065
+1,BT01,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.2859376163180228
+1,BT01,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.24246259212387405
+1,BT01,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.2382193106528698
+1,BT01,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.20077421275962182
+1,BT01,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3016452021141964
+1,BT01,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.24328147100424327
+1,BT01,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.23434824685476066
+1,BT01,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22504280503238294
+1,BT01,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22109729769969477
+1,BT01,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.20010422094841063
+1,BT01,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09900990099009901
+1,BT01,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09007667684061639
+1,BT01,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12647956524975806
+1,BT01,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11806744584232859
+1,BT01,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.1167274622199062
+1,BT01,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.11620635747785305
+1,BT01,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08583339536961215
+1,BT01,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09722325616020248
+1,BT01,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.0928310876200402
+1,BT01,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.28913868830492073
+1,BT01,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.09498995012283183
+1,BT01,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.09089555572098564
+1,BT01,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.12238517084791185
+1,BT01,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.11732301049653837
+1,BT01,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11590858333953696
+1,BT01,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.12506513809275666
+1,BT01,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.07675128415097149
+1,BT01,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08516340355840095
+1,BT01,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07764460656591975
+1,BT01,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10466760961810467
+1,BT01,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.09551105486488498
+1,BT01,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10905977815826695
+1,BT01,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.09603215960693813
+1,BT01,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.10771979453584456
+1,BT01,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.102434303580734
+1,BT01,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09476661951909476
+1,BT01,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.08977890270230031
+1,BT01,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.05218491773989429
+1,BT01,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.11613191394327403
+1,BT01,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11702523635822229
+1,BT01,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.0764535100126554
+1,BT01,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11263306781806
+1,BT01,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.28109878657038634
+1,BT01,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21633291148663739
+1,BT01,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21484404079505695
+1,BT01,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.18387553041018387
+1,BT01,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.320926077570163
+1,BT01,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.2170773468324276
+1,BT01,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.21581180674458422
+1,BT01,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20829300975210302
+1,BT01,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20695302612968064
+1,BT01,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.18506662696344822
+1,BT01,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23405047271644458
+1,BT01,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.0518871436015782
+1,BT01,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09856323978262488
+1,BT01,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.09067222511724857
+1,BT01,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11851410704980272
+1,BT01,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11754634110027544
+1,BT01,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.055162659123055166
+1,BT01,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.08047346087992258
+1,BT01,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.053152683689421575
+1,BT01,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08605672597334922
+1,BT01,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.11397305144048239
+1,BT01,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08538673416213802
+2,BT02,right foot acceleration magnitude RMS is low,1,0.3333333333333333
+2,BT02,left foot acceleration magnitude RMS is low,1,0.3333333333333333
+2,BT02,right thigh acceleration magnitude RMS is low,1,0.3333333333333333
+2,BT02,left thigh acceleration magnitude RMS is low,1,0.3333333333333333
+2,BT02,right thigh acceleration magnitude RMS is medium,1,0.3333333333333333
+2,BT02,left thigh acceleration magnitude RMS is medium,1,0.3333333333333333
+2,BT02,right foot acceleration magnitude RMS is high,1,0.3333333333333333
+2,BT02,left foot acceleration magnitude RMS is high,1,0.3333333333333333
+2,BT02,right thigh acceleration magnitude RMS is high,1,0.3333333333333333
+2,BT02,left thigh acceleration magnitude RMS is high,1,0.3333333333333333
+2,BT02,right foot acceleration magnitude RMS is medium,1,0.3333333333333333
+2,BT02,left foot acceleration magnitude RMS is medium,1,0.3333333333333333
+2,BT02,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.28659809183065
+2,BT02,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.24388789505068575
+2,BT02,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.23412343470483005
+2,BT02,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09876267143709004
+2,BT02,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.08914728682170543
+2,BT02,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.20132677400119262
+2,BT02,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.05597793679189028
+2,BT02,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3005366726296959
+2,BT02,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.2428443649373882
+2,BT02,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.23785032796660704
+2,BT02,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.09026535480023852
+2,BT02,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09511031604054859
+2,BT02,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.220855694692904
+2,BT02,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.2248062015503876
+2,BT02,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.2016994633273703
+2,BT02,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.07960644007155634
+2,BT02,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.05403995229576625
+2,BT02,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.0755813953488372
+2,BT02,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09898628503279666
+2,BT02,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.08944543828264759
+2,BT02,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11836612999403696
+2,BT02,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.1163536076326774
+2,BT02,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12753428741800835
+2,BT02,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.1159809183064997
+2,BT02,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08527131782945736
+2,BT02,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09675014907573047
+2,BT02,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.09257602862254025
+2,BT02,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.2883870005963029
+2,BT02,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.09533392963625521
+2,BT02,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.0904144305307096
+2,BT02,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.11769528920691712
+2,BT02,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11538461538461539
+2,BT02,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.12261478831246272
+2,BT02,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.1252236135957066
+2,BT02,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.07625223613595707
+2,BT02,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08489862850327967
+2,BT02,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07699761478831246
+2,BT02,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10964519976147884
+2,BT02,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.10755813953488372
+2,BT02,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.09540846750149076
+2,BT02,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10457662492546213
+2,BT02,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.09496124031007752
+2,BT02,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10174418604651163
+2,BT02,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.2807841383422779
+2,BT02,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.05247465712581992
+2,BT02,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21668157423971376
+2,BT02,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21451997614788312
+2,BT02,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11665175909361956
+2,BT02,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11858974358974358
+2,BT02,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.1840339892665474
+2,BT02,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08594215861657722
+2,BT02,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.32118366129994036
+2,BT02,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.21757602862254025
+2,BT02,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.2154144305307096
+2,BT02,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.115608228980322
+2,BT02,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11784436493738819
+2,BT02,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.2090041741204532
+2,BT02,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20684257602862255
+2,BT02,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.18537567084078713
+2,BT02,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11217948717948718
+2,BT02,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08549493142516398
+2,BT02,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.11426654740608229
+2,BT02,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23449612403100775
+2,BT02,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.052176505664877755
+3,BT03,right foot acceleration magnitude RMS is low,1,0.3333831887526174
+3,BT03,left thigh acceleration magnitude RMS is low,1,0.3333831887526174
+3,BT03,right thigh acceleration magnitude RMS is low,1,0.3333831887526174
+3,BT03,left foot acceleration magnitude RMS is low,1,0.3333831887526174
+3,BT03,right thigh acceleration magnitude RMS is medium,1,0.3333084056236913
+3,BT03,left thigh acceleration magnitude RMS is medium,1,0.3333084056236913
+3,BT03,left foot acceleration magnitude RMS is high,1,0.3333084056236913
+3,BT03,right foot acceleration magnitude RMS is high,1,0.3333084056236913
+3,BT03,right thigh acceleration magnitude RMS is high,1,0.3333084056236913
+3,BT03,left thigh acceleration magnitude RMS is high,1,0.3333084056236913
+3,BT03,right foot acceleration magnitude RMS is medium,1,0.3333084056236913
+3,BT03,left foot acceleration magnitude RMS is medium,1,0.3333084056236913
+3,BT03,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.24072689201316183
+3,BT03,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3009273107986838
+3,BT03,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.24566257852228537
+3,BT03,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22621896500149566
+3,BT03,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.28649416691594376
+3,BT03,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.24506431349087646
+3,BT03,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.23623990427759498
+3,BT03,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.2043822913550703
+3,BT03,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.2227041579419683
+3,BT03,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.20303619503440024
+3,BT03,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09684415195931798
+3,BT03,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.08772061023033204
+3,BT03,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.12137301824708346
+3,BT03,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.1195034400239306
+3,BT03,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12608435536942866
+3,BT03,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.11509123541728986
+3,BT03,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08345797188154352
+3,BT03,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.10140592282381095
+3,BT03,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.09288064612623392
+3,BT03,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.28851331139694886
+3,BT03,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.09250673048160335
+3,BT03,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.08809452587496261
+3,BT03,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.12017648818426563
+3,BT03,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.118456476218965
+3,BT03,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.12234519892312294
+3,BT03,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.12503739156446306
+3,BT03,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.07306311696081363
+3,BT03,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08211187556087347
+3,BT03,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07448399641040981
+3,BT03,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.11247382590487585
+3,BT03,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.11075381393957523
+3,BT03,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.1000598265031409
+3,BT03,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10469638049655998
+3,BT03,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.09632067005683517
+3,BT03,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10155548908166318
+3,BT03,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.2813341310200419
+3,BT03,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21358061621298235
+3,BT03,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21156147173197726
+3,BT03,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11972778941070894
+3,BT03,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.12144780137600958
+3,BT03,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.17992820819623093
+3,BT03,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08779539335925815
+3,BT03,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.3209691893508824
+3,BT03,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.21470236314687408
+3,BT03,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.21298235118157344
+3,BT03,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.118456476218965
+3,BT03,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.12010170505533951
+3,BT03,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.2060275201914448
+3,BT03,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20415794196829196
+3,BT03,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.181274304516901
+3,BT03,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11494166915943763
+3,BT03,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08652408016751421
+3,BT03,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.11658689799581215
+3,BT03,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.051974274603649416
+3,BT03,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09250673048160335
+3,BT03,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.08749626084355369
+3,BT03,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.07463356266826204
+3,BT03,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23459467544122045
+3,BT03,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.05182470834579719
+3,BT03,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09676936883039186
+3,BT03,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.08816930900388872
+3,BT03,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.053918635955728385
+3,BT03,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.07814836972778941
+3,BT03,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.05174992521687107
+4,BT06,right foot acceleration magnitude RMS is low,1,0.33338325595327245
+4,BT06,left thigh acceleration magnitude RMS is low,1,0.33338325595327245
+4,BT06,right thigh acceleration magnitude RMS is low,1,0.33338325595327245
+4,BT06,left foot acceleration magnitude RMS is low,1,0.33338325595327245
+4,BT06,right thigh acceleration magnitude RMS is medium,1,0.3333083720233638
+4,BT06,left thigh acceleration magnitude RMS is medium,1,0.3333083720233638
+4,BT06,left foot acceleration magnitude RMS is high,1,0.3333083720233638
+4,BT06,right foot acceleration magnitude RMS is high,1,0.3333083720233638
+4,BT06,right thigh acceleration magnitude RMS is high,1,0.3333083720233638
+4,BT06,left thigh acceleration magnitude RMS is high,1,0.3333083720233638
+4,BT06,right foot acceleration magnitude RMS is medium,1,0.3333083720233638
+4,BT06,left foot acceleration magnitude RMS is medium,1,0.3333083720233638
+4,BT06,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.2399281114272877
+4,BT06,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3007338625131047
+4,BT06,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.24614347760970495
+4,BT06,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22674853976336679
+4,BT06,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.28658079976037143
+4,BT06,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.2444211472218062
+4,BT06,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.23603414707203835
+4,BT06,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.20353452149168788
+4,BT06,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22240527182866557
+4,BT06,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.20345963756177923
+4,BT06,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09712445709150816
+4,BT06,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.08723977834356747
+4,BT06,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11824172532574509
+4,BT06,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11704358244720683
+4,BT06,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.1290250112325895
+4,BT06,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.11794218960611053
+4,BT06,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08312116219859218
+4,BT06,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09757376067096
+4,BT06,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.09472817133443164
+4,BT06,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.2880035944286356
+4,BT06,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.09330537666616744
+4,BT06,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.08881234087164895
+4,BT06,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.11794218960611053
+4,BT06,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11689381458738955
+4,BT06,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.1231091807698068
+4,BT06,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.1265538415456043
+4,BT06,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.07391043881982927
+4,BT06,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08304627826868353
+4,BT06,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07510858169836752
+4,BT06,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10970495731615995
+4,BT06,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.10843193050771305
+4,BT06,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.09704957316159953
+4,BT06,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10566122510109331
+4,BT06,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.09660026958214767
+4,BT06,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10319005541410813
+4,BT06,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.28103938894713193
+4,BT06,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21596525385652238
+4,BT06,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21484199490789277
+4,BT06,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.1173431181668414
+4,BT06,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11824172532574509
+4,BT06,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.18346562827617194
+4,BT06,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08574209974539464
+4,BT06,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.32065298786880336
+4,BT06,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.21604013778643102
+4,BT06,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.21521641455743598
+4,BT06,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.11711846637711547
+4,BT06,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11794218960611053
+4,BT06,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20765313763666318
+4,BT06,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20675453047775946
+4,BT06,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.18398981578553242
+4,BT06,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11299985023214018
+4,BT06,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08574209974539464
+4,BT06,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.1137486895312266
+4,BT06,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.0521940991463232
+4,BT06,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09308072487644152
+4,BT06,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.0869402426239329
+4,BT06,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.07383555488992062
+4,BT06,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.2346862363336828
+4,BT06,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.051894563426688634
+4,BT06,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09712445709150816
+4,BT06,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.08881234087164895
+4,BT06,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.054215965253856524
+4,BT06,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.07825370675453047
+4,BT06,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.05234386700614048
+5,BT07,right foot acceleration magnitude RMS is low,1,0.3333333333333333
+5,BT07,left foot acceleration magnitude RMS is low,1,0.3333333333333333
+5,BT07,right thigh acceleration magnitude RMS is low,1,0.3333333333333333
+5,BT07,left thigh acceleration magnitude RMS is low,1,0.3333333333333333
+5,BT07,right thigh acceleration magnitude RMS is medium,1,0.3333333333333333
+5,BT07,left thigh acceleration magnitude RMS is medium,1,0.3333333333333333
+5,BT07,right foot acceleration magnitude RMS is high,1,0.3333333333333333
+5,BT07,left foot acceleration magnitude RMS is high,1,0.3333333333333333
+5,BT07,right thigh acceleration magnitude RMS is high,1,0.3333333333333333
+5,BT07,left thigh acceleration magnitude RMS is high,1,0.3333333333333333
+5,BT07,right foot acceleration magnitude RMS is medium,1,0.3333333333333333
+5,BT07,left foot acceleration magnitude RMS is medium,1,0.3333333333333333
+5,BT07,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.2863459232613909
+5,BT07,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.2448291366906475
+5,BT07,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.2345623501199041
+5,BT07,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.0983962829736211
+5,BT07,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.08820443645083934
+5,BT07,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.20196342925659472
+5,BT07,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.055305755395683456
+5,BT07,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.30043465227817745
+5,BT07,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.24280575539568344
+5,BT07,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.2377847721822542
+5,BT07,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.09037769784172661
+5,BT07,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09517386091127099
+5,BT07,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22062350119904076
+5,BT07,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22467026378896882
+5,BT07,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.2016636690647482
+5,BT07,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.07973621103117506
+5,BT07,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.054181654676258996
+5,BT07,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.07561450839328537
+5,BT07,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09862110311750599
+5,BT07,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.08850419664268586
+5,BT07,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11750599520383694
+5,BT07,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11623201438848921
+5,BT07,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12859712230215828
+5,BT07,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.11720623501199041
+5,BT07,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08438249400479617
+5,BT07,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09697242206235011
+5,BT07,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.09419964028776978
+5,BT07,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.2870953237410072
+5,BT07,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.09539868105515588
+5,BT07,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.09045263788968826
+5,BT07,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.11698141486810551
+5,BT07,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11578237410071943
+5,BT07,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.12215227817745804
+5,BT07,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.12589928057553956
+5,BT07,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.07523980815347722
+5,BT07,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08468225419664269
+5,BT07,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.0764388489208633
+5,BT07,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10806354916067146
+5,BT07,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.106939448441247
+5,BT07,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.09622302158273381
+5,BT07,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10491606714628297
+5,BT07,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.09577338129496403
+5,BT07,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10259292565947242
+5,BT07,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.28125
+5,BT07,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.052008393285371705
+5,BT07,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21680155875299761
+5,BT07,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21545263788968824
+5,BT07,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11653177458033573
+5,BT07,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11773081534772183
+5,BT07,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.18427757793764987
+5,BT07,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.0852068345323741
+5,BT07,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.3199940047961631
+5,BT07,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.21717625899280577
+5,BT07,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.21620203836930454
+5,BT07,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.11600719424460432
+5,BT07,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11705635491606714
+5,BT07,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20810851318944845
+5,BT07,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.2068345323741007
+5,BT07,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.18502697841726617
+5,BT07,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11188549160671463
+5,BT07,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08475719424460432
+5,BT07,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.11308453237410072
+5,BT07,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23471223021582735
+5,BT07,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.05170863309352518
+6,BT08,right foot acceleration magnitude RMS is low,1,0.3333333333333333
+6,BT08,left foot acceleration magnitude RMS is low,1,0.3333333333333333
+6,BT08,right thigh acceleration magnitude RMS is low,1,0.3333333333333333
+6,BT08,left thigh acceleration magnitude RMS is low,1,0.3333333333333333
+6,BT08,right thigh acceleration magnitude RMS is medium,1,0.3333333333333333
+6,BT08,left thigh acceleration magnitude RMS is medium,1,0.3333333333333333
+6,BT08,right foot acceleration magnitude RMS is high,1,0.3333333333333333
+6,BT08,left foot acceleration magnitude RMS is high,1,0.3333333333333333
+6,BT08,right thigh acceleration magnitude RMS is high,1,0.3333333333333333
+6,BT08,left thigh acceleration magnitude RMS is high,1,0.3333333333333333
+6,BT08,right foot acceleration magnitude RMS is medium,1,0.3333333333333333
+6,BT08,left foot acceleration magnitude RMS is medium,1,0.3333333333333333
+6,BT08,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.28549211286380805
+6,BT08,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.2458712878619566
+6,BT08,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.23557727912315782
+6,BT08,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09731170850922018
+6,BT08,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.08716581500407317
+6,BT08,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.2018810634673776
+6,BT08,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.05309931126416352
+6,BT08,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3005998666962897
+6,BT08,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.2452047693105236
+6,BT08,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.23972450566540768
+6,BT08,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.08798044878915796
+6,BT08,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09323853958379619
+6,BT08,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22269125379545288
+6,BT08,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22661630748722505
+6,BT08,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.20254758201881062
+6,BT08,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.07783455528401097
+6,BT08,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.050729467525735025
+6,BT08,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.07383544397541288
+6,BT08,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09760793897652374
+6,BT08,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.08746204547137673
+6,BT08,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11930682070650966
+6,BT08,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11871435977190253
+6,BT08,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12715692809005405
+6,BT08,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.11641857365029994
+6,BT08,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08361104939643042
+6,BT08,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09894097607938976
+6,BT08,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.0931644819669703
+6,BT08,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.2874176109012812
+6,BT08,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.09353477005109975
+6,BT08,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.08805450640598386
+6,BT08,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.11878841738872843
+6,BT08,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11797378360364363
+6,BT08,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.12182477967858994
+6,BT08,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.12649040953862103
+6,BT08,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.07427978967636821
+6,BT08,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08294453084499741
+6,BT08,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07509442346145301
+6,BT08,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10997556098644745
+6,BT08,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.10923498481818855
+6,BT08,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.09805228467747908
+6,BT08,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10390283640672443
+6,BT08,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.09612678664000593
+6,BT08,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10234762645338073
+6,BT08,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.2809745982374287
+6,BT08,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.05228467747907872
+6,BT08,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21432274309412724
+6,BT08,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21358216692586832
+6,BT08,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.1190105902392061
+6,BT08,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11960305117381323
+6,BT08,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.18203362215803895
+6,BT08,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08731393023772495
+6,BT08,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.32015107753832484
+6,BT08,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.21498926164556026
+6,BT08,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.21439680071095313
+6,BT08,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.1182700140709472
+6,BT08,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11886247500555432
+6,BT08,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20573205954232393
+6,BT08,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.2051395986077168
+6,BT08,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.18292231355994965
+6,BT08,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11441901799600089
+6,BT08,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08672146930311783
+6,BT08,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.11493742131378212
+6,BT08,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23357772346885877
+6,BT08,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.051988447011775164
+7,BT09,right foot acceleration magnitude RMS is low,1,0.3333333333333333
+7,BT09,left foot acceleration magnitude RMS is low,1,0.3333333333333333
+7,BT09,right thigh acceleration magnitude RMS is low,1,0.3333333333333333
+7,BT09,left thigh acceleration magnitude RMS is low,1,0.3333333333333333
+7,BT09,right thigh acceleration magnitude RMS is medium,1,0.3333333333333333
+7,BT09,left thigh acceleration magnitude RMS is medium,1,0.3333333333333333
+7,BT09,right foot acceleration magnitude RMS is high,1,0.3333333333333333
+7,BT09,left foot acceleration magnitude RMS is high,1,0.3333333333333333
+7,BT09,right thigh acceleration magnitude RMS is high,1,0.3333333333333333
+7,BT09,left thigh acceleration magnitude RMS is high,1,0.3333333333333333
+7,BT09,right foot acceleration magnitude RMS is medium,1,0.3333333333333333
+7,BT09,left foot acceleration magnitude RMS is medium,1,0.3333333333333333
+7,BT09,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.28635246817064997
+7,BT09,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.24436006254188072
+7,BT09,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.2340853249944159
+7,BT09,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09880128061946243
+7,BT09,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.08867545231181595
+7,BT09,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.20169756533392896
+7,BT09,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.05591541955178319
+7,BT09,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3012433921524831
+7,BT09,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.2433176978631524
+7,BT09,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.23847814756905666
+7,BT09,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.0898667262303626
+7,BT09,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09448291266473084
+7,BT09,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22127913037003946
+7,BT09,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.2256719529446802
+7,BT09,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.20214429305338397
+7,BT09,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.07988980716253444
+7,BT09,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.05345841709478073
+7,BT09,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.07542252996798451
+7,BT09,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09902464447918993
+7,BT09,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.0889732707914526
+7,BT09,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11681929863748046
+7,BT09,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11510684237956965
+7,BT09,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12925322016231108
+7,BT09,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.11748939021666295
+7,BT09,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08465490283672102
+7,BT09,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09545082272355
+7,BT09,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.09388727570545752
+7,BT09,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.28880947062765244
+7,BT09,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.09478073114436751
+7,BT09,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.08994118085027177
+7,BT09,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.11637257091802547
+7,BT09,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.114362296180478
+7,BT09,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.12419030600848782
+7,BT09,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.12701958156503612
+7,BT09,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.076092621547167
+7,BT09,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08420817511726603
+7,BT09,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07698607698607698
+7,BT09,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10810810810810811
+7,BT09,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.10602337875065147
+7,BT09,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.09448291266473084
+7,BT09,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10669347032983396
+7,BT09,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.0967165512620058
+7,BT09,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10371528553346736
+7,BT09,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.28002382547837096
+7,BT09,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.05323505323505324
+7,BT09,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21792867247412703
+7,BT09,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.2160673069763979
+7,BT09,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11540466085920631
+7,BT09,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11704266249720795
+7,BT09,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.18457300275482094
+7,BT09,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08368699277790187
+7,BT09,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.32089941180850273
+7,BT09,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.2185987640533095
+7,BT09,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.21681185317548954
+7,BT09,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.11466011466011466
+7,BT09,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11644702553793462
+7,BT09,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20973866428411883
+7,BT09,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20817511726602636
+7,BT09,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.18554091281364007
+7,BT09,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11116074752438389
+7,BT09,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08331471967835605
+7,BT09,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.11264983992256719
+7,BT09,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23348968803514258
+7,BT09,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.052937234755416576
+8,BT10,right foot acceleration magnitude RMS is low,1,0.33335829277424184
+8,BT10,left foot acceleration magnitude RMS is low,1,0.33335829277424184
+8,BT10,left thigh acceleration magnitude RMS is low,1,0.33335829277424184
+8,BT10,right thigh acceleration magnitude RMS is low,1,0.33335829277424184
+8,BT10,right thigh acceleration magnitude RMS is medium,1,0.33328341445151627
+8,BT10,left thigh acceleration magnitude RMS is medium,1,0.33328341445151627
+8,BT10,right foot acceleration magnitude RMS is high,1,0.33335829277424184
+8,BT10,left foot acceleration magnitude RMS is high,1,0.33335829277424184
+8,BT10,right thigh acceleration magnitude RMS is high,1,0.33335829277424184
+8,BT10,left thigh acceleration magnitude RMS is high,1,0.33335829277424184
+8,BT10,right foot acceleration magnitude RMS is medium,1,0.33328341445151627
+8,BT10,left foot acceleration magnitude RMS is medium,1,0.33328341445151627
+8,BT10,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.28543616622987644
+8,BT10,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.2430550355672033
+8,BT10,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.23803818794459003
+8,BT10,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.20097341819543244
+8,BT10,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3010857356795208
+8,BT10,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.24425308873081242
+8,BT10,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.2347435417446649
+8,BT10,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22485960314488956
+8,BT10,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.2213403219767877
+8,BT10,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.2007487832272557
+8,BT10,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.0984649943841258
+8,BT10,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.08910520404342943
+8,BT10,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11755896667914639
+8,BT10,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11621115687008611
+8,BT10,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12796705353800075
+8,BT10,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.1172594533882441
+8,BT10,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08468738300262074
+8,BT10,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09779108947959565
+8,BT10,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.09479595657057283
+8,BT10,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.2887308124298016
+8,BT10,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.09517034818420067
+8,BT10,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.090228378884313
+8,BT10,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.11666042680643954
+8,BT10,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11508798202920255
+8,BT10,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.12302508423811306
+8,BT10,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.12639460876076375
+8,BT10,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.0757768625982778
+8,BT10,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08446274803444404
+8,BT10,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07675028079371023
+8,BT10,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10834893298390116
+8,BT10,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.10685136652938974
+8,BT10,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.09644327967053538
+8,BT10,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10610258330213403
+8,BT10,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.09719206289779109
+8,BT10,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.1036315986521902
+8,BT10,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.28259078996630477
+8,BT10,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.2169973792587046
+8,BT10,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21535005615874203
+8,BT10,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.1847997004867091
+8,BT10,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.3210782478472482
+8,BT10,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.21797079745413703
+8,BT10,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.21662298764507676
+8,BT10,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20883564208161737
+8,BT10,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20741295394983153
+8,BT10,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.18614751029576937
+8,BT10,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.05069262448521153
+8,BT10,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09502059153874953
+8,BT10,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.08895544739797828
+8,BT10,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11636091351553725
+8,BT10,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.11523773867465369
+8,BT10,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.07615125421190565
+8,BT10,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11224260576563085
+8,BT10,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23504305503556722
+8,BT10,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.05039311119430925
+8,BT10,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09816548109322351
+8,BT10,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.090228378884313
+8,BT10,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11785847997004867
+8,BT10,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11666042680643954
+8,BT10,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.05458629726694122
+8,BT10,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.07967053538000748
+8,BT10,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.053163609135155374
+8,BT10,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08566080119805317
+8,BT10,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.11359041557469113
+8,BT10,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08468738300262074
+9,BT11,right foot acceleration magnitude RMS is low,1,0.3333333333333333
+9,BT11,left foot acceleration magnitude RMS is low,1,0.3333333333333333
+9,BT11,right thigh acceleration magnitude RMS is low,1,0.3333333333333333
+9,BT11,left thigh acceleration magnitude RMS is low,1,0.3333333333333333
+9,BT11,right thigh acceleration magnitude RMS is medium,1,0.3333333333333333
+9,BT11,left thigh acceleration magnitude RMS is medium,1,0.3333333333333333
+9,BT11,right foot acceleration magnitude RMS is high,1,0.3333333333333333
+9,BT11,left foot acceleration magnitude RMS is high,1,0.3333333333333333
+9,BT11,right thigh acceleration magnitude RMS is high,1,0.3333333333333333
+9,BT11,left thigh acceleration magnitude RMS is high,1,0.3333333333333333
+9,BT11,right foot acceleration magnitude RMS is medium,1,0.3333333333333333
+9,BT11,left foot acceleration magnitude RMS is medium,1,0.3333333333333333
+9,BT11,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.28619604316546765
+9,BT11,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.24422961630695444
+9,BT11,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.2338878896882494
+9,BT11,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09899580335731414
+9,BT11,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.08880395683453238
+9,BT11,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.20121402877697842
+9,BT11,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.05575539568345324
+9,BT11,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3005845323741007
+9,BT11,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.24303057553956833
+9,BT11,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.23748501199040767
+9,BT11,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.09015287769784172
+9,BT11,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09554856115107914
+9,BT11,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22069844124700239
+9,BT11,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22467026378896882
+9,BT11,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.20121402877697842
+9,BT11,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.0798111510791367
+9,BT11,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.05380695443645084
+9,BT11,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.07576438848920863
+9,BT11,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09929556354916066
+9,BT11,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.0891037170263789
+9,BT11,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11945443645083934
+9,BT11,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11930455635491606
+9,BT11,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12492505995203837
+9,BT11,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.11458333333333333
+9,BT11,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08498201438848921
+9,BT11,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09847122302158273
+9,BT11,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.08992805755395683
+9,BT11,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.2872452038369305
+9,BT11,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.0956984412470024
+9,BT11,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.09022781774580335
+9,BT11,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.11975419664268586
+9,BT11,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11945443645083934
+9,BT11,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.11818045563549161
+9,BT11,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.12335131894484412
+9,BT11,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.07613908872901679
+9,BT11,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08498201438848921
+9,BT11,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07696342925659472
+9,BT11,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.11016187050359712
+9,BT11,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.11023681055155875
+9,BT11,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.09847122302158273
+9,BT11,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10086930455635491
+9,BT11,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.0918015587529976
+9,BT11,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10011990407673861
+9,BT11,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.27960131894484413
+9,BT11,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.05365707434052758
+9,BT11,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21372901678657075
+9,BT11,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21342925659472423
+9,BT11,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.1196043165467626
+9,BT11,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11975419664268586
+9,BT11,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.1811300959232614
+9,BT11,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.0871552757793765
+9,BT11,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.3199940047961631
+9,BT11,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.2135791366906475
+9,BT11,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.21342925659472423
+9,BT11,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.1196043165467626
+9,BT11,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11982913669064749
+9,BT11,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20466127098321343
+9,BT11,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20421163069544365
+9,BT11,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.1811300959232614
+9,BT11,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11533273381294964
+9,BT11,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08723021582733813
+9,BT11,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.1157074340527578
+9,BT11,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23283872901678657
+9,BT11,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.05343225419664269
+10,BT12,right foot acceleration magnitude RMS is low,1,0.3333581644815256
+10,BT12,left foot acceleration magnitude RMS is low,1,0.3333581644815256
+10,BT12,left thigh acceleration magnitude RMS is low,1,0.3333581644815256
+10,BT12,right thigh acceleration magnitude RMS is low,1,0.3333581644815256
+10,BT12,right thigh acceleration magnitude RMS is medium,1,0.3332836710369487
+10,BT12,left thigh acceleration magnitude RMS is medium,1,0.3332836710369487
+10,BT12,right foot acceleration magnitude RMS is high,1,0.3333581644815256
+10,BT12,left foot acceleration magnitude RMS is high,1,0.3333581644815256
+10,BT12,right thigh acceleration magnitude RMS is high,1,0.3333581644815256
+10,BT12,left thigh acceleration magnitude RMS is high,1,0.3333581644815256
+10,BT12,right foot acceleration magnitude RMS is medium,1,0.3332836710369487
+10,BT12,left foot acceleration magnitude RMS is medium,1,0.3332836710369487
+10,BT12,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.28419249106078665
+10,BT12,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.24113528009535162
+10,BT12,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.23569725864123958
+10,BT12,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.19807806912991657
+10,BT12,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.30184743742550657
+10,BT12,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.2421781883194279
+10,BT12,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.2327175208581645
+10,BT12,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22340584028605484
+10,BT12,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.21975566150178785
+10,BT12,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.19807806912991657
+10,BT12,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.10056615017878427
+10,BT12,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09117997616209773
+10,BT12,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11598629320619785
+10,BT12,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11427294398092967
+10,BT12,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12783075089392135
+10,BT12,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.11673122765196663
+10,BT12,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08611442193087009
+10,BT12,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09512812872467223
+10,BT12,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.09289332538736592
+10,BT12,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.28910905840286055
+10,BT12,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.09758641239570917
+10,BT12,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.09214839094159714
+10,BT12,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.11553933253873659
+10,BT12,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11345351609058403
+10,BT12,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.12224374255065554
+10,BT12,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.12559594755661502
+10,BT12,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.07881406436233611
+10,BT12,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08611442193087009
+10,BT12,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.0791865315852205
+10,BT12,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10697258641239571
+10,BT12,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.10511025029797377
+10,BT12,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.0942342073897497
+10,BT12,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10518474374255066
+10,BT12,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.09505363528009535
+10,BT12,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10294994040524434
+10,BT12,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.2804678188319428
+10,BT12,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21886174016686533
+10,BT12,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.2169249106078665
+10,BT12,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.18533969010727055
+10,BT12,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.3206942789034565
+10,BT12,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.2195321811680572
+10,BT12,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.2176698450536353
+10,BT12,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.21059296781883194
+10,BT12,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20873063170441
+10,BT12,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.18623361144219308
+10,BT12,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.05281585220500596
+10,BT12,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09728843861740166
+10,BT12,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09095649582836711
+10,BT12,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11449642431466031
+10,BT12,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.11375148986889154
+10,BT12,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.07829261025029798
+10,BT12,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11010131108462455
+10,BT12,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.2316746126340882
+10,BT12,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.05251787842669845
+10,BT12,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.10019368295589988
+10,BT12,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.09207389749702026
+10,BT12,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11635876042908225
+10,BT12,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11561382598331346
+10,BT12,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.0559445768772348
+10,BT12,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.08201728247914183
+10,BT12,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.05438021454112038
+10,BT12,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08283671036948749
+10,BT12,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.1118891537544696
+10,BT12,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08224076281287247
+11,BT13,right foot acceleration magnitude RMS is low,1,0.33338154469192943
+11,BT13,left thigh acceleration magnitude RMS is low,1,0.33338154469192943
+11,BT13,right thigh acceleration magnitude RMS is low,1,0.33338154469192943
+11,BT13,left foot acceleration magnitude RMS is low,1,0.33338154469192943
+11,BT13,right thigh acceleration magnitude RMS is medium,1,0.3333092276540353
+11,BT13,left thigh acceleration magnitude RMS is medium,1,0.3333092276540353
+11,BT13,left foot acceleration magnitude RMS is high,1,0.3333092276540353
+11,BT13,right foot acceleration magnitude RMS is high,1,0.3333092276540353
+11,BT13,right thigh acceleration magnitude RMS is high,1,0.3333092276540353
+11,BT13,left thigh acceleration magnitude RMS is high,1,0.3333092276540353
+11,BT13,right foot acceleration magnitude RMS is medium,1,0.3333092276540353
+11,BT13,left foot acceleration magnitude RMS is medium,1,0.3333092276540353
+11,BT13,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.23611512872432744
+11,BT13,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3011281457911484
+11,BT13,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.24291293028637548
+11,BT13,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22353196413074922
+11,BT13,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.2848568122649696
+11,BT13,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.24211744286954007
+11,BT13,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.23329476424645645
+11,BT13,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.19916112236042813
+11,BT13,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22035001446340757
+11,BT13,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.19916112236042813
+11,BT13,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.10001446340757883
+11,BT13,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09046861440555395
+11,BT13,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11715360138848713
+11,BT13,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11505640728955742
+11,BT13,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12778420595892392
+11,BT13,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.11614116285796934
+11,BT13,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08569568990454152
+11,BT13,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09610934336129592
+11,BT13,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.09278275961816604
+11,BT13,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.2882557130459936
+11,BT13,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.09719409892970785
+11,BT13,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.09119178478449523
+11,BT13,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.11686433323691062
+11,BT13,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11418860283482789
+11,BT13,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.12192652588949957
+11,BT13,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.12525310963262945
+11,BT13,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.07781313277408157
+11,BT13,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08569568990454152
+11,BT13,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07824703500144634
+11,BT13,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10811397165172115
+11,BT13,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.1056551923633208
+11,BT13,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.09524153890656639
+11,BT13,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10478738790859127
+11,BT13,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.09495227075498988
+11,BT13,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10189470639282615
+11,BT13,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.28080705814289847
+11,BT13,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21796355221290137
+11,BT13,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21579404107607753
+11,BT13,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11534567544113393
+11,BT13,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11744286954006364
+11,BT13,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.18469771478160255
+11,BT13,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08417703210876483
+11,BT13,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.32050911194677467
+11,BT13,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.21875903962973678
+11,BT13,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.21637257737923055
+11,BT13,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.1144778709864044
+11,BT13,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11686433323691062
+11,BT13,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20957477581718253
+11,BT13,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.2074052646803587
+11,BT13,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.18556551923633208
+11,BT13,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11093433612959214
+11,BT13,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08359849580561181
+11,BT13,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.11303153022852185
+11,BT13,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.052429852473242694
+11,BT13,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09690483077813133
+11,BT13,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09017934625397744
+11,BT13,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.07745154758461094
+11,BT13,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23271622794330343
+11,BT13,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.052140584321666184
+11,BT13,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09972519525600232
+11,BT13,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.09119178478449523
+11,BT13,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.05575643621637258
+11,BT13,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.08077813132774081
+11,BT13,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.054165461382701764
+12,BT14,right foot acceleration magnitude RMS is low,1,0.3333333333333333
+12,BT14,left foot acceleration magnitude RMS is low,1,0.3333333333333333
+12,BT14,right thigh acceleration magnitude RMS is low,1,0.3333333333333333
+12,BT14,left thigh acceleration magnitude RMS is low,1,0.3333333333333333
+12,BT14,right thigh acceleration magnitude RMS is medium,1,0.3333333333333333
+12,BT14,left thigh acceleration magnitude RMS is medium,1,0.3333333333333333
+12,BT14,right foot acceleration magnitude RMS is high,1,0.3333333333333333
+12,BT14,left foot acceleration magnitude RMS is high,1,0.3333333333333333
+12,BT14,right thigh acceleration magnitude RMS is high,1,0.3333333333333333
+12,BT14,left thigh acceleration magnitude RMS is high,1,0.3333333333333333
+12,BT14,right foot acceleration magnitude RMS is medium,1,0.3333333333333333
+12,BT14,left foot acceleration magnitude RMS is medium,1,0.3333333333333333
+12,BT14,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.28598320301187374
+12,BT14,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.24406313350709527
+12,BT14,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.2343614248479583
+12,BT14,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09853750362004055
+12,BT14,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.08898059658268173
+12,BT14,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.20112945264986967
+12,BT14,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.0553866203301477
+12,BT14,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3009701708659137
+12,BT14,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.24326672458731538
+12,BT14,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.23725745728352157
+12,BT14,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.08992180712423979
+12,BT14,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09578627280625543
+12,BT14,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22103967564436722
+12,BT14,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.224370112945265
+12,BT14,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.2010570518389806
+12,BT14,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.0798580944106574
+12,BT14,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.05364900086880973
+12,BT14,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.07645525629887055
+12,BT14,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.0987547060527078
+12,BT14,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.08927019982623806
+12,BT14,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11815812337098175
+12,BT14,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11634810309875471
+12,BT14,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12771503040834056
+12,BT14,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.11642050390964379
+12,BT14,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08485375036200406
+12,BT14,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09723428902403707
+12,BT14,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.09310744280335939
+12,BT14,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.28830002896032436
+12,BT14,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.0959310744280336
+12,BT14,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.08999420793512887
+12,BT14,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.11786852012742542
+12,BT14,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11584129742253113
+12,BT14,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.12156096148276861
+12,BT14,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.12547060527077902
+12,BT14,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.0762380538662033
+12,BT14,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08492615117289314
+12,BT14,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07652765710975963
+12,BT14,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10918042282073559
+12,BT14,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.10722560092673038
+12,BT14,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.09643788010425716
+12,BT14,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10483637416739068
+12,BT14,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.0951346655082537
+12,BT14,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10259194902982914
+12,BT14,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.280915146249638
+12,BT14,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.052345786272806255
+12,BT14,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.2166956269910223
+12,BT14,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.2147408050970171
+12,BT14,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11663770634231103
+12,BT14,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.118375325803649
+12,BT14,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.18368085722560093
+12,BT14,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08536055603822763
+12,BT14,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.32066319142774397
+12,BT14,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.21720243266724587
+12,BT14,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.21532001158412975
+12,BT14,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.1159860990443093
+12,BT14,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11794092093831451
+12,BT14,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.2082247321169997
+12,BT14,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20641471184477267
+12,BT14,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.18447726614538082
+12,BT14,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11243845931074428
+12,BT14,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.0850709527946713
+12,BT14,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.11417607877208225
+12,BT14,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23385461917173472
+12,BT14,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.05220098465102809
+13,BT15,right foot acceleration magnitude RMS is low,1,0.33338157609088936
+13,BT15,left thigh acceleration magnitude RMS is low,1,0.33338157609088936
+13,BT15,right thigh acceleration magnitude RMS is low,1,0.33338157609088936
+13,BT15,left foot acceleration magnitude RMS is low,1,0.33338157609088936
+13,BT15,right thigh acceleration magnitude RMS is medium,1,0.3333092119545553
+13,BT15,left thigh acceleration magnitude RMS is medium,1,0.3333092119545553
+13,BT15,left foot acceleration magnitude RMS is high,1,0.3333092119545553
+13,BT15,right foot acceleration magnitude RMS is high,1,0.3333092119545553
+13,BT15,right thigh acceleration magnitude RMS is high,1,0.3333092119545553
+13,BT15,left thigh acceleration magnitude RMS is high,1,0.3333092119545553
+13,BT15,right foot acceleration magnitude RMS is medium,1,0.3333092119545553
+13,BT15,left foot acceleration magnitude RMS is medium,1,0.3333092119545553
+13,BT15,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.2380780085389681
+13,BT15,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3004558940589044
+13,BT15,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.24488023735436718
+13,BT15,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22526955640784427
+13,BT15,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.2859107026557638
+13,BT15,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.24401186771835878
+13,BT15,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.2346045299949345
+13,BT15,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.2019683045082857
+13,BT15,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22172371372747665
+13,BT15,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.20189594037195166
+13,BT15,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09855995368695275
+13,BT15,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.08850133873652218
+13,BT15,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11954555322382228
+13,BT15,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11802590636080758
+13,BT15,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12678196685722556
+13,BT15,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.1152037050437803
+13,BT15,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08401476228381215
+13,BT15,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09892177436862291
+13,BT15,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.09197481728055576
+13,BT15,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.28757507779144653
+13,BT15,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.0951588392792532
+13,BT15,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.08929734423619654
+13,BT15,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.11911136840581808
+13,BT15,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11759172154280338
+13,BT15,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.12055865113249874
+13,BT15,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.1249004993125407
+13,BT15,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.0755481583327303
+13,BT15,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08394239814747811
+13,BT15,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07627179969607063
+13,BT15,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.11042767204573413
+13,BT15,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.10890802518271944
+13,BT15,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.09812576886894855
+13,BT15,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10311889427599681
+13,BT15,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.09436283377957884
+13,BT15,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.1008756060496418
+13,BT15,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.2817859468847239
+13,BT15,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.2149938490484116
+13,BT15,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21332947391272886
+13,BT15,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11831536290614371
+13,BT15,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11976264563282438
+13,BT15,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.18286417251610101
+13,BT15,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08763296910051378
+13,BT15,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.3205007598234315
+13,BT15,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.21535566973008177
+13,BT15,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.21405311527606918
+13,BT15,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.11780881395180548
+13,BT15,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11918373254215212
+13,BT15,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20645488096099573
+13,BT15,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20500759823431508
+13,BT15,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.1836601780157754
+13,BT15,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11404587886243578
+13,BT15,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08734351255517765
+13,BT15,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.1154207974527824
+13,BT15,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.05145090093349736
+13,BT15,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.0949417468702511
+13,BT15,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.08821188219118604
+13,BT15,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.07504160937839206
+13,BT15,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23474925826760257
+13,BT15,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.051161444388161226
+13,BT15,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09834286127795065
+13,BT15,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.0892249800998625
+13,BT15,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.05514147188653303
+13,BT15,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.07865981619509371
+13,BT15,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.05304291193284608
+14,BT16,right foot acceleration magnitude RMS is low,1,0.33338159704626075
+14,BT16,left thigh acceleration magnitude RMS is low,1,0.33338159704626075
+14,BT16,right thigh acceleration magnitude RMS is low,1,0.33338159704626075
+14,BT16,left foot acceleration magnitude RMS is low,1,0.33338159704626075
+14,BT16,right thigh acceleration magnitude RMS is medium,1,0.3333092014768696
+14,BT16,left thigh acceleration magnitude RMS is medium,1,0.3333092014768696
+14,BT16,left foot acceleration magnitude RMS is high,1,0.3333092014768696
+14,BT16,right foot acceleration magnitude RMS is high,1,0.3333092014768696
+14,BT16,right thigh acceleration magnitude RMS is high,1,0.3333092014768696
+14,BT16,left thigh acceleration magnitude RMS is high,1,0.3333092014768696
+14,BT16,right foot acceleration magnitude RMS is medium,1,0.3333092014768696
+14,BT16,left foot acceleration magnitude RMS is medium,1,0.3333092014768696
+14,BT16,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.2374574676029827
+14,BT16,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3009483819590241
+14,BT16,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.24397306884818648
+14,BT16,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22486063852892202
+14,BT16,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.28509375226236155
+14,BT16,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.24324911315427497
+14,BT16,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.23383768913342504
+14,BT16,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.20068051835227685
+14,BT16,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.2213132556287555
+14,BT16,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.20024614493592993
+14,BT16,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09939911677405343
+14,BT16,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.08940852819807428
+14,BT16,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11829436038514443
+14,BT16,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11677405342793021
+14,BT16,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12712661985086512
+14,BT16,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.11561572431767175
+14,BT16,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08484760732643162
+14,BT16,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.09744443640049229
+14,BT16,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.09208716426554694
+14,BT16,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.28798957503800765
+14,BT16,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.09585173387388692
+14,BT16,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.09006008832259466
+14,BT16,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.1175704046912329
+14,BT16,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11597770216462752
+14,BT16,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.12147976543835518
+14,BT16,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.12567870846304205
+14,BT16,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.07673930355462245
+14,BT16,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.0844132339100847
+14,BT16,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07746325924853399
+14,BT16,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10895533193368566
+14,BT16,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.10736262940708029
+14,BT16,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.09643089842901614
+14,BT16,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10388764207630494
+14,BT16,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.09483819590241077
+14,BT16,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10157098385578803
+14,BT16,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.2805328313907189
+14,BT16,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.2162455657713748
+14,BT16,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21458046767537828
+14,BT16,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11706363570549483
+14,BT16,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11858394266270904
+14,BT16,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.1830883949902266
+14,BT16,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08542677188156085
+14,BT16,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.32042279012524433
+14,BT16,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.21696952146528634
+14,BT16,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.2155940056468544
+14,BT16,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.11626728444219214
+14,BT16,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.11764280026062406
+14,BT16,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20777528415260987
+14,BT16,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.2063273727647868
+14,BT16,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.18410193296170274
+14,BT16,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11264750597263447
+14,BT16,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08470281618764931
+14,BT16,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.11402302179106638
+14,BT16,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.05270397451675957
+14,BT16,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09556215159632231
+14,BT16,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.08911894592050966
+14,BT16,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.07594295229131977
+14,BT16,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23267936002316658
+14,BT16,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.05241439223919496
+14,BT16,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09910953449648882
+14,BT16,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.08998769275320351
+14,BT16,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.055165423876058786
+14,BT16,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.07956273076087743
+14,BT16,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.0531383479331065
+15,BT17,right foot acceleration magnitude RMS is low,1,0.33335747392815757
+15,BT17,left foot acceleration magnitude RMS is low,1,0.33335747392815757
+15,BT17,left thigh acceleration magnitude RMS is low,1,0.33335747392815757
+15,BT17,right thigh acceleration magnitude RMS is low,1,0.33335747392815757
+15,BT17,right thigh acceleration magnitude RMS is medium,1,0.3332850521436848
+15,BT17,left thigh acceleration magnitude RMS is medium,1,0.3332850521436848
+15,BT17,right foot acceleration magnitude RMS is high,1,0.33335747392815757
+15,BT17,left foot acceleration magnitude RMS is high,1,0.33335747392815757
+15,BT17,right thigh acceleration magnitude RMS is high,1,0.33335747392815757
+15,BT17,left thigh acceleration magnitude RMS is high,1,0.33335747392815757
+15,BT17,right foot acceleration magnitude RMS is medium,1,0.3332850521436848
+15,BT17,left foot acceleration magnitude RMS is medium,1,0.3332850521436848
+15,BT17,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.2855590961761298
+15,BT17,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low,2,0.243409617612978
+15,BT17,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,2,0.23826767091541134
+15,BT17,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low,3,0.2014774044032445
+15,BT17,left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.3016367323290846
+15,BT17,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.24406141367323292
+15,BT17,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,2,0.23471900347624566
+15,BT17,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22552143684820394
+15,BT17,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.22219003476245655
+15,BT17,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.2007531865585168
+15,BT17,left foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.09856604866743916
+15,BT17,right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,2,0.08929606025492468
+15,BT17,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.12043742757821553
+15,BT17,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,2,0.11935110081112399
+15,BT17,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.12463789107763615
+15,BT17,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.11428157589803013
+15,BT17,left foot acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.08480590961761297
+15,BT17,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.10023174971031286
+15,BT17,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.09103418308227115
+15,BT17,left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,2,0.2891077636152955
+15,BT17,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,2,0.09501738122827347
+15,BT17,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium,2,0.08987543453070683
+15,BT17,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium,2,0.12000289687137891
+15,BT17,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.11877172653534183
+15,BT17,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.11949594438006952
+15,BT17,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium,2,0.12340672074159907
+15,BT17,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is medium,3,0.07647740440324449
+15,BT17,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is low,3,0.08408169177288528
+15,BT17,left foot acceleration magnitude RMS is low AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.07734646581691773
+15,BT17,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.11138470451911935
+15,BT17,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is medium,3,0.1102983777520278
+15,BT17,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,3,0.0994351100811124
+15,BT17,left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.10233198146002317
+15,BT17,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,3,0.093279258400927
+15,BT17,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is medium,3,0.1003765932792584
+15,BT17,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.28135863267670913
+15,BT17,right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21371668597914253
+15,BT17,left foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.21248551564310544
+15,BT17,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.18112688296639629
+15,BT17,left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,2,0.32090092699884126
+15,BT17,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,2,0.21422363847045192
+15,BT17,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high,2,0.21320973348783315
+15,BT17,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20538818076477405
+15,BT17,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.20422943221320974
+15,BT17,left foot acceleration magnitude RMS is high AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is high,3,0.18192352259559674
+15,BT17,left foot acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.05192641946697567
+15,BT17,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,2,0.09472769409038238
+15,BT17,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.0890063731170336
+15,BT17,right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.11964078794901506
+15,BT17,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,2,0.1190614136732329
+15,BT17,left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.0759704519119351
+15,BT17,left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.11551274623406721
+15,BT17,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium,2,0.23392236384704518
+15,BT17,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is high,2,0.05163673232908459
+15,BT17,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,2,0.09820393974507532
+15,BT17,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low,2,0.08980301274623406
+15,BT17,left foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,2,0.12079953650057937
+15,BT17,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high,2,0.12007531865585168
+15,BT17,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is low,3,0.054678447276940906
+15,BT17,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right thigh acceleration magnitude RMS is low,3,0.07937427578215528
+15,BT17,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is low AND right foot acceleration magnitude RMS is medium,3,0.052940324449594435
+15,BT17,left foot acceleration magnitude RMS is medium AND right foot acceleration magnitude RMS is medium AND right thigh acceleration magnitude RMS is high,3,0.08820973348783313
+15,BT17,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right thigh acceleration magnitude RMS is high,3,0.11659907300115875
+15,BT17,left foot acceleration magnitude RMS is medium AND left thigh acceleration magnitude RMS is high AND right foot acceleration magnitude RMS is medium,3,0.08770278099652376

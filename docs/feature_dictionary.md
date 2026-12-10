@@ -45,12 +45,12 @@ For each of the 36 real IMU channels, the following six statistics are generated
 
 The input accelerometer and gyroscope values retain their source units. The extraction code does not convert those units; units should therefore be taken from the EPIC/processed sensor channel definitions.
 
-Channel statistics produce 216 columns.
+Channel statistics produce 216 columns (36 channels × 6 statistics).
 
 ### Acceleration magnitude
 
 Complete three-axis acceleration triads produce sample-wise magnitude
-`sqrt(accel_x^2 + accel_y^2 + accel_z^2)`. The six statistics above are generated for the magnitude, producing 54 columns across six triads:
+`sqrt(accel_x^2 + accel_y^2 + accel_z^2)`. The six statistics above are generated for the magnitude, producing 36 columns across six triads:
 
 - `thigh_imu_l_accel_magnitude`
 - `shank_imu_l_accel_magnitude`
@@ -76,19 +76,20 @@ Correlation values are dimensionless and range from -1 to 1 when defined. Correl
 For each of the 36 real IMU channels, the extraction generates:
 
 - `_dominant_frequency`: frequency bin with the largest non-DC magnitude, in Hz
-- `_spectral_energy`: one-sided Parseval spectral energy; the implementation returns the sum of squared sample values
+- `_spectral_energy`: one-sided Parseval energy; the implementation returns the sum of squared sample values for the window
 - `_spectral_entropy`: Shannon spectral entropy of the one-sided power distribution, in bits, calculated as `-sum(p * log2(p))`
 
-Spectral energy retains the squared units of the source signal. Spectral entropy is not normalized to the range [0, 1]; it is 0 for a zero-power or single-bin spectrum under the implementation. DC is included in energy and entropy but excluded from dominant-frequency selection. A constant or zero signal has dominant frequency 0 Hz. These three families produce 108 columns.
+Spectral energy retains the squared units of the source signal and is the **sum of squared samples**, not mean-square energy. The one-sided `rfft` power is scaled and weighted according to Parseval's identity so the result equals `sum(x[n]**2)`; fixed-length windows use the same sample count. Spectral entropy is not normalized to the range [0, 1]; it is 0 for a zero-power or single-bin spectrum under the implementation. DC is included in energy and entropy but excluded from dominant-frequency selection. A constant or zero signal has dominant frequency 0 Hz. These three families produce 108 columns.
 
 ## Missing-value policy
 
-The feature dataset contains 2 missing values out of 392 columns/14,504 rows in total. Both are correlations in `foot_imu_r_accel_*` for window `BT10_lift_weight_2_1_0lbs-l-l_on_000008` (`window_index = 8394`):
+The current feature dataset contains 3 missing values out of 392 columns/14,504 rows in total. They are the three pairwise correlations in `foot_imu_r_accel_*` for window `BT10_lift_weight_2_1_0lbs-l-l_on_000008` (`window_index = 8394`):
 
 - `foot_imu_r_accel_x_corr_foot_imu_r_accel_y`
+- `foot_imu_r_accel_x_corr_foot_imu_r_accel_z`
 - `foot_imu_r_accel_y_corr_foot_imu_r_accel_z`
 
-The right-foot Y acceleration axis is constant for this window, so the correlation denominator is zero and Pearson correlation is undefined. The NaNs are valid missing values and are not replaced during extraction.
+The right-foot X, Y, and Z acceleration axes are each constant in this window, so all three pairwise correlations are undefined. The NaNs are valid missing values and are not replaced during feature extraction. Training workflows that need complete numeric matrices must impute them within each training partition.
 
 No predictor column is constant across the dataset. No duplicate column names or duplicate feature columns were found. PCA and machine-learning workflows must impute these values inside a training-fitted pipeline so validation or held-out participants do not influence imputation.
 
