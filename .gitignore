@@ -21,6 +21,7 @@ data/processed/*
 data/features/*
 !data/features/.gitkeep
 
+results/tables/
 
 # IDE and system files
 .vscode/
