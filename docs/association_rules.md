@@ -31,13 +31,19 @@ Every window becomes a transaction containing one item per selected feature, suc
 
 ## FP-Growth and rule metrics
 
-FP-Growth mines frequent itemsets from training transactions. It builds a compact frequent-pattern tree rather than enumerating every possible candidate itemset. The notebook uses a minimum training support of 5%, a minimum training confidence of 60%, and a maximum itemset length of three items. Rules are discovered on training participants only and are applied unchanged to that fold's held-out participant.
+FP-Growth mines frequent itemsets from training transactions. It builds a compact frequent-pattern tree rather than enumerating every possible candidate itemset. The selected minimum thresholds are training support 5%, training confidence 60%, and lift 1.00, with a maximum itemset length of three items. A rule is retained only when it passes all three thresholds. Rules are discovered on training participants only and are applied unchanged to that fold's held-out participant.
 
 - **Support**: fraction of transactions containing both the rule's antecedent and consequent.
 - **Confidence**: among transactions containing the antecedent, the fraction that also contain the consequent.
 - **Lift**: confidence divided by the overall support of the consequent. Lift above 1 means the consequent co-occurs with the antecedent more often than its overall frequency would suggest.
 
 Training metrics describe rule discovery. Held-out support, confidence, and lift are calculated from test-window co-occurrences without mining new rules. The fold results contain 1,140 frequent-itemset records and 1,593 evaluations of training-discovered rules.
+
+### Training-only threshold experiments
+
+The notebook checks candidate minimum support values of 0.02, 0.03, 0.05, 0.07, and 0.10; confidence values of 0.40, 0.50, 0.60, 0.70, 0.80, and 0.90; and lift values of 1.00, 1.25, 1.50, 2.00, and 2.50. For each of the 15 LOPO folds, the candidate rule pool and all sweep statistics are derived solely from that fold's training transactions. The selected values remain 0.05, 0.60, and 1.00; held-out participants do not select thresholds. Each plot shows mean rule count and the relevant mean training metric across folds, with the selected threshold marked. The three plots are diagnostic descriptions of association-rule quality and yield, not supervised model-performance curves.
+
+To keep mining consistent and efficient, each fold mines a candidate pool once at the lowest candidate support and confidence. The existing selected support, confidence, and lift are then applied to this pool; the frequent-itemset export is restricted to the selected support. Since all selected thresholds are at least as strict as the candidate-mining thresholds, this preserves the selected rule definitions.
 
 A held-out evaluation is valid when both the antecedent and consequent occur at least once in that participant's windows. If either side is absent, confidence and/or lift are undefined; the notebook excludes all three held-out metrics for that fold from aggregate means. If both sides occur, the metrics are valid even when the joint pattern never occurs, in which case held-out support and confidence can be zero.
 
@@ -80,8 +86,12 @@ The notebook writes these files:
 - `results/tables/association_rules_fold_summary.csv`: participants, windows, itemset, and rule counts by fold.
 - `results/tables/association_rules_summary.csv`: training metrics averaged across folds where each rule was mined, and held-out metrics averaged across valid held-out evaluations.
 - `results/tables/association_rules_top_rules.csv`: up to 10 rules meeting the reporting criteria.
+- `results/tables/rules_train.csv`: actual training-only rules that meet all three selected thresholds, with `Rule`, `Antecedent`, `Consequent`, `Support`, `Confidence`, and `Lift` columns.
 - `results/figures/association_rules_feature_correlation.png`: annotated correlation heatmap.
 - `results/figures/association_rules_heldout_lift.png`: held-out lift for the reported rules.
+- `results/figures/association_rules_support_threshold_selection.png`: support sweep, retained-rule counts, and mean training support.
+- `results/figures/association_rules_confidence_threshold_selection.png`: confidence sweep, retained-rule counts, and mean training confidence.
+- `results/figures/association_rules_lift_threshold_selection.png`: lift sweep, retained-rule counts, and mean training lift.
 
 The focused unit tests for quantile discretization, transaction construction, LOPO leakage checks, and rule metrics are in `tests/test_association_rules.py`.
 
