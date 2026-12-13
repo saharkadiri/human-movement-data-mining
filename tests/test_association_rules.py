@@ -24,6 +24,7 @@ def load_notebook_helpers():
     helper_names = {
         "discretize_with_training_quantiles",
         "create_transaction_matrix",
+        "filter_rules_by_thresholds",
         "mine_training_rules",
         "calculate_rule_metrics",
     }
@@ -149,6 +150,25 @@ def test_lopo_split_validation_rejects_participant_overlap():
 
 def test_rule_mining_call_uses_training_transactions_only():
     notebook = json.loads(NOTEBOOK_PATH.read_text(encoding="utf-8"))
+    settings_cell = next(
+        cell for cell in notebook["cells"]
+        if cell.get("id") == "arm-data-and-features"
+    )
+    settings_tree = ast.parse("".join(settings_cell["source"]))
+    threshold_values = {
+        target.id: ast.literal_eval(node.value)
+        for node in settings_tree.body
+        if isinstance(node, ast.Assign)
+        for target in node.targets
+        if isinstance(target, ast.Name)
+        and target.id in {"MIN_SUPPORT", "MIN_CONFIDENCE", "MIN_LIFT"}
+    }
+    assert threshold_values == {
+        "MIN_SUPPORT": 0.05,
+        "MIN_CONFIDENCE": 0.60,
+        "MIN_LIFT": 1.00,
+    }
+
     mining_cell = next(
         cell for cell in notebook["cells"]
         if cell.get("id") == "arm-fold-mining"
@@ -164,9 +184,57 @@ def test_rule_mining_call_uses_training_transactions_only():
     assert len(calls) == 1
     assert isinstance(calls[0].args[0], ast.Name)
     assert calls[0].args[0].id == "train_transactions"
+    mining_kwargs = {keyword.arg: keyword.value for keyword in calls[0].keywords}
+    assert isinstance(mining_kwargs["min_lift"], ast.Name)
+    assert mining_kwargs["min_lift"].id == "MIN_LIFT"
     assert "test_transactions" not in {
         node.id for node in ast.walk(calls[0]) if isinstance(node, ast.Name)
     }
+    association_rule_calls = [
+        node for node in ast.walk(settings_tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "association_rules"
+    ]
+    assert len(association_rule_calls) == 1
+    association_kwargs = {
+        keyword.arg: keyword.value for keyword in association_rule_calls[0].keywords
+    }
+    assert ast.literal_eval(association_kwargs["metric"]) == "confidence"
+    assert isinstance(association_kwargs["min_threshold"], ast.Name)
+    assert association_kwargs["min_threshold"].id == "min_confidence"
+    threshold_calls = [
+        node for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "build_threshold_experiment_table"
+    ]
+    assert len(threshold_calls) == 1
+    assert isinstance(threshold_calls[0].args[0], ast.Name)
+    assert threshold_calls[0].args[0].id == "candidate_rules"
+    assert "test_transactions" not in {
+        node.id for node in ast.walk(threshold_calls[0]) if isinstance(node, ast.Name)
+    }
+
+
+def test_rule_thresholds_filter_on_support_confidence_and_lift():
+    rules = pd.DataFrame({
+        "support": [0.04, 0.06, 0.08, 0.10],
+        "confidence": [0.80, 0.55, 0.75, 0.90],
+        "lift": [1.50, 1.80, 0.90, 2.20],
+    })
+
+    filtered = HELPERS["filter_rules_by_thresholds"](
+        rules,
+        min_support=0.05,
+        min_confidence=0.60,
+        min_lift=1.00,
+    )
+
+    assert filtered.index.tolist() == [3]
+    assert (filtered["support"] >= 0.05).all()
+    assert (filtered["confidence"] >= 0.60).all()
+    assert (filtered["lift"] >= 1.00).all()
 
 
 def test_rule_metrics_match_contingency_counts():
