@@ -13,6 +13,33 @@ The following processing choices are implemented for the current pipeline:
 
 ## PCA analysis proposal
 
-No PCA-specific D7 decision is recorded in this document. For the P3-06–P3-09 implementation, the proposed exploratory/smoke-test component grid is **k = 5, 10, 20**, matching the dimensions explicitly required for the Logistic Regression smoke test. This is a proposed grid for this analysis, not a claim that the team has selected a final PCA dimension.
+### D7 — PCA dimensions to compare
+
+**Status:** Proposed for Phase 4 confirmation.
+
+**Proposed comparison grid:**
+- Full features (no PCA), as the baseline.
+- PCA with k = 5, 10 and 20 components.
+- PCA retaining at least 95% of the variance, with the number of components determined using training data only.
+
+**Phase 3 implementation:** The exploratory Logistic Regression smoke test used k = 5, 10 and 20. These values were tested through the evaluation harness across all participant folds. This does not mean the complete D7 grid was confirmed.
+
+**Phase 4 plan:** Compare Logistic Regression and Random Forest across the agreed PCA configurations using leave-one-participant-out evaluation. Save per-participant macro-F1 and runtime.
+
+**Leakage prevention:** Scaling and PCA fitting, including the selection of the number of components for 95% explained variance, must use training participants only.
+
+**Reason:** Evaluate the effect of dimensionality reduction on classification performance and compare reduced representations against the full-feature baseline.
+
 
 The explained-variance curve is computed by fitting imputation, scaling, and full PCA independently on each outer LOPO training partition, then summarizing the fold-level curves. Classifier smoke tests use the same outer LOPO and five-fold participant-grouped inner validation protocol documented in the README. A dimension's outer test results are reported per participant and are not used to select a dimension.
+
+## D14 — Keep only active windows (features_v2)
+
+**Date:** 2026-12-16
+
+**Problem:** `features_v1.csv` labels every window with the activity from the trial ID, even when the window's left and right activity flags are both 0. These inactive or transitional windows can carry standing, waiting, or transition behavior under a trial-derived activity label, blurring standing-heavy classes such as ball_toss, lift_weight, and squats. That blurs classification scores and would lower novelty AUROC.
+
+**Decision:** `features_v2.csv` is `features_v1.csv` minus rows where both activity flags are 0. It is built with `python -m src.active_filter`; the filter does not recompute or modify features. The default `either` rule keeps a window if at least one leg is active. This is appropriate for one-legged phases such as landings and steps. `--rule both` is retained for sensitivity checks.
+
+**Consequences:** `features_v2` is the common Phase 4 dataset. Phase 3 results on `features_v1` remain in `results/tables/v1_all_windows/` as an all-windows sensitivity analysis. The filter writes `active_filter_by_participant.csv` and `active_filter_by_activity.csv` to `results/tables/`, and refuses to drop every window for any participant because that would invalidate leave-one-participant-out folds.
+

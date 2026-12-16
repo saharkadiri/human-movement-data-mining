@@ -93,6 +93,12 @@ The right-foot X, Y, and Z acceleration axes are each constant in this window, s
 
 No predictor column is constant across the dataset. No duplicate column names or duplicate feature columns were found. PCA and machine-learning workflows must impute these values inside a training-fitted pipeline so validation or held-out participants do not influence imputation.
 
+## Changelog
+
+### features_v2
+
+`features_v2.csv` retains the same columns and feature values as `features_v1.csv`, but removes rows where both `left_active` and `right_active` are 0. The filter is defined by decision D14 and is built with `python -m src.active_filter`. No feature is recomputed or modified by this step. Record the generated file's SHA-256 in the README.
+
 ## Limitations and interpretation
 
 - Features are computed independently within fixed 400-sample windows and do not cross windows, participants, or trials.
