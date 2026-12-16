@@ -32,11 +32,19 @@ def test_predictors_exclude_identifiers_metadata_and_targets():
         "sensor_channels": ["channel"],
         "left_active": [1],
         "right_active": [1],
+        "left_active_fraction": [1.0],
+        "right_active_fraction": [1.0],
+        "active_fraction": [1.0],
         "feature_mean": [1.5],
     })
     predictors = get_predictor_columns(data)
     assert predictors == ["feature_mean"]
     assert set(predictors).isdisjoint(METADATA_COLUMNS)
+    assert {
+        "left_active_fraction",
+        "right_active_fraction",
+        "active_fraction",
+    }.isdisjoint(predictors)
 
 
 def test_predictors_reject_missing_target_and_missing_feature_candidates():

@@ -69,6 +69,14 @@ def majority_binary_flag(series: pd.Series) -> tuple[Optional[int], dict]:
     return label, details
 
 
+def fraction_binary_flag(series: pd.Series) -> float:
+    """Return the share of samples in a flag window that are equal to one."""
+    numeric = pd.to_numeric(pd.Series(series), errors="coerce")
+    if len(numeric) == 0:
+        raise ValueError("A flag window must contain at least one sample")
+    return float(numeric.eq(1).sum() / len(numeric))
+
+
 def verify_timestamp_alignment(sensor: pd.DataFrame, activity: pd.DataFrame) -> dict:
     """Verify that sensor and activity time columns have identical aligned timestamps."""
     if "time" not in sensor.columns:
@@ -166,6 +174,9 @@ def window_recording(recording: dict,
         activity_label = extract_activity_category(trial_id)
         left_active = None
         right_active = None
+        left_active_fraction = None
+        right_active_fraction = None
+        active_fraction = None
 
         if activity_labels is not None:
             label_window = activity_labels.iloc[start:end]
@@ -173,13 +184,21 @@ def window_recording(recording: dict,
                 if side not in activity_labels.columns:
                     continue
                 label, vote_details = majority_binary_flag(label_window[side])
+                fraction = fraction_binary_flag(label_window[side])
                 if label is None:
                     unlabeled_flag_windows[side] += 1
                 if current_name == "left_active":
                     left_active = label
+                    left_active_fraction = fraction
                 else:
                     right_active = label
+                    right_active_fraction = fraction
                 invalid_flag_rows[side] += vote_details["missing_or_invalid"]
+            if {"left", "right"}.issubset(activity_labels.columns):
+                left_values = pd.to_numeric(label_window["left"], errors="coerce")
+                right_values = pd.to_numeric(label_window["right"], errors="coerce")
+                either_active = (left_values.eq(1) | right_values.eq(1)).fillna(False)
+                active_fraction = fraction_binary_flag(either_active.astype("int8"))
 
         window = values[start:end]
         if not np.isfinite(window).all():
@@ -188,7 +207,10 @@ def window_recording(recording: dict,
         windows.append(window)
         window_label_rows.append({"activity_label": activity_label,
                                   "left_active": left_active,
-                                  "right_active": right_active})
+                                  "right_active": right_active,
+                                  "left_active_fraction": left_active_fraction,
+                                  "right_active_fraction": right_active_fraction,
+                                  "active_fraction": active_fraction})
         start_time = (float(sensor["time"].iloc[start])
                       if "time" in sensor.columns else np.nan)
         end_time = (float(sensor["time"].iloc[end - 1])
@@ -213,7 +235,10 @@ def window_recording(recording: dict,
         "window_duration", "sampling_frequency", "window_index",
         "sensor_channels",
     ])
-    labels_df = pd.DataFrame(window_label_rows, columns=["activity_label", "left_active", "right_active"])
+    labels_df = pd.DataFrame(window_label_rows, columns=[
+        "activity_label", "left_active", "right_active",
+        "left_active_fraction", "right_active_fraction", "active_fraction",
+    ])
     for column in ("left_active", "right_active"):
         labels_df[column] = pd.array(labels_df[column], dtype="Int8")
     window_count = calculate_window_count(n_samples, window_size, step_size, discard_incomplete)
@@ -265,7 +290,11 @@ def window_recordings(recordings: Iterable[dict], sensor_columns: Iterable[str],
         array = np.concatenate([a for a in arrays if len(a)], axis=0) if any(len(a) for a in arrays) else np.empty((0, window_size, len(channel_order)))
     else:
         array = np.empty((0, window_size, len(channel_order)))
-    labels = pd.concat(label_frames, ignore_index=True) if label_frames else pd.DataFrame(columns=["activity_label", "left_active", "right_active"])
+    labels = (pd.concat(label_frames, ignore_index=True) if label_frames else
+              pd.DataFrame(columns=[
+                  "activity_label", "left_active", "right_active",
+                  "left_active_fraction", "right_active_fraction", "active_fraction",
+              ]))
     metadata_columns = ["window_id", "participant_id", "trial_id", "activity_label",
                         "start_sample", "end_sample", "start_time", "end_time",
                         "window_duration", "sampling_frequency", "window_index",
