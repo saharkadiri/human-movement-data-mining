@@ -33,6 +33,16 @@ The following processing choices are implemented for the current pipeline:
 
 The explained-variance curve is computed by fitting imputation, scaling, and full PCA independently on each outer LOPO training partition, then summarizing the fold-level curves. Classifier smoke tests use the same outer LOPO and five-fold participant-grouped inner validation protocol documented in the README. A dimension's outer test results are reported per participant and are not used to select a dimension.
 
+## D15 — One Logistic Regression for full-feature and PCA runs
+
+**Date:** 2026-12-16
+
+**Problem:** The full-feature LR previously used a wrapper and a separate solver, while the PCA LR used multinomial lbfgs with separate iteration and tolerance settings. This changed the classifier and features together, making full-versus-PCA comparisons unsuitable for attribution to PCA alone.
+
+**Decision:** `src/classifiers.py` is the single source of truth for Logistic Regression. Both runs use multinomial `LogisticRegression(solver="lbfgs")` with `C = [0.1, 1.0, 10.0]`, `max_iter=1000`, `tol=1e-4`, and seed 42. The PCA pipeline adds only the PCA transformation and uses the identical estimator.
+
+**Guard:** `tests/test_pca_pipeline.py::test_pca_and_full_feature_runs_use_identical_logistic_regression` verifies that the PCA and full-feature estimators have identical types and parameters and share the C grid. Random Forest on PCA features (P4-04) must reuse the unchanged full-feature RF grid.
+
 ## D14 — Keep only active windows (features_v2)
 
 **Date:** 2026-12-16
