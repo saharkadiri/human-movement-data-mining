@@ -81,3 +81,18 @@ The participant-independent classification pipeline uses the existing `features_
 ```
 
 The saved predictions and metrics are written to `results/tables/`. Open and run [notebooks/04_classification.ipynb](notebooks/04_classification.ipynb) to regenerate summary tables and confusion matrices under `results/figures/`. See [docs/evaluation_protocol.md](docs/evaluation_protocol.md) and [docs/handoff_A.md](docs/handoff_A.md) for details.
+
+## features_v2: active windows only (decision D14)
+
+```bash
+mkdir -p results/tables/v1_all_windows && mv results/tables/*.csv results/tables/v1_all_windows/
+python -m src.active_filter
+python -m src.models --model all
+python -m src.pca_pipeline
+```
+
+Then Restart & Run All: 04_classification, 05_pca, 06_clustering, 07_association_rules.
+
+Passing `--features data/features/features_v1.csv` reproduces the old all-windows results.
+
+features_v2 SHA-256: `87addaff532a90122cff615f3d26cb584009f1ed62ca46fa09cf82f5f623cc4f`
