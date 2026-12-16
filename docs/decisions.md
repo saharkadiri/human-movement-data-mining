@@ -47,9 +47,13 @@ The explained-variance curve is computed by fitting imputation, scaling, and ful
 
 **Date:** 2026-12-16
 
-**Problem:** `features_v1.csv` labels every window with the activity from the trial ID, even when the window's left and right activity flags are both 0. These inactive or transitional windows can carry standing, waiting, or transition behavior under a trial-derived activity label, blurring standing-heavy classes such as ball_toss, lift_weight, and squats. That blurs classification scores and would lower novelty AUROC.
+**Problem:** A side-wise majority vote drops windows with brief but nonzero activity. In the inspection data, 413 ball-toss windows have an either-side active fraction in `[0.25, 0.5)`. Cutting has 1,201 fully unflagged windows; their sensor signals resemble normal walking.
 
-**Decision:** `features_v2.csv` is `features_v1.csv` minus rows where both activity flags are 0. It is built with `python -m src.active_filter`; the filter does not recompute or modify features. The default `either` rule keeps a window if at least one leg is active. This is appropriate for one-legged phases such as landings and steps. `--rule both` is retained for sensitivity checks.
+**Decision:** Keep a window when `active_fraction >= 0.25`, where `active_fraction` is the share of the 400 samples in the 2-second window for which the raw left OR right activity flag is 1. This requires at least 0.5 seconds flagged active. The side-wise majority-voted `left_active` and `right_active` annotations are unchanged. `--rule majority` retains the previous left-active OR right-active decision for sensitivity comparisons.
 
-**Consequences:** `features_v2` is the common Phase 4 dataset. Phase 3 results on `features_v1` remain in `results/tables/v1_all_windows/` as an all-windows sensitivity analysis. The filter writes `active_filter_by_participant.csv` and `active_filter_by_activity.csv` to `results/tables/`, and refuses to drop every window for any participant because that would invalidate leave-one-participant-out folds.
+For cutting, the team decision is that the labeled movement is the flagged turn only. Unflagged jogging windows remain excluded because their signals resemble `normal_walk`. The prior majority-vote `features_v2` was discarded and was not used for any model result.
+
+**Evidence:** The all-window flag inspection and figures are in `results/inspection_flags/`. At the selected threshold, approximately 64.8% of ball-toss, 39.6% of cutting, 91.6% of jump, 96.0% of lift-weight, 94.2% of squats, and 100% of normal-walk and stairs windows are retained.
+
+**Consequences:** `features_v2.csv` retains every `features_v1.csv` column and feature value, appends the three raw flag-fraction metadata columns, and removes only rows below the threshold. `src.active_filter` rebuilds fractions from raw recordings, verifies a one-to-one match for all 14,504 feature windows, checks that each side's fraction `> 0.5` matches its existing majority flag, and refuses to remove all windows for a participant. It writes participant, activity, and participant/activity reports to `results/tables/`. Existing `features_v1` model results remain unchanged.
 

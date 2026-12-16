@@ -97,7 +97,17 @@ No predictor column is constant across the dataset. No duplicate column names or
 
 ### features_v2
 
-`features_v2.csv` retains the same columns and feature values as `features_v1.csv`, but removes rows where both `left_active` and `right_active` are 0. The filter is defined by decision D14 and is built with `python -m src.active_filter`. No feature is recomputed or modified by this step. Record the generated file's SHA-256 in the README.
+`features_v2` rebuilt on 2026-12-16 with `active_fraction >= 0.25` before any model used it; the majority-vote version was discarded.
+
+`features_v2.csv` retains the original `features_v1.csv` columns and feature values, appends these raw-flag metadata columns, and removes rows below the D14 threshold:
+
+| Column | Meaning |
+|---|---|
+| `left_active_fraction` | Share of the window's samples where the raw left activity flag is 1 |
+| `right_active_fraction` | Share of the window's samples where the raw right activity flag is 1 |
+| `active_fraction` | Share of the window's samples where the raw left OR right activity flag is 1 |
+
+These columns are metadata and are excluded from predictors. At 200 Hz, the 0.25 threshold on a 400-sample window retains windows with at least 100 active samples (0.5 seconds). The existing `left_active` and `right_active` majority-voted annotations are unchanged. The filter is defined by decision D14 and is built with `.venv\Scripts\python.exe -m src.active_filter`. No feature is recomputed or modified by this step. The rebuilt file's SHA-256 is recorded in the README.
 
 ## Limitations and interpretation
 

@@ -82,17 +82,33 @@ The participant-independent classification pipeline uses the existing `features_
 
 The saved predictions and metrics are written to `results/tables/`. Open and run [notebooks/04_classification.ipynb](notebooks/04_classification.ipynb) to regenerate summary tables and confusion matrices under `results/figures/`. See [docs/evaluation_protocol.md](docs/evaluation_protocol.md) and [docs/handoff_A.md](docs/handoff_A.md) for details.
 
-## features_v2: active windows only (decision D14)
+## features_v2: active-fraction windows (decision D14)
 
-```bash
-mkdir -p results/tables/v1_all_windows && mv results/tables/*.csv results/tables/v1_all_windows/
-python -m src.active_filter
-python -m src.models --model all
-python -m src.pca_pipeline
+`data/features/features_v2.csv` is rebuilt from `features_v1.csv` without changing
+any original feature values. It appends `left_active_fraction`,
+`right_active_fraction`, and `active_fraction` metadata, then keeps windows where
+`active_fraction >= 0.25`. The combined fraction is the share of the 400 samples
+in a 2-second window where either raw side flag is 1; the threshold therefore
+requires at least 0.5 seconds flagged active. The side-wise majority-vote flags
+remain unchanged.
+
+The previous majority-vote `features_v2` was discarded before any model result
+used it. The rebuilt dataset keeps approximately 64.8% of ball-toss windows,
+39.6% cutting, 91.6% jump, 96.0% lift-weight, 94.2% squats, and 100% of
+normal-walk and stairs windows. Cutting has 1,201 fully unflagged windows, which
+the team elected to drop because their signals resemble normal walking.
+Inspection evidence and detailed plots are in
+[`results/inspection_flags/`](results/inspection_flags/). The team decision is
+that cutting windows represent the flagged turn only.
+
+Rebuild with:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.active_filter
 ```
 
-Then Restart & Run All: 04_classification, 05_pca, 06_clustering, 07_association_rules.
+Use `--rule majority` only for a legacy sensitivity comparison; it keeps a
+window when either majority-voted side flag is 1. The filter also writes
+participant, activity, and participant/activity reports under `results/tables/`.
 
-Passing `--features data/features/features_v1.csv` reproduces the old all-windows results.
-
-features_v2 SHA-256: `87addaff532a90122cff615f3d26cb584009f1ed62ca46fa09cf82f5f623cc4f`
+features_v2 SHA-256: `788f26ba78f188b0f7fe9746e75f184722bd91f08d1c1bb4b2329739c3aa66df`

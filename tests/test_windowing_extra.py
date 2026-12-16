@@ -25,7 +25,10 @@ def test_windows_have_no_duplicate_or_misaligned_metadata():
     assert arr.shape == (3, 400, 3)
     assert meta["window_id"].is_unique
     assert len(meta) == len(labels)
-    assert list(labels.columns) == ["activity_label", "left_active", "right_active"]
+    assert list(labels.columns) == [
+        "activity_label", "left_active", "right_active",
+        "left_active_fraction", "right_active_fraction", "active_fraction",
+    ]
 
 
 def test_missing_activity_columns_remain_unlabeled():
