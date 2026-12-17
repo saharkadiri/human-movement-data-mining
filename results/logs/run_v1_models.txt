@@ -1,0 +1,12 @@
+lr: 15 outer folds
+model_name  n_windows  n_participants                                                                        class_order  macro_f1  balanced_accuracy
+        lr      14504              15 ["ball_toss", "cutting", "jump", "lift_weight", "normal_walk", "squats", "stairs"]  0.871189            0.87011
+results\tables\v1_all_windows\clf_lr_full_participant_metrics.csv
+results\tables\v1_all_windows\clf_lr_full_pooled_metrics.csv
+results\tables\v1_all_windows\clf_lr_full_predictions.csv
+rf: 15 outer folds
+model_name  n_windows  n_participants                                                                        class_order  macro_f1  balanced_accuracy
+        rf      14504              15 ["ball_toss", "cutting", "jump", "lift_weight", "normal_walk", "squats", "stairs"]  0.876523           0.861975
+results\tables\v1_all_windows\clf_rf_full_participant_metrics.csv
+results\tables\v1_all_windows\clf_rf_full_pooled_metrics.csv
+results\tables\v1_all_windows\clf_rf_full_predictions.csv
