@@ -1,0 +1,6 @@
+variance_figure: results\figures\fig_pca_variance.png
+variance_table: results\tables\pca_explained_variance_lopo.csv
+classifier_tables: {5: WindowsPath('results/tables/clf_lr_pca_k5.csv'), 10: WindowsPath('results/tables/clf_lr_pca_k10.csv'), 20: WindowsPath('results/tables/clf_lr_pca_k20.csv')}
+prediction_tables: {5: WindowsPath('results/tables/predictions_lr_pca_k5.csv'), 10: WindowsPath('results/tables/predictions_lr_pca_k10.csv'), 20: WindowsPath('results/tables/predictions_lr_pca_k20.csv')}
+n_rows: 12114
+n_predictors: 378

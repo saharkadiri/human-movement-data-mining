@@ -14,11 +14,13 @@ from src.leakage_checks import METADATA_COLUMNS
 import src.pca_pipeline as pca_pipeline_module
 from src.pca_pipeline import (
     build_pca_pipeline,
+    LOGISTIC_REGRESSION_C_GRID,
     evaluate_pca_lopo,
     lopo_explained_variance,
     pca_predictor_columns,
     run_pca_analysis,
 )
+from src.models import get_model_spec
 from src.splitting import outer_lopo_splits
 
 
@@ -55,8 +57,6 @@ def test_pca_pipeline_has_expected_order_and_training_fitted_preprocessing():
     assert isinstance(pipeline.named_steps["pca"], PCA)
     assert pipeline.named_steps["pca"].n_components == 2
     assert isinstance(pipeline.named_steps["classifier"], LogisticRegression)
-    assert pipeline.named_steps["classifier"].max_iter == 300
-    assert pipeline.named_steps["classifier"].tol == pytest.approx(1e-2)
 
     training = pd.DataFrame({
         "feature_a": [0.0, np.nan, 2.0, 4.0, 6.0, 8.0],
@@ -98,16 +98,19 @@ def test_pca_predictor_selection_excludes_metadata_and_labels():
     assert "activity_label" not in predictors
 
 
+def test_pca_and_full_feature_runs_use_identical_logistic_regression():
+    full = get_model_spec("lr")
+    pca = build_pca_pipeline(2).named_steps["classifier"]
+
+    assert type(pca) is type(full.estimator)
+    assert pca.get_params() == full.estimator.get_params()
+    assert full.param_grid == {"C": LOGISTIC_REGRESSION_C_GRID}
+
+
 @pytest.mark.parametrize("n_components", [0, -1, 1.5, True])
 def test_pca_pipeline_rejects_invalid_component_count(n_components):
     with pytest.raises(ValueError, match="positive integer"):
         build_pca_pipeline(n_components)
-
-
-@pytest.mark.parametrize("tol", [0, -1, np.nan, np.inf])
-def test_pca_pipeline_rejects_invalid_logistic_tolerance(tol):
-    with pytest.raises(ValueError, match="tol must be finite and positive"):
-        build_pca_pipeline(2, tol=tol)
 
 
 def test_pca_lopo_rejects_dimension_larger_than_predictor_count():

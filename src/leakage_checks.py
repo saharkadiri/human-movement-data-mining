@@ -22,6 +22,9 @@ METADATA_COLUMNS = {
     "sensor_channels",
     "left_active",
     "right_active",
+    "left_active_fraction",
+    "right_active_fraction",
+    "active_fraction",
 }
 
 

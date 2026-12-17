@@ -9,7 +9,8 @@ import pytest
 from src.io import discover_participants, discover_trials, load_recording, read_sensor_csv
 from src.preprocessing import select_real_imu_channels, sensor_quality_report, preprocess_imu
 from src.windowing import (calculate_window_count, extract_activity_category,
-                           infer_sampling_frequency, majority_binary_flag,
+                           fraction_binary_flag, infer_sampling_frequency,
+                           majority_binary_flag,
                            validate_window_outputs, verify_timestamp_alignment,
                            window_recording, window_recordings,
                            inspect_existing_outputs, save_window_outputs)
@@ -120,17 +121,58 @@ def test_window_size_overlap_array_dimensions_and_channel_order():
     assert meta["start_sample"].is_monotonic_increasing
 
 
-def test_activity_category_and_three_column_labels():
+def test_activity_category_and_label_columns_include_fractions():
     assert extract_activity_category("ball_toss_1_2_center_off") == "ball_toss"
     assert extract_activity_category("lift_weight_2_0lbs-l-c_on") == "lift_weight"
 
     recording = make_recording(n=2000, trial="ball_toss_1_2_center_off")
     arr, labels, meta, log = window_recording(recording, imu_columns(), window_size=400,
                                                overlap=0.5, sampling_frequency=200)
-    assert list(labels.columns) == ["activity_label", "left_active", "right_active"]
+    assert list(labels.columns) == [
+        "activity_label", "left_active", "right_active",
+        "left_active_fraction", "right_active_fraction", "active_fraction",
+    ]
     assert set(labels["activity_label"]) == {"ball_toss"}
     assert set(labels["left_active"]).issubset({0, 1})
     assert set(labels["right_active"]).issubset({0, 1})
+
+
+def test_fraction_binary_flag_for_zero_one_and_tied_windows():
+    assert fraction_binary_flag(pd.Series([0] * 4)) == 0.0
+    assert fraction_binary_flag(pd.Series([1] * 4)) == 1.0
+    assert fraction_binary_flag(pd.Series([0, 0, 1, 1])) == 0.5
+
+
+def test_window_recording_reports_side_and_either_fractions():
+    recording = make_recording(n=24)
+    recording["activity"] = pd.DataFrame({
+        "time": np.arange(24) / 200.0,
+        "left": [0] * 4 + [1] * 4 + [0, 0, 1, 1] + [1] * 4 + [0] * 4 + [1, 1, 0, 0],
+        "right": [0] * 4 + [1] * 4 + [0] * 4 + [0] * 4 + [1] * 4 + [0, 1, 1, 0],
+    })
+
+    _, labels, _, _ = window_recording(
+        recording,
+        imu_columns(),
+        window_size=4,
+        overlap=0,
+        step_size=4,
+        sampling_frequency=200,
+    )
+
+    assert labels[[
+        "left_active_fraction", "right_active_fraction", "active_fraction"
+    ]].values.tolist() == [
+        [0.0, 0.0, 0.0],
+        [1.0, 1.0, 1.0],
+        [0.5, 0.0, 0.5],
+        [1.0, 0.0, 1.0],
+        [0.0, 1.0, 1.0],
+        [0.5, 0.5, 0.75],
+    ]
+    assert labels[["left_active", "right_active"]].values.tolist() == [
+        [0, 0], [1, 1], [0, 0], [1, 0], [0, 1], [0, 0]
+    ]
 
 
 def test_changing_activation_flags_use_majority_and_do_not_discard_windows():
