@@ -30,3 +30,16 @@ Thumbs.db
 
 # the personal notebook
 notebooks/00_sandbox_personal.ipynb
+
+# Investigation intermediates retained locally but not tracked
+results/investigation_active_flag/active_blocks.csv
+results/investigation_active_flag/gaps_between_active_blocks.csv
+results/investigation_active_flag/trial_metrics.csv
+results/investigation_active_flag/window_active_fractions.csv
+results/inspection_flags/cutting_vs_normal_walk_window_metrics.csv
+results/inspection_flags/dominant_frequency_segments.csv
+results/inspection_flags/flag_blocks.csv
+results/inspection_flags/flag_gaps.csv
+results/inspection_flags/trial_flag_block_counts.csv
+results/inspection_flags/trial_flag_metrics.csv
+results/inspection_flags/window_active_fractions.csv

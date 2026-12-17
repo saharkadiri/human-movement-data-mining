@@ -110,5 +110,13 @@ Rebuild with:
 Use `--rule majority` only for a legacy sensitivity comparison; it keeps a
 window when either majority-voted side flag is 1. The filter also writes
 participant, activity, and participant/activity reports under `results/tables/`.
+Running `src.active_filter` requires the raw dataset under `data/raw`.
 
+features_v1 SHA-256: `9130bc0c11eb72c5b1dc5bb8dac9e3bafb7e100fc2517e9f28d6ec0ae2aa301e`
 features_v2 SHA-256: `788f26ba78f188b0f7fe9746e75f184722bd91f08d1c1bb4b2329739c3aa66df`
+
+## Current results
+
+The v1-v2 sensitivity comparison is in
+`results/tables/sensitivity_v1_vs_v2.csv`. Clustering and association rules are
+pending a rerun on `features_v2`.
