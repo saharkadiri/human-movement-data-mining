@@ -310,7 +310,7 @@ def epsilon_squared(values: pd.Series, labels: pd.Series) -> float:
     groups = [values.loc[labels == label].dropna().to_numpy() for label in sorted(labels.unique())]
     if len(groups) < 2 or any(len(group) == 0 for group in groups):
         return 0.0
-    if np.all([np.allclose(group, groups[0]) for group in groups]):
+    if np.nanstd(values.to_numpy(dtype=float)) == 0:
         return 0.0
     try:
         statistic = float(kruskal(*groups).statistic)
@@ -653,9 +653,13 @@ def inner_validation_result(
         ]
         coverage_by_activity[activity] = float(
             np.nanmean([row["coverage"] for row in activity_rows])
+            if activity_rows
+            else np.nan
         )
         precision_by_activity[activity] = float(
             np.nanmean([row["precision"] for row in activity_rows])
+            if activity_rows
+            else np.nan
         )
 
     mean_coverage = float(np.nanmean(list(coverage_by_activity.values())))
@@ -917,6 +921,9 @@ def run_analysis(
         )
         fixed_threshold_rows = n_options.copy()
         fixed_threshold_rows["fold"] = fold_number
+        fixed_threshold_rows["chosen"] = (
+            fixed_threshold_rows["N"].eq(chosen_n)
+        )
         selection_n_rows.append(fixed_threshold_rows)
 
         chosen_n, chosen_thresholds, threshold_options = choose_inner_option_with_fixed_n(
@@ -925,6 +932,11 @@ def run_analysis(
             chosen_n,
         )
         threshold_options["fold"] = fold_number
+        threshold_options["chosen"] = (
+            threshold_options["class_coverage"].eq(chosen_thresholds[0])
+            & threshold_options["confidence"].eq(chosen_thresholds[1])
+            & threshold_options["lift"].eq(chosen_thresholds[2])
+        )
         selection_threshold_rows.append(threshold_options)
 
         ranking, selected = greedy_select_features(
