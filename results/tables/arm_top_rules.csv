@@ -1,0 +1,1 @@
+rule,antecedent,consequent,folds_present,mean_training_support,mean_training_confidence,mean_training_lift,mean_heldout_support,mean_heldout_confidence,mean_heldout_lift,mean_heldout_class_coverage,mean_heldout_precision,recurrence_percent
