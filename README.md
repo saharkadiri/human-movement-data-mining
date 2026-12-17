@@ -184,6 +184,7 @@ export DATA_DIR=/path/to/dataset        # PowerShell: $env:DATA_DIR="C:\path\to\
 | Active-window filter (needs `data/raw`) | `python -m src.active_filter` | `data/features/features_v2.csv` |
 | Classification | `python -m src.models --model all` | `results/tables/clf_*` |
 | PCA | `python -m src.pca_pipeline` | `results/tables/clf_lr_pca_k*` |
+| Activity-consequent association rules | `python -m src.association_rules` | `results/tables/arm_*` and `results/figures/arm_*` |
 | Summaries and confusion matrices | `notebooks/04_classification.ipynb` | `results/figures/` |
 | v1 vs v2 comparison | `python scripts/compare_v1_v2.py` | `results/tables/sensitivity_v1_vs_v2.csv` |
 

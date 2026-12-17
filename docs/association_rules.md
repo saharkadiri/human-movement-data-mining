@@ -1,94 +1,65 @@
-# Association Rules for Movement Features
+# Association Rules with Activity Consequent
 
 ## Purpose
 
-This analysis looks for recurring combinations of movement-feature levels in individual windows. It uses association rules to describe feature co-occurrence, not to predict activity labels or establish cause and effect. `participant_id` and `trial_id` are used only to construct participant-level splits; identifiers and `activity_label` are not transaction items.
+This method mines descriptive feature-and-activity co-occurrence rules under participant-grouped leave-one-participant-out evaluation. It does not train or act as a classifier. Rules describe correlations in overlapping fixed windows and should not be interpreted as causal or clinical effects.
 
-## Selected features
+## Candidate pool
 
-The notebook uses four numerical acceleration-magnitude RMS features:
+The pool is built label-free from the 378 predictors in `features_v2` and covers thigh, shank, and foot locations; left and right sensors; accelerometer and gyroscope measurements; and mean, standard deviation, range, RMS, dominant-frequency, spectral-energy, and spectral-entropy families. Magnitude features are preferred to per-axis features when equivalent. Candidate features that are constant or effectively constant on the full dataset are documented and excluded. The retained pool is written to `results/tables/arm_candidate_features.csv`.
 
-| Column | Meaning |
-|---|---|
-| `thigh_imu_l_accel_magnitude_rms` | Left thigh acceleration magnitude RMS |
-| `thigh_imu_r_accel_magnitude_rms` | Right thigh acceleration magnitude RMS |
-| `foot_imu_l_accel_magnitude_rms` | Left foot acceleration magnitude RMS |
-| `foot_imu_r_accel_magnitude_rms` | Right foot acceleration magnitude RMS |
+## Per-fold ranking
 
-RMS is a summary of signal magnitude over a window. The four measures give a compact, interpretable view of relative movement intensity at both thighs and feet. The notebook validates the selected columns and their numeric, finite values before using them.
+Inside every outer training partition, Kruskal-Wallis epsilon-squared effect size is calculated for every candidate across the seven activities. Features are ranked by effect size only; p-values are not used for selection.
 
-## Correlation and participant window counts
+Greedy selection applies these constraints:
 
-The notebook displays and saves a descriptive Pearson correlation matrix for the four selected features. Left/right thigh RMS are strongly correlated (r = 0.984), as are left/right foot RMS (r = 0.942); cross-location correlations are lower, approximately 0.704–0.719. These descriptive correlations do not affect discretization or rule discovery.
+- absolute Spearman correlation with each selected feature must not exceed 0.70;
+- at most `ceil(N/2)` features come from one location;
+- at least one accelerometer and one gyroscope feature is selected;
+- at most two features come from one family.
 
-Participants contribute between 676 and 1,160 windows (maximum/minimum ratio 1.72). The LOPO training set for each fold contains the other 14 participants. FP-Growth computes support over pooled windows, so participants with more windows can have more influence on itemset frequencies and which patterns pass the support threshold. Counts are reported for context; the existing pooled-training method is unchanged.
+If needed, the family limit is relaxed first and the location limit second. Both relaxations are recorded in `arm_feature_ranking_by_fold.csv`.
 
-## Quantile discretization and transactions
+## Transactions and FP-Growth
 
-For each outer Leave-One-Participant-Out (LOPO) fold, each feature's one-third and two-thirds quantiles are calculated using only the 14 training participants. A feature value at or below the first cut is categorized as `low`; a value above the first cut and at or below the second is `medium`; and a value above the second is `high`. The training-derived boundaries are then applied unchanged to the held-out participant.
+Each selected feature is discretized into low, medium, and high tertiles fitted only on the fold's training participants. The same boundaries are applied to inner-validation or held-out windows. A transaction contains one item per selected feature plus `activity=<label>`. FP-Growth uses `min_support=0.005` and `max_len=3`, retaining at most two feature items plus one activity consequent.
 
-Every window becomes a transaction containing one item per selected feature, such as `left thigh acceleration magnitude RMS is high`. These bins are fold-relative rather than universal physical thresholds. The data contains 14,504 windows from 15 participants, producing 15 LOPO folds.
+Only rules with exactly one consequent item of the form `activity=<label>` and no activity item in the antecedent are retained.
 
-## FP-Growth and rule metrics
+For consequent activity A:
 
-FP-Growth mines frequent itemsets from training transactions. It builds a compact frequent-pattern tree rather than enumerating every possible candidate itemset. The notebook uses a minimum training support of 5%, a minimum training confidence of 60%, and a maximum itemset length of three items. Rules are discovered on training participants only and are applied unchanged to that fold's held-out participant.
+- support = fraction of all windows containing the rule;
+- confidence = fraction of antecedent-matched windows containing A;
+- lift = confidence divided by the overall share of A;
+- class_coverage = support divided by the overall share of A, representing the share of A's windows matched by the rule.
 
-- **Support**: fraction of transactions containing both the rule's antecedent and consequent.
-- **Confidence**: among transactions containing the antecedent, the fraction that also contain the consequent.
-- **Lift**: confidence divided by the overall support of the consequent. Lift above 1 means the consequent co-occurs with the antecedent more often than its overall frequency would suggest.
+Class coverage replaces a global support threshold because stairs and squats occupy only about 3.8% and 5.3% of `features_v2`, respectively.
 
-Training metrics describe rule discovery. Held-out support, confidence, and lift are calculated from test-window co-occurrences without mining new rules. The fold results contain 1,140 frequent-itemset records and 1,593 evaluations of training-discovered rules.
+## Nested option selection
 
-A held-out evaluation is valid when both the antecedent and consequent occur at least once in that participant's windows. If either side is absent, confidence and/or lift are undefined; the notebook excludes all three held-out metrics for that fold from aggregate means. If both sides occur, the metrics are valid even when the joint pattern never occurs, in which case held-out support and confidence can be zero.
+Each outer fold uses three-split participant-grouped `GroupKFold` inner validation. Ranking, tertiles, and rules are refitted within every inner-training part.
 
-The aggregate summary uses different fold sets for training and held-out metrics. `folds_present` counts folds where the rule was mined; mean training support, confidence, and lift average over those mined folds. `valid_heldout_evaluations` counts mined-rule folds where both rule sides occur in the held-out participant; mean held-out support, confidence, and lift average only over those valid evaluations. A rule mined in a fold but not evaluable on its held-out participant contributes to recurrence and training averages, but not held-out averages. A rule not mined in a fold is not recorded as a zero-valued rule or evaluation. `recurrence_percent` is `folds_present / total_lopo_folds * 100`.
+N is selected from `{4, 6, 8}` with fixed thresholds `class_coverage >= 0.10`, confidence `>= 0.70`, and lift `>= 2.0`. The chosen N has the highest mean across activities of inner-validation coverage, subject to mean inner-validation precision `>= 0.80` and at least one rule for every activity in every inner split. A coverage tie within 0.01 selects the smaller N.
 
-## Observed rules
+With N fixed, the threshold grid is `class_coverage in {0.05, 0.10, 0.20}`, confidence in `{0.60, 0.70, 0.80}`, and lift in `{1.5, 2.0, 3.0}`. The same coverage/precision constraints apply. The stricter option wins ties: confidence first, then lift, then class coverage. If no option satisfies the constraints, the option with highest mean inner-validation precision is chosen.
 
-The notebook reports up to 10 rules that occur in at least three training folds, have at least 2% mean held-out support, and have mean held-out lift above 1. In this run, all reported rules were found in all 15 folds. Selected examples from `results/tables/association_rules_top_rules.csv` are:
+## Outer evaluation
 
-Each of these reported rules has 15/15 fold recurrence (100%) and 15 valid held-out evaluations.
+The selected N and thresholds are refitted on all 14 outer-training participants. Held-out metrics use the fixed rules and fold-specific tertiles. Held-out class coverage and rule metrics are `NaN` when the consequent activity or antecedent is absent. `NaN` evaluations are excluded from means and counted as invalid.
 
-| Rule | Mean held-out support | Mean held-out confidence | Mean held-out lift |
-|---|---:|---:|---:|
-| High left-thigh RMS **and** medium right-foot RMS → high right-thigh RMS | 11.2% | 97.0% | 2.95 |
-| Medium left-foot RMS **and** high left-thigh RMS → high right-thigh RMS | 11.3% | 96.8% | 2.95 |
-| High left-foot RMS **and** high right-thigh RMS → high left-thigh RMS | 20.9% | 96.4% | 2.94 |
-| High left-thigh RMS → high left-foot RMS **and** high right-thigh RMS | 20.9% | 61.9% | 2.94 |
-| High left-thigh RMS → high right-foot RMS **and** high right-thigh RMS | 21.0% | 62.3% | 2.93 |
-| High right-foot RMS **and** high right-thigh RMS → high left-thigh RMS | 21.0% | 96.2% | 2.93 |
-| Low right-foot RMS **and** medium right-thigh RMS → low left-foot RMS | 8.3% | 95.2% | 2.93 |
-| High left-thigh RMS → high right-thigh RMS | 32.2% | 96.2% | 2.93 |
+## Limitations
 
-For example, the last rule says that among held-out windows categorized as high in left-thigh RMS, 96.2% were also categorized as high in right-thigh RMS; the two categories co-occurred more than expected from the right-thigh category's overall frequency (lift 2.93). These are associations among binned features only. They are not activity predictions or causal statements.
-
-## Evaluation and limitations
-
-The notebook uses the project's outer LOPO splitter. For each held-out participant, quantile boundaries and FP-Growth rules are learned from the other participants. The held-out feature values are binned with the training boundaries and used only to calculate metrics for those fixed rules. Activity labels are not included in transactions or used for rule selection.
-
-Results depend on the selected features, fold-relative quantiles, support/confidence thresholds, and windowing scheme. Overlapping windows may be correlated. A high confidence or lift does not imply causality, clinical meaning, or activity recognition performance. Training averages use `folds_present`; held-out averages use `valid_heldout_evaluations`.
+- Tertile boundaries are fold-relative, not universal physical thresholds.
+- Fixed-length windows overlap and can be correlated.
+- Pooled windows and participants do not receive participant-balanced frequency weighting.
+- Rules describe co-occurrence, not a classifier or causal effect.
+- The N search is limited to `{4, 6, 8}`.
 
 ## Outputs
 
-The notebook writes these files:
-
-- `results/tables/frequent_itemsets_by_fold.csv`: training frequent itemsets by LOPO fold.
-- `results/tables/association_rules_by_fold.csv`: training rules and their held-out support, confidence, and lift.
-- `results/tables/association_rules_feature_correlation.csv`: Pearson correlations for the selected features.
-- `results/tables/association_rules_windows_by_participant.csv`: window contribution count by participant.
-- `results/tables/association_rule_bin_boundaries.csv`: training quantile boundaries by fold and feature.
-- `results/tables/association_rules_fold_summary.csv`: participants, windows, itemset, and rule counts by fold.
-- `results/tables/association_rules_summary.csv`: training metrics averaged across folds where each rule was mined, and held-out metrics averaged across valid held-out evaluations.
-- `results/tables/association_rules_top_rules.csv`: up to 10 rules meeting the reporting criteria.
-- `results/figures/association_rules_feature_correlation.png`: annotated correlation heatmap.
-- `results/figures/association_rules_heldout_lift.png`: held-out lift for the reported rules.
-
-The focused unit tests for quantile discretization, transaction construction, LOPO leakage checks, and rule metrics are in `tests/test_association_rules.py`.
-
-## Run the notebook
-
-From the repository root, with dependencies installed from `requirements.txt`:
+The CLI writes candidate features and rankings, N/threshold choices, rules and stability, activity coverage, top rules, and plots under `results/tables/` and `results/figures/`.
 
 ```powershell
-.\.venv\Scripts\python.exe -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1800 notebooks\07_association_rules.ipynb
+python -m src.association_rules
 ```
