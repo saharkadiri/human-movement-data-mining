@@ -8,7 +8,7 @@ This phase compares Logistic Regression (LR) and Random Forest (RF) for activity
 
 Each model uses nested evaluation: 15 outer Leave-One-Participant-Out folds and five inner `GroupKFold` splits grouped by participant. Hyperparameters are selected with macro-F1 using outer-training participants only. The selected pipeline is refit on all outer-training rows and predicts the held-out participant once. Split assertions check participant separation and participant/trial integrity; saved outputs confirm that every participant is held out once and each of the 14,504 windows is predicted once.
 
-LR uses median imputation, `StandardScaler`, and multinomial `LogisticRegression(solver="lbfgs")` from `src/classifiers.py`, with `C = [0.1, 1.0, 10.0]`, `max_iter=1000`, `tol=1e-4`, and seed 42. The PCA pipeline uses the identical classifier (decision D15). RF uses median imputation and a fixed-seed forest without scaling, tuning four configurations across `n_estimators` (50/100), `max_depth` (10/20), and `min_samples_leaf` (1/5). Both use macro-F1 and balanced accuracy for reporting.
+LR uses median imputation, `StandardScaler`, and multinomial `LogisticRegression(solver="lbfgs")` from `src/classifiers.py`, with `C = [0.1, 1.0, 10.0]`, `max_iter=5000`, `tol=1e-4`, and seed 42. The PCA pipeline uses the identical classifier (decision D15). RF uses median imputation and a fixed-seed forest without scaling, tuning four configurations across `n_estimators` (50/100), `max_depth` (10/20), and `min_samples_leaf` (1/5). Both use macro-F1 and balanced accuracy for reporting.
 
 ## Observed results
 

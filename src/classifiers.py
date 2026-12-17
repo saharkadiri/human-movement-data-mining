@@ -9,7 +9,7 @@ from sklearn.linear_model import LogisticRegression
 
 
 RANDOM_STATE = 42
-LR_MAX_ITER = 1000
+LR_MAX_ITER = 5000
 LR_TOL = 1e-4
 LR_C_GRID = [0.1, 1.0, 10.0]
 
