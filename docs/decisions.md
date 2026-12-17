@@ -39,7 +39,9 @@ The explained-variance curve is computed by fitting imputation, scaling, and ful
 
 **Problem:** The full-feature LR previously used a wrapper and a separate solver, while the PCA LR used multinomial lbfgs with separate iteration and tolerance settings. This changed the classifier and features together, making full-versus-PCA comparisons unsuitable for attribution to PCA alone.
 
-**Decision:** `src/classifiers.py` is the single source of truth for Logistic Regression. Both runs use multinomial `LogisticRegression(solver="lbfgs")` with `C = [0.1, 1.0, 10.0]`, `max_iter=1000`, `tol=1e-4`, and seed 42. The PCA pipeline adds only the PCA transformation and uses the identical estimator.
+**Decision:** `src/classifiers.py` is the single source of truth for Logistic Regression. Both runs use multinomial `LogisticRegression(solver="lbfgs")` with `C = [0.1, 1.0, 10.0]`, `max_iter=5000`, `tol=1e-4`, and seed 42. The PCA pipeline adds only the PCA transformation and uses the identical estimator.
+
+**Convergence update (2026-12-17):** `max_iter` was raised from 1000 to 5000 because the PCA run logged 36 lbfgs convergence warnings. The warnings occurred only in the PCA run; the full-feature LR run converged before 1000 iterations.
 
 **Guard:** `tests/test_pca_pipeline.py::test_pca_and_full_feature_runs_use_identical_logistic_regression` verifies that the PCA and full-feature estimators have identical types and parameters and share the C grid. Random Forest on PCA features (P4-04) must reuse the unchanged full-feature RF grid.
 
