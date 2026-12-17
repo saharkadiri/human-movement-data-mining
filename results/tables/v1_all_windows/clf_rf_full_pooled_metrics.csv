@@ -1,0 +1,2 @@
+model_name,n_windows,n_participants,class_order,macro_f1,balanced_accuracy
+rf,14504,15,"[""ball_toss"", ""cutting"", ""jump"", ""lift_weight"", ""normal_walk"", ""squats"", ""stairs""]",0.876522896855131,0.8619754528762116
