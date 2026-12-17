@@ -14,10 +14,10 @@ import numpy as np
 import pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+from src.classifiers import LR_C_GRID, make_logistic_regression
 from src.leakage_checks import (
     assert_every_participant_held_out,
     assert_outer_split,
@@ -30,8 +30,8 @@ from src.splitting import outer_lopo_splits
 
 
 PCA_COMPONENT_GRID = (5, 10, 20)
-LOGISTIC_REGRESSION_C_GRID = [0.1, 1.0, 10.0]
-DEFAULT_FEATURES_PATH = Path("data") / "features" / "features_v1.csv"
+LOGISTIC_REGRESSION_C_GRID = LR_C_GRID  # shared with models.py
+DEFAULT_FEATURES_PATH = Path("data") / "features" / "features_v2.csv"
 DEFAULT_VARIANCE_FIGURE = Path("results") / "figures" / "fig_pca_variance.png"
 DEFAULT_RESULTS_DIR = Path("results") / "tables"
 
@@ -70,20 +70,11 @@ def build_pca_transformer(n_components: int | None) -> Pipeline:
 
 def build_pca_pipeline(
     n_components: int,
-    *,
-    max_iter: int = 300,
-    tol: float = 1e-2,
 ) -> Pipeline:
-    """Build the complete imputer -> scaler -> PCA -> Logistic Regression pipeline."""
+    """Build imputer -> scaler -> PCA -> the identical full-feature LR."""
     _validate_component_count(n_components)
-    if not isinstance(max_iter, int) or isinstance(max_iter, bool) or max_iter < 1:
-        raise ValueError("max_iter must be a positive integer")
-    if not np.isfinite(tol) or tol <= 0:
-        raise ValueError("tol must be finite and positive")
     pipeline = build_pca_transformer(n_components)
-    pipeline.steps.append(
-        ("classifier", LogisticRegression(max_iter=max_iter, tol=tol))
-    )
+    pipeline.steps.append(("classifier", make_logistic_regression()))
     return pipeline
 
 
@@ -105,8 +96,6 @@ def evaluate_pca_lopo(
     predictor_columns: Sequence[str] | None = None,
     inner_splits: int = 5,
     scoring: str = "f1_macro",
-    max_iter: int = 300,
-    tol: float = 1e-2,
 ) -> pd.DataFrame:
     """Evaluate one fixed PCA dimension with the existing nested LOPO harness."""
     _validate_component_count(n_components)
@@ -116,11 +105,7 @@ def evaluate_pca_lopo(
         predictor_columns=predictor_columns,
     )
     _validate_pca_dimension(n_components, len(predictors))
-    estimator = build_pca_pipeline(
-        n_components,
-        max_iter=max_iter,
-        tol=tol,
-    )
+    estimator = build_pca_pipeline(n_components)
 
     started = perf_counter()
     results = nested_lopo_evaluate(
@@ -359,7 +344,8 @@ def run_pca_analysis(
     if not features_path.is_file():
         raise FileNotFoundError(
             f"Feature dataset not found: {features_path}. "
-            "Provide authorized local access to features_v1.csv."
+            "Provide authorized local access to features_v2.csv "
+            "(the default features_v2.csv dataset)."
         )
     data = pd.read_csv(features_path)
     predictors = pca_predictor_columns(data)
@@ -428,7 +414,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--features",
         type=Path,
         default=DEFAULT_FEATURES_PATH,
-        help="Authorized local features_v1.csv path",
+        help=(
+            "Authorized local features_v2.csv path "
+            "(default: data/features/features_v2.csv)"
+        ),
     )
     parser.add_argument(
         "--variance-figure",

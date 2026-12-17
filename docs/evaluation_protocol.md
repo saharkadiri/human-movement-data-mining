@@ -18,7 +18,7 @@ The observed dataset includes all seven classes for every participant. For stabl
 
 ## Configurations
 
-- Logistic Regression: scaled one-vs-rest `LogisticRegression(solver="liblinear")`, `C = [0.1, 1.0, 10.0]`, `max_iter=1000`, `tol=1e-3`, random seed 42. The one-vs-rest wrapper is explicit because this scikit-learn version's `liblinear` solver does not directly support multiclass targets.
+- Logistic Regression: multinomial `LogisticRegression(solver="lbfgs")` from `src/classifiers.py`, with `C = [0.1, 1.0, 10.0]`, `max_iter=5000`, `tol=1e-4`, and seed 42. The PCA pipeline uses the identical estimator (decision D15).
 - Random Forest: four explicit configurations varying `n_estimators` (50/100), `max_depth` (10/20), and `min_samples_leaf` (1/5), random seed 42.
 - Inner scoring: macro-F1.
 - Inner splits: five `GroupKFold` folds by participant.

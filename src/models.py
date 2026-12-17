@@ -9,8 +9,11 @@ from typing import Any
 from sklearn.base import BaseEstimator
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.multiclass import OneVsRestClassifier
+from src.classifiers import (
+    LR_C_GRID,
+    RANDOM_STATE,
+    make_logistic_regression,
+)
 
 from src.evaluation import (
     DEFAULT_FEATURE_PATH,
@@ -20,7 +23,6 @@ from src.evaluation import (
 )
 
 
-RANDOM_STATE = 42
 INNER_SPLITS = 5
 INNER_SCORING = "f1_macro"
 SEARCH_JOBS = 5
@@ -45,16 +47,8 @@ def get_model_spec(model_name: str) -> ModelSpec:
         )
     if model_name == "lr":
         return ModelSpec(
-            estimator=OneVsRestClassifier(
-                LogisticRegression(
-                    solver="liblinear",
-                    max_iter=1000,
-                    tol=1e-3,
-                    random_state=RANDOM_STATE,
-                ),
-                n_jobs=1,
-            ),
-            param_grid={"estimator__C": [0.1, 1.0, 10.0]},
+            estimator=make_logistic_regression(),
+            param_grid={"C": LR_C_GRID},
             scale=True,
         )
     if model_name == "rf":
@@ -116,7 +110,10 @@ def run_experiment(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Run nested LOPO classification on features_v1.csv."
+        description=(
+            "Run nested LOPO classification on the default "
+            "data/features/features_v2.csv."
+        )
     )
     parser.add_argument(
         "--model",
@@ -127,7 +124,10 @@ def main() -> None:
     parser.add_argument(
         "--features",
         default=str(DEFAULT_FEATURE_PATH),
-        help="Path to the existing features_v1 CSV.",
+        help=(
+            "Feature CSV path (default: data/features/features_v2.csv; "
+            "pass data/features/features_v" "1.csv to reproduce the all-windows run)."
+        ),
     )
     parser.add_argument(
         "--output-dir",

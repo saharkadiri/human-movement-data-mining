@@ -34,7 +34,7 @@ from src.model_selection import build_pipeline
 from src.splitting import inner_group_kfold_splits, outer_lopo_splits
 
 
-DEFAULT_FEATURE_PATH = Path("data") / "features" / "features_v1.csv"
+DEFAULT_FEATURE_PATH = Path("data") / "features" / "features_v2.csv"
 def _selection_scorer(scoring: str | Any, target_classes: list[Any]) -> Any:
     """Resolve the configured inner-selection metric, preserving global class order."""
     if callable(scoring):
