@@ -206,8 +206,6 @@ All methodological decisions are recorded in [docs/decisions.md](docs/decisions.
 
 - The 2-second windows overlap, so neighbouring windows are not independent.
 - `features_v2` measures movements while they happen. Idle and transition moments, which a real system would also see, are excluded; `features_v1` results are kept to show their effect.
-- Results come from 15 participants. The Phase 3 participants have not been used for external validation.
-- Association rules describe co-occurrences between feature levels, not causes.
 
 ---
 
