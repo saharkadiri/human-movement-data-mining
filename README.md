@@ -2,7 +2,13 @@
 
 Recognising and exploring human movements from wearable IMU sensors, with an evaluation that never lets a person's own data leak into the model that is tested on them.
 
+## Team
 
+| Member | GitHub |
+|---|---|
+| Kadiri Alaa Sahar | [@saharkadiri](https://github.com/saharkadiri) |
+| Mameri Amanda Ines | [@MameriAmanda](https://github.com/MameriAmanda) |
+| Chabni Lydia | [@lydia-ch](https://github.com/lydia-ch) |
 ---
 
 ## What this project does
