@@ -99,6 +99,11 @@ Classification on `features_v2`. The v1 column is the sensitivity run on all 14,
 | LR + PCA, k = 20 | 0.841 | 0.852 | 0.814 |
 | LR + PCA, k = 10 | 0.788 | 0.800 | 0.755 |
 | LR + PCA, k = 5 | 0.671 | 0.689 | 0.619 |
+| LR + PCA, 95% variance | 0.874 | 0.881 | — |
+| RF + PCA, k = 20 | 0.839 | 0.849 | — |
+| RF + PCA, k = 10 | 0.826 | 0.838 | — |
+| RF + PCA, k = 5 | 0.780 | 0.791 | — |
+| RF + PCA, 95% variance | 0.828 | 0.840 | — |
 
 **Main findings**
 - **LR and RF perform similarly.** Both reach macro-F1 of about 0.88–0.90 on people they have never seen.
@@ -184,6 +189,7 @@ export DATA_DIR=/path/to/dataset        # PowerShell: $env:DATA_DIR="C:\path\to\
 | Active-window filter (needs `data/raw`) | `python -m src.active_filter` | `data/features/features_v2.csv` |
 | Classification | `python -m src.models --model all` | `results/tables/clf_*` |
 | PCA | `python -m src.pca_pipeline` | `results/tables/clf_lr_pca_k*` |
+| PCA sweep (LR and RF) | `python -m src.pca_sweep` | `results/tables/clf_pca_sweep*.csv` |
 | Summaries and confusion matrices | `notebooks/04_classification.ipynb` | `results/figures/` |
 | v1 vs v2 comparison | `python scripts/compare_v1_v2.py` | `results/tables/sensitivity_v1_vs_v2.csv` |
 

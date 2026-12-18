@@ -7,7 +7,7 @@ This file records the methodological decisions of the project: what was decided,
 | ID | Decision | Phase | Status | Date |
 |---|---|---|---|---|
 | P2 | Data processing rules (windowing, flags, interpolation, sampling, channels) | 2 | Accepted (P2.3 partly refined by D14) | — |
-| D7 | PCA dimensions to compare | 3–4 | Proposed | — |
+| D7 | PCA dimensions to compare | 3–4 | Accepted | 2026-12-18 |
 | D14 | Keep only active windows (`features_v2`) | 3 | Accepted | 2026-12-16 |
 | D15 | One Logistic Regression for full-feature and PCA runs | 3 | Accepted | 2026-12-16 (updated 2026-12-17) |
 
@@ -32,8 +32,8 @@ This file records the methodological decisions of the project: what was decided,
 
 ## D7 — PCA dimensions to compare
 
-**Status:** Proposed, to be confirmed in Phase 4.
-**Date:** not recorded.
+**Status:** Accepted.
+**Date:** 2026-12-18.
 
 **Reason:** Measure how dimensionality reduction affects classification, against the full-feature baseline.
 
@@ -44,7 +44,7 @@ This file records the methodological decisions of the project: what was decided,
 
 **Done in Phase 3:** a Logistic Regression smoke test with k = 5, 10 and 20, evaluated on all participant folds. This does not confirm the complete grid above.
 
-**Planned for Phase 4:** compare Logistic Regression and Random Forest across the agreed PCA configurations with leave-one-participant-out (LOPO) evaluation, saving per-participant macro-F1 and runtime.
+**Phase 4 run:** Logistic Regression and Random Forest were compared across full features, k = 5, 10, 20, and 95% variance on `features_v2` with LOPO evaluation. Logistic Regression k = 5, 10, and 20 were reused from the 2026-12-17 run. Across the 15 folds, 95% variance selected 96 or 97 components (median 97) for both LR and RF.
 
 **Method and leakage prevention:**
 - Imputation, scaling and PCA (including the choice of components for 95% variance) are fitted on training participants only.
@@ -103,6 +103,10 @@ This file records the methodological decisions of the project: what was decided,
 - seed 42
 
 The PCA pipeline adds only the PCA step and uses the identical estimator.
+
+Random Forest is also defined once in `src/classifiers.py` via
+`make_random_forest()` and `RF_PARAM_GRID`; full-feature and PCA runs use the
+same estimator parameters and four configurations.
 
 **Convergence update (2026-12-17):** `max_iter` was raised from 1000 to 5000 because the PCA run logged 36 lbfgs convergence warnings. Only the PCA run was affected; the full-feature run had converged before 1000 iterations.
 
