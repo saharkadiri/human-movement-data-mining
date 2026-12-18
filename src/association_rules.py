@@ -1519,8 +1519,266 @@ def choose_inner_option_with_fixed_n(
     ), options
 
 
+def diagnose_training_antecedents(
+    training_features: pd.DataFrame,
+    training_labels: Iterable[str],
+    candidate_features: list[str],
+    quantiles: Iterable[float],
+    levels: Iterable[str],
+    fold_number: int,
+    held_out_participant: str = "",
+) -> list[dict[str, object]]:
+    labels = np.asarray(list(training_labels))
+    if len(labels) != len(training_features):
+        raise ValueError("Training labels must align with training feature rows")
+    if training_features.empty:
+        raise ValueError("Cannot diagnose antecedents on empty training data")
+
+    feature_items: list[tuple[str, list[tuple[str, int]]]] = []
+    quantiles = list(quantiles)
+    levels = list(levels)
+    for feature in candidate_features:
+        if feature not in training_features:
+            raise ValueError(f"Training data is missing candidate feature: {feature}")
+        values = pd.to_numeric(
+            training_features[feature], errors="coerce"
+        ).to_numpy(dtype=float)
+        if not np.isfinite(values).all():
+            continue
+        cuts = np.quantile(values, quantiles)
+        if len(cuts) != len(levels) - 1 or not np.all(np.diff(cuts) > 0):
+            continue
+        bin_indices = np.digitize(values, cuts, right=True)
+        if np.unique(bin_indices).size != len(levels):
+            continue
+        items = []
+        for bin_index, level in enumerate(levels):
+            packed_mask = np.packbits(
+                bin_indices == bin_index,
+                bitorder="little",
+            ).tobytes()
+            items.append((
+                f"{feature}={level}",
+                int.from_bytes(packed_mask, byteorder="little"),
+            ))
+        feature_items.append((feature, items))
+
+    activity_masks = {}
+    activity_counts = {}
+    for activity in ACTIVITIES:
+        mask = np.packbits(labels == activity, bitorder="little").tobytes()
+        activity_masks[activity] = int.from_bytes(mask, byteorder="little")
+        activity_counts[activity] = int(np.count_nonzero(labels == activity))
+
+    best = {
+        activity: {
+            "best_lift": -np.inf,
+            "best_lift_antecedent": "",
+            "best_lift_confidence": np.nan,
+            "best_lift_class_coverage": np.nan,
+            "best_confidence_at_coverage_0.05": -np.inf,
+            "best_confidence_antecedent": "",
+            "best_confidence_lift": np.nan,
+            "best_confidence_class_coverage": np.nan,
+            "any_lift_3_and_coverage_0.05": False,
+        }
+        for activity in ACTIVITIES
+    }
+
+    def evaluate_antecedent(antecedent: str, mask: int) -> None:
+        antecedent_count = mask.bit_count()
+        if antecedent_count == 0:
+            return
+        for activity in ACTIVITIES:
+            activity_count = activity_counts[activity]
+            if activity_count == 0:
+                continue
+            joint_count = (mask & activity_masks[activity]).bit_count()
+            coverage = joint_count / activity_count
+            if coverage < 0.05:
+                continue
+            confidence = joint_count / antecedent_count
+            lift = confidence / (activity_count / len(labels))
+            result = best[activity]
+            if (
+                lift > result["best_lift"]
+                or (
+                    lift == result["best_lift"]
+                    and antecedent < result["best_lift_antecedent"]
+                )
+            ):
+                result.update({
+                    "best_lift": lift,
+                    "best_lift_antecedent": antecedent,
+                    "best_lift_confidence": confidence,
+                    "best_lift_class_coverage": coverage,
+                })
+            if (
+                confidence > result["best_confidence_at_coverage_0.05"]
+                or (
+                    confidence == result["best_confidence_at_coverage_0.05"]
+                    and antecedent < result["best_confidence_antecedent"]
+                )
+            ):
+                result.update({
+                    "best_confidence_at_coverage_0.05": confidence,
+                    "best_confidence_antecedent": antecedent,
+                    "best_confidence_lift": lift,
+                    "best_confidence_class_coverage": coverage,
+                })
+            if lift >= 3.0:
+                result["any_lift_3_and_coverage_0.05"] = True
+
+    for feature_index, (feature, items) in enumerate(feature_items):
+        for item, item_mask in items:
+            evaluate_antecedent(item, item_mask)
+        for other_feature, other_items in feature_items[feature_index + 1:]:
+            if other_feature == feature:
+                continue
+            for item, item_mask in items:
+                for other_item, other_mask in other_items:
+                    antecedent = " AND ".join(sorted((item, other_item)))
+                    evaluate_antecedent(antecedent, item_mask & other_mask)
+
+    rows = []
+    for activity in ACTIVITIES:
+        result = best[activity]
+        best_lift = (
+            float(result["best_lift"])
+            if np.isfinite(result["best_lift"])
+            else np.nan
+        )
+        best_confidence = (
+            float(result["best_confidence_at_coverage_0.05"])
+            if np.isfinite(result["best_confidence_at_coverage_0.05"])
+            else np.nan
+        )
+        rows.append({
+            "fold": fold_number,
+            "held_out_participant": held_out_participant,
+            "activity": activity,
+            "binning": "quintiles" if len(levels) == 5 else "tertiles",
+            "binned_feature_count": len(feature_items),
+            "best_lift_antecedent": result["best_lift_antecedent"] or np.nan,
+            "best_lift": best_lift,
+            "best_lift_confidence": result["best_lift_confidence"],
+            "best_lift_class_coverage": result["best_lift_class_coverage"],
+            "best_confidence_antecedent": (
+                result["best_confidence_antecedent"] or np.nan
+            ),
+            "best_confidence_at_coverage_0.05": best_confidence,
+            "best_confidence_lift": result["best_confidence_lift"],
+            "best_confidence_class_coverage": (
+                result["best_confidence_class_coverage"]
+            ),
+            "any_lift_3_and_coverage_0.05": result[
+                "any_lift_3_and_coverage_0.05"
+            ],
+        })
+    return rows
+
+
+def summarize_rule_diagnostic(
+    diagnostic: pd.DataFrame,
+    required_folds: int = 12,
+) -> tuple[pd.DataFrame, str, dict[str, int]]:
+    summary = diagnostic.groupby(
+        ["activity", "binning"],
+        as_index=False,
+    ).agg(
+        median_best_lift=("best_lift", "median"),
+        median_best_confidence_at_coverage_005=(
+            "best_confidence_at_coverage_0.05",
+            "median",
+        ),
+        folds_reaching_lift_3_and_coverage_005=(
+            "any_lift_3_and_coverage_0.05",
+            "sum",
+        ),
+        fold_count=("fold", "nunique"),
+    )
+    activity_counts = {
+        binning: int(
+            summary.loc[
+                summary["binning"].eq(binning),
+                "folds_reaching_lift_3_and_coverage_005",
+            ].ge(required_folds).sum()
+        )
+        for binning in ("tertiles", "quintiles")
+    }
+    chosen_binning = (
+        "quintiles"
+        if activity_counts["quintiles"] > activity_counts["tertiles"]
+        else "tertiles"
+    )
+    return summary, chosen_binning, activity_counts
+
+
+def run_diagnostic(
+    features: str,
+    tables_dir: str,
+) -> tuple[pd.DataFrame, str, dict[str, int]]:
+    data = pd.read_csv(features)
+    candidate_features, _ = build_candidate_pool(data)
+    outer_splits = outer_lopo_splits(data)
+    diagnostic_rows = []
+    schemes = (
+        ("tertiles", QUANTILES, LEVELS),
+        (
+            "quintiles",
+            [0.2, 0.4, 0.6, 0.8],
+            ["very_low", "low", "medium", "high", "very_high"],
+        ),
+    )
+    for fold_number, (train_indices, heldout_indices) in enumerate(
+        outer_splits,
+        start=1,
+    ):
+        training = data.iloc[train_indices]
+        held_out_participant = str(
+            data.iloc[heldout_indices]["participant_id"].iloc[0]
+        )
+        for _, quantiles, levels in schemes:
+            diagnostic_rows.extend(
+                diagnose_training_antecedents(
+                    training[candidate_features],
+                    training["activity_label"],
+                    candidate_features,
+                    quantiles,
+                    levels,
+                    fold_number,
+                    held_out_participant,
+                )
+            )
+
+    diagnostic = pd.DataFrame(diagnostic_rows)
+    summary, chosen_binning, activity_counts = summarize_rule_diagnostic(diagnostic)
+    tables_path = Path(tables_dir)
+    tables_path.mkdir(parents=True, exist_ok=True)
+    diagnostic.to_csv(
+        tables_path / "arm_diagnostic_best_rules.csv",
+        index=False,
+    )
+    summary.to_csv(
+        tables_path / "arm_diagnostic_summary.csv",
+        index=False,
+    )
+    print(summary.to_string(index=False))
+    print(
+        f"Binning decision: {chosen_binning}; activities reaching the target in "
+        f">=12/15 folds: tertiles={activity_counts['tertiles']}, "
+        f"quintiles={activity_counts['quintiles']}"
+    )
+    return summary, chosen_binning, activity_counts
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run activity-consequent association rules")
+    parser.add_argument(
+        "--diagnose",
+        action="store_true",
+        help="Compare training-only tertile and quintile antecedent diagnostics",
+    )
     parser.add_argument(
         "--features",
         default="data/features/features_v2.csv",
@@ -1543,9 +1801,12 @@ def parse_args() -> argparse.Namespace:
 
 if __name__ == "__main__":
     args = parse_args()
-    run_analysis(
-        args.features,
-        args.tables_dir,
-        args.figures_dir,
-        args.seed,
-    )
+    if args.diagnose:
+        run_diagnostic(args.features, args.tables_dir)
+    else:
+        run_analysis(
+            args.features,
+            args.tables_dir,
+            args.figures_dir,
+            args.seed,
+        )
