@@ -10,7 +10,7 @@ This file records the methodological decisions of the project: what was decided,
 | D7 | PCA dimensions to compare | 3–4 | Accepted | 2026-12-18 |
 | D14 | Keep only active windows (`features_v2`) | 3 | Accepted | 2026-12-16 |
 | D15 | One Logistic Regression for full-feature and PCA runs | 3 | Accepted | 2026-12-16 (updated 2026-12-17) |
-| D16 | Association rules with activity consequent | 4 | Accepted (revised 2026-12-18) | 2026-12-17 |
+| D16 | Association rules with activity consequent | 4 | Accepted (Revision 2: 2026-12-18) | 2026-12-17 |
 | D17 | Clustering k from silhouette and participant-resampling stability | 4 | Accepted | 2026-12-18 |
 
 ---
@@ -163,6 +163,28 @@ Scanning all 1- and 2-feature antecedents over the 50-feature candidate pool (`a
 - **Lift + class-coverage thresholds:** lower FP-Growth `min_support` from `0.005` to `0.002` and qualify rules by `class_coverage` (`{0.05, 0.10, 0.20}`) and `lift` (`{2.0, 3.0, 5.0}`) only; `confidence` is still computed and reported without filtering.
 - **Validation precision & feasibility:** undefined precision (`0/0` when no rule fires for an activity) stays `NaN` and is excluded from means; missing rules fail the `>= 2` of `3` inner splits feasibility rule instead of forcing precision to zero. Feasibility requires `mean_val_precision >= 0.60` and `>= 2/3` inner splits with a rule per activity. Fallback maximizes `activities_covered`, then `mean_val_coverage` within `0.01`, then smaller `N` or stricter `lift`/`class_coverage`.
 - **Stability and `arm_top_rules.csv`:** add item-level stability (`arm_item_stability.csv`) and select up to 3 rules per activity with `folds_present >= 10` (`stable = True`); if none reach 10/15 folds, retain the most recurrent rule (`stable = False`, `fallback_reason = "no_rule_met_10_of_15_folds"`) or a placeholder (`"no_rule_generated"`). On the rerun (`4968.6 s`), all 7 activities produced 3 `stable = True` rules (`13–15/15` folds, 21 rows total).
+
+### Revision 2 (2026-12-18)
+
+**Audit findings on the Revision 1 run (see [`docs/arm_methodological_audit.md`](./arm_methodological_audit.md)):**
+
+1. **Infeasible validation precision gate across all 15 folds (`0/45` `N` rows, `0/135` threshold rows):** unthresholded confidence + `lift >= 2.0` admitted minority rules down to `0.074` confidence (41.0% of outer rules had `< 0.20`), `lift = 5.0` was mathematically impossible for `lift_weight` (max lift `3.824`), `normal_walk` (`3.935`), and `jump` (`4.117`), and the fallback maximized coverage without precision, defaulting every fold to the lowest-precision `lift = 2.0` option (`mean_val_precision = 0.197–0.208`).
+2. **Unbounded per-activity `OR`-union collapsed held-out precision:** OR-ing 56–75 rules per activity pushed `predicted_windows` to `61%–86%` of windows per activity (`5.34` activities firing per window in Fold 1), collapsing held-out precision to `0.044` (`stairs`), `0.071` (`squats`), `0.102` (`ball_toss`), and `0.110` (`cutting`).
+3. **Diagnostic & schema issues:** comparing schemes solely on `lift >= 3.0` missed the confidence ceiling of tertiles (`<= 0.542` on minority classes vs `0.525–0.962` for quintiles); `arm_rules_by_fold.csv` overwrote `training_class_coverage` with held-out `class_coverage`; and `arm_top_rules.csv` ranked by held-out metrics and allowed redundant overlapping-item rules.
+
+**Changes decided (keeping descriptive one-vs-rest evaluation and avoiding classifier conversion):**
+
+- **Binning decision (training-only diagnostic):** select quintiles (`[0.2, 0.4, 0.6, 0.8]`, `very_low`..`very_high`) if, for strictly more activities than with tertiles, the median best confidence at `class_coverage >= 0.05` across the 15 training-only LOPO folds is higher. From `arm_diagnostic_summary.csv` (using training participants only), quintiles had higher median best confidence for **6 activities** vs **0 for tertiles** (`jump` tied at `1.000`; `ball_toss` `1.000 > 0.975`, `cutting` `0.962 > 0.536`, `lift_weight` `1.000 > 0.979`, `normal_walk` `0.951 > 0.843`, `squats` `0.525 > 0.377`, `stairs` `0.649 > 0.542`), so **quintiles** were adopted.
+- **Lift & coverage grid:** remove `lift = 5.0` and search `lift in {2.0, 2.5, 3.0}` × `class_coverage in {0.05, 0.10, 0.20}` (`N` selection fixes `lift = 2.5`, `class_coverage = 0.10`). No confidence filter is applied.
+- **Bounded non-overlapping rule sets:** for each activity, its rule set is the top 3 qualifying rules ranked by **training** `lift` (tie-breaker: higher training `class_coverage`), skipping any rule whose antecedent shares an item with an already chosen rule of that activity (keeping fewer if fewer than 3 remain). All inner-validation and held-out activity-level metrics evaluate only these per-activity sets (never the unbounded union of all rules), staying one-vs-rest per activity with no cross-activity conflict resolution. Set metrics report `coverage`, `precision`, and `set_lift = precision / activity_share`.
+- **Selection, feasibility, and fallback:**
+  - `feasible`: every activity's rule set has validation `set_lift >= 2.0` in `>= 2` of `3` inner splits.
+  - `objective`: `mean_val_set_lift` (mean across activities of validation `set_lift`); ties within `0.05` prefer smaller `N`, then larger `lift`, then larger `class_coverage`.
+  - Fallback: most activities feasible, then highest `mean_val_set_lift` (within `0.05`, same tie-breakers; never `mean_val_coverage`).
+  - `mean_val_precision` and `activities_precision_ge_060` are reported for transparency but not gated on.
+- **Bug fix & `arm_top_rules.csv`:** keep `training_class_coverage` and `heldout_class_coverage` as separate columns in `arm_rules_by_fold.csv`. In `arm_top_rules.csv`, `stable = (folds_present >= 10)`; stable rules are ranked by `mean_training_lift` then `mean_training_class_coverage` (never held-out metrics) with the same no-shared-item filter, and held-out metrics are reported afterward.
+
+**Result (`1795.0 s`, `python -m src.association_rules`):** `45/45` `N` rows and `135/135` threshold rows were feasible (`0` fallbacks); `N = 11` in 14 folds (`N = 9` in fold 9) with `(class_coverage = 0.05, lift = 3.0)` in all 15 folds (`mean_val_set_lift = 4.74–5.35`, `mean_val_precision = 0.552–0.603`). Held-out set precision rose 3.9–6.2× on minority classes (`stairs` `0.269`, `squats` `0.338`, `ball_toss` `0.398`, `cutting` `0.441`; majority classes `0.832–0.898`) with `heldout_set_lift` `3.28–7.81`. `arm_top_rules.csv` contains 19 `stable = True` rules (`11–15/15` folds; 3 per activity except `lift_weight` with 1 non-overlapping stable rule).
 
 ---
 

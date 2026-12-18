@@ -21,8 +21,11 @@ from src.leakage_checks import get_predictor_columns
 from src.splitting import outer_lopo_splits
 
 
-LEVELS = ["low", "medium", "high"]
-QUANTILES = [1 / 3, 2 / 3]
+LEVELS = ["very_low", "low", "medium", "high", "very_high"]
+QUANTILES = [0.2, 0.4, 0.6, 0.8]
+MIN_SET_LIFT = 2.0
+MAX_RULES_PER_ACTIVITY = 3
+OBJECTIVE_TIE_TOLERANCE = 0.05
 ACTIVITIES = [
     "stairs",
     "squats",
@@ -338,7 +341,7 @@ def greedy_select_features(
             continue
         training_bins = np.digitize(finite_values, cuts, right=True)
         if np.unique(training_bins).size != len(LEVELS):
-            excluded_features[feature] = "training_quantiles_do_not_populate_three_bins"
+            excluded_features[feature] = "training_quantiles_do_not_populate_all_bins"
             continue
         eligible_features.append(feature)
     if not eligible_features:
@@ -916,26 +919,30 @@ def filter_activity_rules(
     if rules.empty:
         return pd.DataFrame()
     filtered = []
-    for _, rule in rules.iterrows():
-        antecedent_items = set(rule["antecedents"])
-        consequent_items = set(rule["consequents"])
-        if len(consequent_items) != 1:
+    for ant, cons, supp, conf, rule_lift in zip(
+        rules["antecedents"],
+        rules["consequents"],
+        rules["support"],
+        rules["confidence"],
+        rules["lift"],
+    ):
+        if len(cons) != 1 or rule_lift < lift:
             continue
-        consequent = next(iter(consequent_items))
+        consequent = next(iter(cons))
         if not consequent.startswith("activity="):
             continue
-        if any(item.startswith("activity=") for item in antecedent_items):
+        if any(item.startswith("activity=") for item in ant):
             continue
         activity = consequent.split("=", 1)[1]
         share = activity_shares.get(activity, 0.0)
-        coverage = float(rule["support"] / share) if share > 0 else np.nan
-        if coverage >= class_coverage and rule["lift"] >= lift:
+        coverage = float(supp / share) if share > 0 else np.nan
+        if coverage >= class_coverage:
             filtered.append({
-                "antecedents": antecedent_items,
-                "consequents": consequent_items,
-                "support": float(rule["support"]),
-                "confidence": float(rule["confidence"]),
-                "lift": float(rule["lift"]),
+                "antecedents": set(ant),
+                "consequents": set(cons),
+                "support": float(supp),
+                "confidence": float(conf),
+                "lift": float(rule_lift),
                 "class_coverage": coverage,
             })
     return pd.DataFrame(filtered)
@@ -949,10 +956,57 @@ def rule_text(rule: dict | pd.Series) -> tuple[str, str, str]:
     return antecedent_text, consequent_text, f"IF {antecedent_text} THEN {consequent_text}"
 
 
+def select_activity_rule_set(
+    rules: pd.DataFrame,
+    max_rules_per_activity: int = MAX_RULES_PER_ACTIVITY,
+) -> pd.DataFrame:
+    """Select up to max_rules_per_activity non-overlapping-item rules per activity by training lift."""
+    if rules.empty or max_rules_per_activity < 1:
+        return rules.iloc[0:0].copy()
+
+    working = rules.copy()
+    if "lift" not in working.columns:
+        working["lift"] = 0.0
+    if "class_coverage" not in working.columns:
+        working["class_coverage"] = 0.0
+    working["_consequent"] = working["consequents"].apply(
+        lambda items: next(iter(items)) if len(items) == 1 else ""
+    )
+    working["_ant_key"] = working["antecedents"].apply(
+        lambda items: " AND ".join(sorted(items))
+    )
+
+    known_consequents = [f"activity={activity}" for activity in ACTIVITIES]
+    extra_consequents = sorted(
+        set(working["_consequent"]).difference(known_consequents) - {""}
+    )
+    selected_indices: list[object] = []
+    for consequent_item in [*known_consequents, *extra_consequents]:
+        activity_rules = working[working["_consequent"].eq(consequent_item)].sort_values(
+            ["lift", "class_coverage", "_ant_key"],
+            ascending=[False, False, True],
+            na_position="last",
+        )
+        used_items: set[str] = set()
+        chosen_count = 0
+        for row_index, rule in activity_rules.iterrows():
+            antecedent_items = set(rule["antecedents"])
+            if antecedent_items & used_items:
+                continue
+            selected_indices.append(row_index)
+            used_items.update(antecedent_items)
+            chosen_count += 1
+            if chosen_count >= max_rules_per_activity:
+                break
+
+    return rules.loc[selected_indices].copy()
+
+
 def evaluate_activity_metrics(
     transactions: pd.DataFrame,
     rules: pd.DataFrame,
     activity_names: Iterable[str] | None = None,
+    max_rules_per_activity: int = MAX_RULES_PER_ACTIVITY,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     activities = (
         sorted(set(activity_names))
@@ -963,6 +1017,11 @@ def evaluate_activity_metrics(
             if column.startswith("activity=")
         )
     )
+    rule_sets = select_activity_rule_set(
+        rules,
+        max_rules_per_activity=max_rules_per_activity,
+    )
+    total_windows = len(transactions)
     rows = []
     for activity in activities:
         activity_item = f"activity={activity}"
@@ -972,12 +1031,15 @@ def evaluate_activity_metrics(
             else pd.Series(False, index=transactions.index)
         )
         matched_masks = []
-        for _, rule in rules.iterrows():
+        activity_rule_count = 0
+        for _, rule in rule_sets.iterrows():
+            consequent = set(rule["consequents"])
+            if consequent != {activity_item}:
+                continue
+            activity_rule_count += 1
             antecedent_items = set(rule["antecedents"])
             antecedent_mask = transactions[list(antecedent_items)].all(axis=1)
-            consequent = set(rule["consequents"])
-            if consequent == {activity_item}:
-                matched_masks.append(antecedent_mask)
+            matched_masks.append(antecedent_mask)
         matched = (
             pd.concat(matched_masks, axis=1).any(axis=1)
             if matched_masks
@@ -996,16 +1058,25 @@ def evaluate_activity_metrics(
             if predicted_windows
             else np.nan
         )
+        activity_share = (
+            activity_windows / total_windows
+            if total_windows > 0
+            else 0.0
+        )
+        set_lift = (
+            float(precision / activity_share)
+            if activity_share > 0 and np.isfinite(precision)
+            else np.nan
+        )
         rows.append({
             "activity": activity,
-            "number_of_rules": sum(
-                set(rule["consequents"]) == {activity_item} for _, rule in rules.iterrows()
-            ),
+            "number_of_rules": activity_rule_count,
             "activity_present": activity_windows > 0,
             "activity_windows": activity_windows,
             "predicted_windows": predicted_windows,
             "coverage": coverage,
             "precision": precision,
+            "set_lift": set_lift,
         })
     return pd.DataFrame(rows), pd.DataFrame()
 
@@ -1042,25 +1113,23 @@ def mine_activity_rules(
     )
 
 
-def inner_validation_result(
+def _prepare_inner_splits(
     outer_training: pd.DataFrame,
     candidate_features: list[str],
     n_features: int,
-    thresholds: tuple[float, float],
-) -> tuple[float, float, dict[str, object]]:
+    min_support: float = 0.002,
+) -> list[dict[str, object]]:
     groups = outer_training["participant_id"].to_numpy()
     splits = list(GroupKFold(n_splits=3).split(outer_training, groups=groups))
-    rules_per_activity = {activity: [] for activity in ACTIVITIES}
-    training_activity_counts = {activity: [] for activity in ACTIVITIES}
-    split_activity_rows = []
+    prepared: list[dict[str, object]] = []
     for inner_train_indices, inner_val_indices in splits:
         inner_train = outer_training.iloc[inner_train_indices]
         inner_val = outer_training.iloc[inner_val_indices]
         training_counts = inner_train["activity_label"].value_counts()
-        for activity in ACTIVITIES:
-            training_activity_counts[activity].append(
-                int(training_counts.get(activity, 0))
-            )
+        counts_dict = {
+            activity: int(training_counts.get(activity, 0))
+            for activity in ACTIVITIES
+        }
         _, selected = greedy_select_features(
             inner_train[candidate_features],
             candidate_features,
@@ -1075,41 +1144,82 @@ def inner_validation_result(
             LEVELS,
             fold_number=0,
         )
-        rules = mine_activity_rules(
+        train_labels = inner_train["activity_label"].tolist()
+        activity_shares = {
+            activity: sum(label == activity for label in train_labels) / len(train_labels)
+            for activity in sorted(set(train_labels))
+        }
+        train_transactions = create_transaction_matrix(
             train_binned,
-            inner_train["activity_label"].tolist(),
             selected,
-            thresholds[0],
-            thresholds[1],
+            LEVELS,
+            train_labels,
         )
-        for activity in ACTIVITIES:
-            activity_item = f"activity={activity}"
-            rules_per_activity[activity].append(
-                sum(
-                    set(rule["consequents"]) == {activity_item}
-                    for _, rule in rules.iterrows()
-                )
-            )
+        _, mined = mine_training_rules(
+            train_transactions,
+            min_support=min_support,
+            max_len=3,
+        )
         val_transactions = create_transaction_matrix(
             val_binned,
             selected,
             LEVELS,
             inner_val["activity_label"].tolist(),
         )
+        prepared.append({
+            "training_counts": counts_dict,
+            "activity_shares": activity_shares,
+            "mined": mined,
+            "val_transactions": val_transactions,
+        })
+    return prepared
+
+
+def _score_prepared_inner_splits(
+    prepared_splits: list[dict[str, object]],
+    thresholds: tuple[float, float],
+) -> tuple[float, float, dict[str, object]]:
+    rules_per_activity = {activity: [] for activity in ACTIVITIES}
+    set_lifts_per_activity = {activity: [] for activity in ACTIVITIES}
+    training_activity_counts = {activity: [] for activity in ACTIVITIES}
+    split_activity_rows = []
+    for split in prepared_splits:
+        training_counts = split["training_counts"]
+        for activity in ACTIVITIES:
+            training_activity_counts[activity].append(training_counts[activity])
+        rules = filter_activity_rules(
+            split["mined"],
+            class_coverage=thresholds[0],
+            lift=thresholds[1],
+            activity_shares=split["activity_shares"],
+        )
         metrics, _ = evaluate_activity_metrics(
-            val_transactions,
+            split["val_transactions"],
             rules,
             activity_names=ACTIVITIES,
         )
-        split_activity_rows.append(metrics.set_index("activity"))
+        indexed_metrics = metrics.set_index("activity")
+        for activity in ACTIVITIES:
+            rules_per_activity[activity].append(
+                int(indexed_metrics.loc[activity, "number_of_rules"])
+            )
+            set_lifts_per_activity[activity].append(
+                float(indexed_metrics.loc[activity, "set_lift"])
+            )
+        split_activity_rows.append(indexed_metrics)
 
-    mean_coverage, mean_precision, activity_validation_metrics = aggregate_inner_validation_metrics(
-        split_activity_rows
-    )
+    (
+        mean_set_lift,
+        mean_coverage,
+        mean_precision,
+        activities_precision_ge_060,
+        activity_validation_metrics,
+    ) = aggregate_inner_validation_metrics(split_activity_rows)
     every_activity_two_splits, activity_rule_diagnostics = activity_rules_feasible(
         rules_per_activity,
         training_activity_counts,
-        expected_splits=len(splits),
+        expected_splits=len(prepared_splits),
+        set_lifts_per_activity=set_lifts_per_activity,
     )
     activity_feasibility = (
         activity_rule_diagnostics.groupby("activity")["activity_rule_feasible"]
@@ -1119,6 +1229,8 @@ def inner_validation_result(
         ~activity_feasibility
     ].tolist()
     return mean_coverage, mean_precision, {
+        "mean_val_set_lift": mean_set_lift,
+        "activities_precision_ge_060": activities_precision_ge_060,
         "every_activity_two_splits": every_activity_two_splits,
         "activities_covered": int(activity_feasibility.sum()),
         "failed_activities": failed_activities,
@@ -1126,6 +1238,23 @@ def inner_validation_result(
         "activity_rule_diagnostics": activity_rule_diagnostics,
         "activity_validation_metrics": activity_validation_metrics,
     }
+
+
+def inner_validation_result(
+    outer_training: pd.DataFrame,
+    candidate_features: list[str],
+    n_features: int,
+    thresholds: tuple[float, float],
+) -> tuple[float, float, dict[str, object]]:
+    prepared_splits = _prepare_inner_splits(
+        outer_training,
+        candidate_features,
+        n_features,
+    )
+    return _score_prepared_inner_splits(prepared_splits, thresholds)
+
+
+_DEFAULT_INNER_VALIDATION_RESULT = inner_validation_result
 
 
 def mean_defined(values: Iterable[float]) -> float:
@@ -1138,9 +1267,11 @@ def mean_defined(values: Iterable[float]) -> float:
 
 def aggregate_inner_validation_metrics(
     split_activity_rows: list[pd.DataFrame],
-) -> tuple[float, float, pd.DataFrame]:
+) -> tuple[float, float, float, int, pd.DataFrame]:
+    set_lift_by_activity = []
     coverage_by_activity = []
     precision_by_activity = []
+    activities_precision_ge_060 = 0
     activity_summaries = []
     for activity in ACTIVITIES:
         all_rows = [
@@ -1163,17 +1294,29 @@ def aggregate_inner_validation_metrics(
         else:
             mean_coverage = np.nan
 
-        # Undefined precision stays NaN and is excluded from the mean; missing
-        # rules are enforced by the two-of-three inner-split feasibility rule.
+        # Undefined precision/set_lift stay NaN and are excluded from means.
         defined_precisions = [
             float(row["precision"])
             for row in activity_rows
             if np.isfinite(row["precision"])
         ]
+        defined_set_lifts = [
+            float(row["set_lift"])
+            for row in activity_rows
+            if "set_lift" in row and np.isfinite(row["set_lift"])
+        ]
+        if defined_set_lifts:
+            mean_set_lift = float(np.mean(defined_set_lifts))
+            set_lift_by_activity.append(mean_set_lift)
+        else:
+            mean_set_lift = np.nan
+
         if activity_rows:
             if defined_precisions:
                 mean_precision = float(np.mean(defined_precisions))
                 precision_by_activity.append(mean_precision)
+                if mean_precision >= 0.60:
+                    activities_precision_ge_060 += 1
                 status = "evaluable"
             else:
                 mean_precision = np.nan
@@ -1188,14 +1331,18 @@ def aggregate_inner_validation_metrics(
             "validation_splits_present": len(activity_rows),
             "coverage_splits_evaluable": len(coverages),
             "precision_splits_evaluable": len(defined_precisions),
+            "set_lift_splits_evaluable": len(defined_set_lifts),
             "mean_coverage": mean_coverage,
             "mean_precision": mean_precision,
+            "mean_set_lift": mean_set_lift,
             "status": status,
         })
 
     return (
+        mean_defined(set_lift_by_activity),
         mean_defined(coverage_by_activity),
         mean_defined(precision_by_activity),
+        activities_precision_ge_060,
         pd.DataFrame(activity_summaries),
     )
 
@@ -1205,12 +1352,19 @@ def activity_rules_feasible(
     training_activity_counts: dict[str, list[int]],
     expected_splits: int,
     minimum_rule_splits: int = 2,
+    set_lifts_per_activity: dict[str, list[float]] | None = None,
+    min_set_lift: float = MIN_SET_LIFT,
 ) -> tuple[bool, pd.DataFrame]:
     rows = []
     for split_index in range(expected_splits):
         for activity in ACTIVITIES:
             activity_counts = training_activity_counts.get(activity, [])
             rule_counts = rules_per_activity.get(activity, [])
+            set_lifts = (
+                set_lifts_per_activity.get(activity, [])
+                if set_lifts_per_activity is not None
+                else None
+            )
             training_count = (
                 int(activity_counts[split_index])
                 if split_index < len(activity_counts)
@@ -1221,23 +1375,43 @@ def activity_rules_feasible(
                 if split_index < len(rule_counts)
                 else 0
             )
+            set_lift = (
+                float(set_lifts[split_index])
+                if set_lifts is not None and split_index < len(set_lifts)
+                else np.nan
+            )
             if training_count == 0:
                 status = "activity_absent_from_inner_training"
+                split_feasible = False
             elif rule_count == 0:
                 status = "no_qualifying_rule_generated"
+                split_feasible = False
+            elif set_lifts is not None:
+                if not np.isfinite(set_lift):
+                    status = "set_lift_undefined"
+                    split_feasible = False
+                elif set_lift < min_set_lift:
+                    status = f"set_lift_below_{min_set_lift:.2f}"
+                    split_feasible = False
+                else:
+                    status = "feasible"
+                    split_feasible = True
             else:
                 status = "feasible"
+                split_feasible = True
             rows.append({
                 "inner_split": split_index + 1,
                 "activity": activity,
                 "training_windows": training_count,
                 "qualifying_rule_count": rule_count,
+                "validation_set_lift": set_lift,
+                "split_feasible": split_feasible,
                 "status": status,
             })
     diagnostics = pd.DataFrame(rows)
     diagnostics["qualifying_rule_splits"] = diagnostics.groupby(
         "activity"
-    )["qualifying_rule_count"].transform(lambda counts: int((counts > 0).sum()))
+    )["split_feasible"].transform(lambda flags: int(flags.sum()))
     diagnostics["minimum_required_rule_splits"] = minimum_rule_splits
     diagnostics["activity_rule_feasible"] = (
         diagnostics["qualifying_rule_splits"] >= minimum_rule_splits
@@ -1249,26 +1423,22 @@ def activity_rules_feasible(
 
 def add_option_feasibility(
     options: pd.DataFrame,
-    minimum_precision: float = 0.60,
 ) -> pd.DataFrame:
     options = options.copy()
+    has_objective = np.isfinite(options["mean_val_set_lift"])
     options["feasible"] = (
-        np.isfinite(options["mean_val_precision"])
-        & (options["mean_val_precision"] >= minimum_precision)
-        & options["every_activity_two_splits"]
+        options["every_activity_two_splits"] & has_objective
     )
     options["fallback_reason"] = np.select(
         [
             options["feasible"],
             ~options["every_activity_two_splits"],
-            ~np.isfinite(options["mean_val_precision"]),
-            options["mean_val_precision"] < minimum_precision,
+            ~has_objective,
         ],
         [
             "feasible",
-            "missing_activity_consequent_rule",
-            "undefined_precision",
-            f"precision_below_{minimum_precision:.2f}",
+            "activity_set_lift_below_2_or_missing",
+            "undefined_set_lift",
         ],
         default="feasible",
     )
@@ -1284,9 +1454,15 @@ def select_top_rules(stability: pd.DataFrame) -> pd.DataFrame:
             "consequent",
             "folds_present",
             "recurrence_percent",
+            "mean_training_lift",
+            "mean_training_class_coverage",
             "mean_heldout_precision",
             "mean_heldout_class_coverage",
         ])
+    if "mean_training_lift" not in stability.columns:
+        stability["mean_training_lift"] = np.nan
+    if "mean_training_class_coverage" not in stability.columns:
+        stability["mean_training_class_coverage"] = np.nan
     if "stable" not in stability.columns:
         stability["stable"] = stability.get("folds_present", pd.Series(dtype=int)).ge(10)
     if "fallback_reason" not in stability.columns:
@@ -1296,14 +1472,29 @@ def select_top_rules(stability: pd.DataFrame) -> pd.DataFrame:
         activity_rules = stability[
             stability["consequent"].eq(f"activity={activity}")
         ]
-        stable_rules = activity_rules[
+        stable_candidates = activity_rules[
             activity_rules["folds_present"] >= 10
         ].sort_values(
-            ["mean_heldout_precision", "mean_heldout_class_coverage"],
-            ascending=[False, False],
+            ["mean_training_lift", "mean_training_class_coverage", "rule"],
+            ascending=[False, False, True],
             na_position="last",
-        ).head(3).copy()
-        if not stable_rules.empty:
+        ).copy()
+        if not stable_candidates.empty:
+            used_items: set[str] = set()
+            chosen_indices = []
+            for row_index, row in stable_candidates.iterrows():
+                items = {
+                    item.strip()
+                    for item in str(row["antecedent"]).split(" AND ")
+                    if item.strip()
+                }
+                if items & used_items:
+                    continue
+                chosen_indices.append(row_index)
+                used_items.update(items)
+                if len(chosen_indices) >= MAX_RULES_PER_ACTIVITY:
+                    break
+            stable_rules = stable_candidates.loc[chosen_indices].copy()
             stable_rules["stable"] = True
             stable_rules["fallback_reason"] = ""
             top_rows.append(stable_rules)
@@ -1312,10 +1503,11 @@ def select_top_rules(stability: pd.DataFrame) -> pd.DataFrame:
             fallback = activity_rules.sort_values(
                 [
                     "folds_present",
-                    "mean_heldout_precision",
-                    "mean_heldout_class_coverage",
+                    "mean_training_lift",
+                    "mean_training_class_coverage",
+                    "rule",
                 ],
-                ascending=[False, False, False],
+                ascending=[False, False, False, True],
                 na_position="last",
             ).head(1).copy()
             fallback["stable"] = False
@@ -1372,79 +1564,109 @@ def build_item_stability(
     ).reset_index(drop=True)
 
 
+def _build_option_row(
+    n_features: int,
+    thresholds: tuple[float, float],
+    mean_coverage: float,
+    mean_precision: float,
+    checks: dict[str, object],
+) -> dict[str, object]:
+    return {
+        "N": n_features,
+        "class_coverage": thresholds[0],
+        "lift": thresholds[1],
+        "mean_val_set_lift": checks["mean_val_set_lift"],
+        "mean_val_coverage": mean_coverage,
+        "mean_val_precision": mean_precision,
+        "activities_precision_ge_060": checks["activities_precision_ge_060"],
+        "every_activity_two_splits": checks["every_activity_two_splits"],
+        "activities_covered": checks["activities_covered"],
+        "failed_activities": json.dumps(checks["failed_activities"]),
+        "activity_rule_diagnostics": checks[
+            "activity_rule_diagnostics"
+        ].to_json(orient="records"),
+        "activity_validation_metrics": checks[
+            "activity_validation_metrics"
+        ].to_json(orient="records"),
+    }
+
+
+def _select_from_options(
+    options: pd.DataFrame,
+    n_selection: bool,
+) -> pd.Series:
+    feasible = options[options["feasible"]].copy()
+    if not feasible.empty:
+        top_objective = feasible["mean_val_set_lift"].max()
+        candidates = feasible[
+            top_objective - feasible["mean_val_set_lift"] <= OBJECTIVE_TIE_TOLERANCE
+        ].copy()
+        if n_selection:
+            sort_columns = [c for c in ("N", "lift", "class_coverage") if c in candidates.columns]
+            ascending = [c == "N" for c in sort_columns]
+        else:
+            sort_columns = ["lift", "class_coverage"]
+            ascending = [False, False]
+        return candidates.sort_values(
+            sort_columns,
+            ascending=ascending,
+            na_position="last",
+        ).iloc[0]
+    return choose_fallback_option(options, n_selection=n_selection)
+
+
 def choose_inner_option(
     outer_training: pd.DataFrame,
     candidate_features: list[str],
     n_selection: bool = True,
+    split_cache: dict[int, list[dict[str, object]]] | None = None,
 ) -> tuple[int, tuple[float, float], pd.DataFrame]:
     option_rows = []
     if n_selection:
         n_options = [7, 9, 11]
-        threshold_options = [(0.10, 3.0)]
+        threshold_options = [(0.10, 2.5)]
     else:
         n_options = [0]
         threshold_options = list(
             itertools.product(
                 [0.05, 0.10, 0.20],
-                [2.0, 3.0, 5.0],
+                [2.0, 2.5, 3.0],
             )
         )
 
+    use_cache = inner_validation_result is _DEFAULT_INNER_VALIDATION_RESULT
+    cache = split_cache if split_cache is not None else {}
     for n_features in n_options:
-        for thresholds in threshold_options:
-            mean_coverage, mean_precision, checks = inner_validation_result(
+        if use_cache and n_features not in cache:
+            cache[n_features] = _prepare_inner_splits(
                 outer_training,
                 candidate_features,
                 n_features,
-                thresholds,
             )
-            option_rows.append({
-                "N": n_features,
-                "class_coverage": thresholds[0],
-                "lift": thresholds[1],
-                "mean_val_coverage": mean_coverage,
-                "mean_val_precision": mean_precision,
-                "every_activity_two_splits": checks["every_activity_two_splits"],
-                "activities_covered": checks["activities_covered"],
-                "failed_activities": json.dumps(checks["failed_activities"]),
-                "activity_rule_diagnostics": checks[
-                    "activity_rule_diagnostics"
-                ].to_json(orient="records"),
-                "activity_validation_metrics": checks[
-                    "activity_validation_metrics"
-                ].to_json(orient="records"),
-            })
+        for thresholds in threshold_options:
+            if use_cache:
+                mean_coverage, mean_precision, checks = _score_prepared_inner_splits(
+                    cache[n_features],
+                    thresholds,
+                )
+            else:
+                mean_coverage, mean_precision, checks = inner_validation_result(
+                    outer_training,
+                    candidate_features,
+                    n_features,
+                    thresholds,
+                )
+            option_rows.append(
+                _build_option_row(
+                    n_features,
+                    thresholds,
+                    mean_coverage,
+                    mean_precision,
+                    checks,
+                )
+            )
     options = add_option_feasibility(pd.DataFrame(option_rows))
-    if n_selection:
-        feasible = options[options["feasible"]].copy()
-        if not feasible.empty:
-            top_coverage = feasible["mean_val_coverage"].max()
-            feasible = feasible[
-                top_coverage - feasible["mean_val_coverage"] <= 0.01
-            ].sort_values("N")
-            chosen = feasible.iloc[0]
-            return int(chosen["N"]), (
-                float(chosen["class_coverage"]),
-                float(chosen["lift"]),
-            ), options
-        chosen = choose_fallback_option(options, n_selection=True)
-        return int(chosen["N"]), (
-            float(chosen["class_coverage"]),
-            float(chosen["lift"]),
-        ), options
-
-    feasible = options[options["feasible"]].copy()
-    if not feasible.empty:
-        top_coverage = feasible["mean_val_coverage"].max()
-        feasible = feasible[
-            top_coverage - feasible["mean_val_coverage"] <= 0.01
-        ].copy()
-        chosen = feasible.sort_values(
-            ["lift", "class_coverage"],
-            ascending=[False, False],
-        ).iloc[0]
-    else:
-        chosen = choose_fallback_option(options, n_selection=False)
+    chosen = _select_from_options(options, n_selection=n_selection)
     return int(chosen["N"]), (
         float(chosen["class_coverage"]),
         float(chosen["lift"]),
@@ -1462,17 +1684,17 @@ def choose_fallback_option(
     candidates = options.loc[
         options["activities_covered"].eq(best_activity_count)
     ].copy()
-    finite_coverage = candidates[np.isfinite(candidates["mean_val_coverage"])]
-    if not finite_coverage.empty:
-        best_coverage = finite_coverage["mean_val_coverage"].max()
+    finite_objective = candidates[np.isfinite(candidates["mean_val_set_lift"])]
+    if not finite_objective.empty:
+        best_objective = finite_objective["mean_val_set_lift"].max()
         candidates = candidates[
-            np.isfinite(candidates["mean_val_coverage"])
-            & (best_coverage - candidates["mean_val_coverage"] <= 0.01)
+            np.isfinite(candidates["mean_val_set_lift"])
+            & (best_objective - candidates["mean_val_set_lift"] <= OBJECTIVE_TIE_TOLERANCE)
         ]
 
     if n_selection:
-        sort_columns = ["N"]
-        ascending = [True]
+        sort_columns = [c for c in ("N", "lift", "class_coverage") if c in candidates.columns]
+        ascending = [c == "N" for c in sort_columns]
     else:
         sort_columns = ["lift", "class_coverage"]
         ascending = [False, False]
@@ -1498,13 +1720,13 @@ def heldout_rule_metrics(
     antecedent_mask = heldout_transactions[list(antecedent_items)].all(axis=1)
     joint_mask = consequent_mask & antecedent_mask
     if heldout_transactions.empty:
-        class_coverage = np.nan
+        heldout_class_coverage = np.nan
     else:
         activity = next(iter(consequent_items)).split("=", 1)[1]
         activity_share = float(
             heldout_transactions[f"activity={activity}"].mean()
         )
-        class_coverage = (
+        heldout_class_coverage = (
             float(joint_mask.mean() / activity_share)
             if activity_share > 0
             else np.nan
@@ -1513,16 +1735,8 @@ def heldout_rule_metrics(
         "heldout_support": heldout["test_support"],
         "heldout_confidence": heldout["test_confidence"],
         "heldout_lift": heldout["test_lift"],
-        "heldout_precision": (
-            float(
-                (heldout_transactions[list(antecedent_items)].all(axis=1)
-                 & heldout_transactions[list(consequent_items)].all(axis=1)).sum()
-                / heldout_transactions[list(antecedent_items)].all(axis=1).sum()
-            )
-            if heldout_transactions[list(antecedent_items)].all(axis=1).sum() > 0
-            else np.nan
-        ),
-        "class_coverage": class_coverage,
+        "heldout_precision": heldout["test_confidence"],
+        "heldout_class_coverage": heldout_class_coverage,
         "valid_heldout": heldout["valid_heldout_evaluation"],
     }
 
@@ -1562,13 +1776,18 @@ def write_selection_plots(
         plt.close(fig)
 
     if not threshold_options.empty:
+        heat_col = (
+            "mean_val_set_lift"
+            if "mean_val_set_lift" in threshold_options.columns
+            else "mean_val_coverage"
+        )
         heat = threshold_options.groupby(
             ["class_coverage", "lift"], as_index=False
-        )["mean_val_coverage"].mean()
+        )[heat_col].mean()
         pivot = heat.pivot(
             index="class_coverage",
             columns="lift",
-            values="mean_val_coverage",
+            values=heat_col,
         )
         fig, ax = plt.subplots(figsize=(7, 5))
         im = ax.imshow(pivot.to_numpy(), aspect="auto", cmap="viridis")
@@ -1576,7 +1795,7 @@ def write_selection_plots(
         ax.set_yticks(range(len(pivot.index)), [str(x) for x in pivot.index])
         ax.set_xlabel("Lift")
         ax.set_ylabel("Class coverage")
-        ax.set_title("Threshold grid: mean validation coverage")
+        ax.set_title(f"Threshold grid: {heat_col.replace('_', ' ')}")
         fig.colorbar(im, ax=ax)
         fig.tight_layout()
         fig.savefig(figures_dir / "arm_threshold_heatmap.png", dpi=160)
@@ -1633,10 +1852,12 @@ def run_analysis(
         heldout = data.iloc[heldout_indices].copy()
         heldout_participant = str(heldout["participant_id"].iloc[0])
 
+        split_cache: dict[int, list[dict[str, object]]] = {}
         chosen_n, fixed_thresholds, n_options = choose_inner_option(
             outer_train,
             candidate_features,
             n_selection=True,
+            split_cache=split_cache,
         )
         fixed_threshold_rows = n_options.copy()
         fixed_threshold_rows["fold"] = fold_number
@@ -1649,6 +1870,7 @@ def run_analysis(
             outer_train,
             candidate_features,
             chosen_n,
+            split_cache=split_cache,
         )
         threshold_options["fold"] = fold_number
         threshold_options["chosen"] = (
@@ -1709,7 +1931,7 @@ def run_analysis(
                 "training_support": training_support,
                 "training_confidence": training_confidence,
                 "training_lift": training_lift,
-                "class_coverage": float(rule["class_coverage"]),
+                "training_class_coverage": float(rule["class_coverage"]),
                 **heldout_metrics,
             })
             rules_train_rows.append({
@@ -1730,6 +1952,7 @@ def run_analysis(
                 "number_of_rules": int(row["number_of_rules"]),
                 "heldout_coverage": row["coverage"],
                 "heldout_precision": row["precision"],
+                "heldout_set_lift": row["set_lift"],
             })
 
     ranking_by_fold = pd.concat(ranking_rows, ignore_index=True)
@@ -1784,10 +2007,11 @@ def run_analysis(
             mean_training_support=("training_support", "mean"),
             mean_training_confidence=("training_confidence", "mean"),
             mean_training_lift=("training_lift", "mean"),
+            mean_training_class_coverage=("training_class_coverage", "mean"),
             mean_heldout_support=("heldout_support", lambda s: s.dropna().mean()),
             mean_heldout_confidence=("heldout_confidence", lambda s: s.dropna().mean()),
             mean_heldout_lift=("heldout_lift", lambda s: s.dropna().mean()),
-            mean_heldout_class_coverage=("class_coverage", lambda s: s.dropna().mean()),
+            mean_heldout_class_coverage=("heldout_class_coverage", lambda s: s.dropna().mean()),
             mean_heldout_precision=("heldout_precision", lambda s: s.dropna().mean()),
         )
         stability["recurrence_percent"] = 100 * stability["folds_present"] / len(outer_splits)
@@ -1800,6 +2024,7 @@ def run_analysis(
         number_of_rules=("number_of_rules", "mean"),
         heldout_coverage=("heldout_coverage", "mean"),
         heldout_precision=("heldout_precision", "mean"),
+        heldout_set_lift=("heldout_set_lift", "mean"),
     )
     mean_activity.insert(0, "fold", "mean")
     mean_activity.insert(1, "held_out_participant", "mean")
@@ -1831,50 +2056,47 @@ def choose_inner_option_with_fixed_n(
     outer_training: pd.DataFrame,
     candidate_features: list[str],
     n_features: int,
+    split_cache: dict[int, list[dict[str, object]]] | None = None,
 ) -> tuple[int, tuple[float, float], pd.DataFrame]:
     threshold_options = list(
         itertools.product(
             [0.05, 0.10, 0.20],
-            [2.0, 3.0, 5.0],
+            [2.0, 2.5, 3.0],
         )
     )
-    rows = []
-    for thresholds in threshold_options:
-        mean_coverage, mean_precision, checks = inner_validation_result(
+    use_cache = inner_validation_result is _DEFAULT_INNER_VALIDATION_RESULT
+    cache = split_cache if split_cache is not None else {}
+    if use_cache and n_features not in cache:
+        cache[n_features] = _prepare_inner_splits(
             outer_training,
             candidate_features,
             n_features,
-            thresholds,
         )
-        rows.append({
-            "N": n_features,
-            "class_coverage": thresholds[0],
-            "lift": thresholds[1],
-            "mean_val_coverage": mean_coverage,
-            "mean_val_precision": mean_precision,
-            "every_activity_two_splits": checks["every_activity_two_splits"],
-            "activities_covered": checks["activities_covered"],
-            "failed_activities": json.dumps(checks["failed_activities"]),
-            "activity_rule_diagnostics": checks[
-                "activity_rule_diagnostics"
-            ].to_json(orient="records"),
-            "activity_validation_metrics": checks[
-                "activity_validation_metrics"
-            ].to_json(orient="records"),
-        })
+    rows = []
+    for thresholds in threshold_options:
+        if use_cache:
+            mean_coverage, mean_precision, checks = _score_prepared_inner_splits(
+                cache[n_features],
+                thresholds,
+            )
+        else:
+            mean_coverage, mean_precision, checks = inner_validation_result(
+                outer_training,
+                candidate_features,
+                n_features,
+                thresholds,
+            )
+        rows.append(
+            _build_option_row(
+                n_features,
+                thresholds,
+                mean_coverage,
+                mean_precision,
+                checks,
+            )
+        )
     options = add_option_feasibility(pd.DataFrame(rows))
-    feasible = options[options["feasible"]].copy()
-    if feasible.empty:
-        chosen = choose_fallback_option(options, n_selection=False)
-    else:
-        top_coverage = feasible["mean_val_coverage"].max()
-        feasible = feasible[
-            top_coverage - feasible["mean_val_coverage"] <= 0.01
-        ].copy()
-        chosen = feasible.sort_values(
-            ["lift", "class_coverage"],
-            ascending=[False, False],
-        ).iloc[0]
+    chosen = _select_from_options(options, n_selection=False)
     return n_features, (
         float(chosen["class_coverage"]),
         float(chosen["lift"]),
@@ -2044,6 +2266,7 @@ def summarize_rule_diagnostic(
     diagnostic: pd.DataFrame,
     required_folds: int = 12,
 ) -> tuple[pd.DataFrame, str, dict[str, int]]:
+    del required_folds
     summary = diagnostic.groupby(
         ["activity", "binning"],
         as_index=False,
@@ -2059,14 +2282,17 @@ def summarize_rule_diagnostic(
         ),
         fold_count=("fold", "nunique"),
     )
+    pivoted = summary.pivot(
+        index="activity",
+        columns="binning",
+        values="median_best_confidence_at_coverage_005",
+    )
+    quintile_vals = pivoted.get("quintiles", pd.Series(dtype=float))
+    tertile_vals = pivoted.get("tertiles", pd.Series(dtype=float))
+    both_valid = quintile_vals.notna() & tertile_vals.notna()
     activity_counts = {
-        binning: int(
-            summary.loc[
-                summary["binning"].eq(binning),
-                "folds_reaching_lift_3_and_coverage_005",
-            ].ge(required_folds).sum()
-        )
-        for binning in ("tertiles", "quintiles")
+        "tertiles": int((tertile_vals[both_valid] > quintile_vals[both_valid]).sum()),
+        "quintiles": int((quintile_vals[both_valid] > tertile_vals[both_valid]).sum()),
     }
     chosen_binning = (
         "quintiles"
@@ -2085,7 +2311,7 @@ def run_diagnostic(
     outer_splits = outer_lopo_splits(data)
     diagnostic_rows = []
     schemes = (
-        ("tertiles", QUANTILES, LEVELS),
+        ("tertiles", [1 / 3, 2 / 3], ["low", "medium", "high"]),
         (
             "quintiles",
             [0.2, 0.4, 0.6, 0.8],
@@ -2127,8 +2353,8 @@ def run_diagnostic(
     )
     print(summary.to_string(index=False))
     print(
-        f"Binning decision: {chosen_binning}; activities reaching the target in "
-        f">=12/15 folds: tertiles={activity_counts['tertiles']}, "
+        f"Binning decision: {chosen_binning}; activities with higher median best "
+        f"confidence at class_coverage >= 0.05: tertiles={activity_counts['tertiles']}, "
         f"quintiles={activity_counts['quintiles']}"
     )
     return summary, chosen_binning, activity_counts
