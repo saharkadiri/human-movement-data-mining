@@ -4,11 +4,12 @@ Recognising and exploring human movements from wearable IMU sensors, with an eva
 
 ## Team
 
-| Member | GitHub |
-|---|---|
-| Kadiri Alaa Sahar | [@saharkadiri](https://github.com/saharkadiri) |
+| Member             | GitHub                                           |
+| ------------------ | ------------------------------------------------ |
+| Kadiri Alaa Sahar  | [@saharkadiri](https://github.com/saharkadiri)   |
 | Mameri Amanda Ines | [@MameriAmanda](https://github.com/MameriAmanda) |
-| Chabni Lydia | [@lydia-ch](https://github.com/lydia-ch) |
+| Chabni Lydia       | [@lydia-ch](https://github.com/lydia-ch)         |
+
 ---
 
 ## What this project does
@@ -27,22 +28,22 @@ Every step is evaluated **participant-independently**: the person used for testi
 
 ## Dataset
 
-We use the Georgia Tech EPIC Lab exoskeleton dataset (*Dataset for Task-Agnostic Exoskeleton Control via Biological Joint Moment Estimation*). Only the **36 real IMU channels** are used as signals: thigh, shank and foot × left and right × accelerometer and gyroscope × x, y and z. Simulated signals, joint angles, moments, torques and insoles are excluded. Participant, trial and activity identifiers are never used as predictors.
+We use the Georgia Tech EPIC Lab exoskeleton dataset (_Dataset for Task-Agnostic Exoskeleton Control via Biological Joint Moment Estimation_). Only the **36 real IMU channels** are used as signals: thigh, shank and foot × left and right × accelerometer and gyroscope × x, y and z. Simulated signals, joint angles, moments, torques and insoles are excluded. Participant, trial and activity identifiers are never used as predictors.
 
 - **Participants:** 15 (Phase 1 and 2 data). The Phase 3 participants are kept aside and are not used.
 - **Recordings:** 947 participant/trial recordings at 200 Hz.
 - **Windows:** 2-second windows (400 samples) with 50% overlap.
 
-| Activity | Windows (all) | Windows used (`features_v2`) |
-|---|---:|---:|
-| normal_walk | 3,078 | 3,078 |
-| lift_weight | 3,300 | 3,168 |
-| jump | 3,211 | 2,942 |
-| cutting | 2,467 | 976 |
-| ball_toss | 1,301 | 843 |
-| squats | 685 | 645 |
-| stairs | 462 | 462 |
-| **Total** | **14,504** | **12,114** |
+| Activity    | Windows (all) | Windows used (`features_v2`) |
+| ----------- | ------------: | ---------------------------: |
+| normal_walk |         3,078 |                        3,078 |
+| lift_weight |         3,300 |                        3,168 |
+| jump        |         3,211 |                        2,942 |
+| cutting     |         2,467 |                          976 |
+| ball_toss   |         1,301 |                          843 |
+| squats      |           685 |                          645 |
+| stairs      |           462 |                          462 |
+| **Total**   |    **14,504** |                   **12,114** |
 
 The dataset is not stored in this repository. See [docs/data_access.md](docs/data_access.md) to set it up.
 
@@ -65,6 +66,7 @@ flowchart LR
 ```
 
 **Features (378 per window), computed on each 2-second window:**
+
 - **Per channel:** mean, standard deviation, min, max, range, RMS.
 - **Frequency domain:** dominant frequency, spectral energy, spectral entropy.
 - **Acceleration magnitude** per sensor.
@@ -92,20 +94,21 @@ Details: [docs/evaluation_protocol.md](docs/evaluation_protocol.md) and [docs/le
 
 Classification on `features_v2`. The v1 column is the sensitivity run on all 14,504 windows, using the same code.
 
-| Model | Macro-F1, mean per participant (v2) | Pooled macro-F1 (v2) | Pooled macro-F1 (v1, all windows) |
-|---|---:|---:|---:|
-| Logistic Regression, all features | 0.897 | 0.899 | 0.871 |
-| Random Forest, all features | 0.883 | 0.889 | 0.877 |
-| LR + PCA, k = 20 | 0.841 | 0.852 | 0.814 |
-| LR + PCA, k = 10 | 0.788 | 0.800 | 0.755 |
-| LR + PCA, k = 5 | 0.671 | 0.689 | 0.619 |
-| LR + PCA, 95% variance | 0.874 | 0.881 | — |
-| RF + PCA, k = 20 | 0.839 | 0.849 | — |
-| RF + PCA, k = 10 | 0.826 | 0.838 | — |
-| RF + PCA, k = 5 | 0.780 | 0.791 | — |
-| RF + PCA, 95% variance | 0.828 | 0.840 | — |
+| Model                             | Macro-F1, mean per participant (v2) | Pooled macro-F1 (v2) | Pooled macro-F1 (v1, all windows) |
+| --------------------------------- | ----------------------------------: | -------------------: | --------------------------------: |
+| Logistic Regression, all features |                               0.897 |                0.899 |                             0.871 |
+| Random Forest, all features       |                               0.883 |                0.889 |                             0.877 |
+| LR + PCA, k = 20                  |                               0.841 |                0.852 |                             0.814 |
+| LR + PCA, k = 10                  |                               0.788 |                0.800 |                             0.755 |
+| LR + PCA, k = 5                   |                               0.671 |                0.689 |                             0.619 |
+| LR + PCA, 95% variance            |                               0.874 |                0.881 |                                 — |
+| RF + PCA, k = 20                  |                               0.839 |                0.849 |                                 — |
+| RF + PCA, k = 10                  |                               0.826 |                0.838 |                                 — |
+| RF + PCA, k = 5                   |                               0.780 |                0.791 |                                 — |
+| RF + PCA, 95% variance            |                               0.828 |                0.840 |                                 — |
 
 **Main findings**
+
 - **LR and RF perform similarly.** Both reach macro-F1 of about 0.88–0.90 on people they have never seen.
 - **PCA costs accuracy:** more components score higher, and even k = 20 stays below the full feature set.
 - **Squats is the hardest activity** (F1 ≈ 0.54–0.62). It is mostly confused with lift_weight: picking a bag up from the floor looks like a squat to leg sensors.
@@ -117,13 +120,13 @@ Tables: [`results/tables/sensitivity_v1_vs_v2.csv`](results/tables/sensitivity_v
 
 ## Project status
 
-| Phase | Content | Status |
-|---|---|---|
-| 1 | Planning, dataset access | ✅ Done |
-| 2 | Data inventory, quality checks, windowing, feature extraction | ✅ Done |
-| 3 | Classification, PCA, first clustering and association rules | ✅ Done (classification and PCA rerun on `features_v2`) |
-| 4 | PCA grid, clustering stability, association rules with the activity as consequent | 🔄 In progress |
-| 5 | Novelty detection, statistical tests, final report figures | ⏳ Planned |
+| Phase | Content                                                                           | Status                                                  |
+| ----- | --------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 1     | Planning, dataset access                                                          | ✅ Done                                                 |
+| 2     | Data inventory, quality checks, windowing, feature extraction                     | ✅ Done                                                 |
+| 3     | Classification, PCA, first clustering and association rules                       | ✅ Done (classification and PCA rerun on `features_v2`) |
+| 4     | PCA grid, clustering stability, association rules with the activity as consequent | 🔄 In progress                                          |
+| 5     | Novelty detection, statistical tests, final report figures                        | ⏳ Planned                                              |
 
 Clustering and association rules still have their results on all windows (`features_v1`); their rerun on `features_v2` is part of Phase 4.
 
@@ -184,18 +187,18 @@ export DATA_DIR=/path/to/dataset        # PowerShell: $env:DATA_DIR="C:\path\to\
 
 **Steps**
 
-| Step | Command | Output |
-|---|---|---|
-| Windowing | `notebooks/02_quality_checks.ipynb` | `data/processed/windowed_v2/` |
-| Features | `src.features.extract_windowed_feature_dataset` | `data/features/features_v1.csv` |
-| Active-window filter (needs `data/raw`) | `python -m src.active_filter` | `data/features/features_v2.csv` |
-| Classification | `python -m src.models --model all` | `results/tables/clf_*` |
-| PCA | `python -m src.pca_pipeline` | `results/tables/clf_lr_pca_k*` |
-| PCA sweep (LR and RF) | `python -m src.pca_sweep` | `results/tables/clf_pca_sweep*.csv` |
-| Clustering stability (P4-05) | `python -m src.clustering_stability` | `results/tables/clustering_stability*` and `results/figures/clustering_stability_vs_k.png` |
-| Activity-consequent association rules | `python -m src.association_rules` | `results/tables/arm_*` and `results/figures/arm_*` |
-| Summaries and confusion matrices | `notebooks/04_classification.ipynb` | `results/figures/` |
-| v1 vs v2 comparison | `python scripts/compare_v1_v2.py` | `results/tables/sensitivity_v1_vs_v2.csv` |
+| Step                                    | Command                                         | Output                                                                                     |
+| --------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Windowing                               | `notebooks/02_quality_checks.ipynb`             | `data/processed/windowed_v2/`                                                              |
+| Features                                | `src.features.extract_windowed_feature_dataset` | `data/features/features_v1.csv`                                                            |
+| Active-window filter (needs `data/raw`) | `python -m src.active_filter`                   | `data/features/features_v2.csv`                                                            |
+| Classification                          | `python -m src.models --model all`              | `results/tables/clf_*`                                                                     |
+| PCA                                     | `python -m src.pca_pipeline`                    | `results/tables/clf_lr_pca_k*`                                                             |
+| PCA sweep (LR and RF)                   | `python -m src.pca_sweep`                       | `results/tables/clf_pca_sweep*.csv`                                                        |
+| Clustering stability (P4-05)            | `python -m src.clustering_stability`            | `results/tables/clustering_stability*` and `results/figures/clustering_stability_vs_k.png` |
+| Activity-consequent association rules   | `python -m src.association_rules`               | `results/tables/arm_*` and `results/figures/arm_*`                                         |
+| Summaries and confusion matrices        | `notebooks/04_classification.ipynb`             | `results/figures/`                                                                         |
+| v1 vs v2 comparison                     | `python scripts/compare_v1_v2.py`               | `results/tables/sensitivity_v1_vs_v2.csv`                                                  |
 
 To reproduce the all-windows run, add `--features data/features/features_v1.csv` to `src.models` and `src.pca_pipeline`.
 
