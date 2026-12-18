@@ -11,11 +11,13 @@ from src.association_rules import (
     aggregate_inner_validation_metrics,
     calculate_rule_metrics,
     create_transaction_matrix,
+    diagnose_training_antecedents,
     discretize_with_training_quantiles,
     epsilon_squared,
     filter_activity_rules,
     greedy_select_features,
     heldout_rule_metrics,
+    summarize_rule_diagnostic,
 )
 from src.leakage_checks import assert_outer_split
 
@@ -143,6 +145,67 @@ def test_validation_and_heldout_values_do_not_change_training_eligibility_or_cut
             1,
         )
         np.testing.assert_allclose(boundaries[selected_feature], training_cuts)
+
+
+def test_training_diagnostic_enumerates_one_and_two_feature_antecedents():
+    rows = []
+    labels = []
+    for first_bin in range(3):
+        for second_bin in range(3):
+            for _ in range(4):
+                rows.append((float(first_bin), float(second_bin)))
+                labels.append(
+                    "stairs" if first_bin == 0 and second_bin == 0 else "jump"
+                )
+    training = pd.DataFrame(
+        rows,
+        columns=["thigh_imu_l_accel_x_rms", "foot_imu_r_gyro_y_range"],
+    )
+
+    diagnostic = diagnose_training_antecedents(
+        training,
+        labels,
+        list(training.columns),
+        [1 / 3, 2 / 3],
+        ["low", "medium", "high"],
+        fold_number=1,
+        held_out_participant="P15",
+    )
+
+    stairs = pd.DataFrame(diagnostic).set_index("activity").loc["stairs"]
+    assert stairs["best_lift_antecedent"] == (
+        "foot_imu_r_gyro_y_range=low AND thigh_imu_l_accel_x_rms=low"
+    )
+    assert stairs["best_lift"] == pytest.approx(9.0)
+    assert stairs["best_lift_confidence"] == pytest.approx(1.0)
+    assert stairs["best_lift_class_coverage"] == pytest.approx(1.0)
+    assert stairs["any_lift_3_and_coverage_0.05"]
+
+
+def test_rule_diagnostic_binning_decision_uses_12_of_15_fold_count():
+    rows = []
+    for activity_index, activity in enumerate(ACTIVITIES):
+        for fold in range(1, 16):
+            for binning in ("tertiles", "quintiles"):
+                rows.append({
+                    "fold": fold,
+                    "activity": activity,
+                    "binning": binning,
+                    "best_lift": 3.5,
+                    "best_confidence_at_coverage_0.05": 0.7,
+                    "any_lift_3_and_coverage_0.05": (
+                        (binning == "tertiles" and activity_index < 2)
+                        or (binning == "quintiles" and activity_index < 4)
+                    ),
+                })
+
+    summary, chosen_binning, counts = summarize_rule_diagnostic(
+        pd.DataFrame(rows)
+    )
+
+    assert chosen_binning == "quintiles"
+    assert counts == {"tertiles": 2, "quintiles": 4}
+    assert len(summary) == len(ACTIVITIES) * 2
 
 
 def test_activity_items_are_present_and_feature_items_do_not_replace_labels():
