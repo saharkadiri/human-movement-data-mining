@@ -157,8 +157,10 @@ Clustering and association rules still have their results on all windows (`featu
 │   ├── splitting.py, model_selection.py        # LOPO and nested validation
 │   ├── leakage_checks.py                       # leakage guards
 │   ├── classifiers.py, models.py, evaluation.py
-│   └── pca_pipeline.py
-└── tests/                 # 140 tests
+│   ├── pca_pipeline.py
+│   ├── clustering_stability.py                 # clustering stability and k choice (P4-05)
+│   └── association_rules.py                    # activity-consequent association rules (D16)
+└── tests/                 # 179 tests
 ```
 
 ---
@@ -190,6 +192,7 @@ export DATA_DIR=/path/to/dataset        # PowerShell: $env:DATA_DIR="C:\path\to\
 | Classification | `python -m src.models --model all` | `results/tables/clf_*` |
 | PCA | `python -m src.pca_pipeline` | `results/tables/clf_lr_pca_k*` |
 | PCA sweep (LR and RF) | `python -m src.pca_sweep` | `results/tables/clf_pca_sweep*.csv` |
+| Clustering stability (P4-05) | `python -m src.clustering_stability` | `results/tables/clustering_stability*` and `results/figures/clustering_stability_vs_k.png` |
 | Activity-consequent association rules | `python -m src.association_rules` | `results/tables/arm_*` and `results/figures/arm_*` |
 | Summaries and confusion matrices | `notebooks/04_classification.ipynb` | `results/figures/` |
 | v1 vs v2 comparison | `python scripts/compare_v1_v2.py` | `results/tables/sensitivity_v1_vs_v2.csv` |
