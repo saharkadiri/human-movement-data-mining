@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from time import perf_counter
 from typing import Any
@@ -17,7 +17,12 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.classifiers import LR_C_GRID, make_logistic_regression
+from src.classifiers import (
+    LR_C_GRID,
+    RF_PARAM_GRID,
+    make_logistic_regression,
+    make_random_forest,
+)
 from src.leakage_checks import (
     assert_every_participant_held_out,
     assert_outer_split,
@@ -36,15 +41,20 @@ DEFAULT_VARIANCE_FIGURE = Path("results") / "figures" / "fig_pca_variance.png"
 DEFAULT_RESULTS_DIR = Path("results") / "tables"
 
 
-def _validate_component_count(n_components: int | None) -> None:
+def _validate_component_count(n_components: int | float | None) -> None:
     if n_components is None:
         return
-    if (
-        not isinstance(n_components, (int, np.integer))
-        or isinstance(n_components, (bool, np.bool_))
-        or n_components < 1
-    ):
+    if isinstance(n_components, (bool, np.bool_)):
         raise ValueError("n_components must be a positive integer or None")
+    if isinstance(n_components, (int, np.integer)):
+        if n_components < 1:
+            raise ValueError("n_components must be a positive integer or None")
+        return
+    if isinstance(n_components, (float, np.floating)):
+        if not 0 < n_components < 1:
+            raise ValueError("n_components must be a positive integer or None")
+        return
+    raise ValueError("n_components must be a positive integer or None")
 
 
 def pca_predictor_columns(
@@ -58,23 +68,34 @@ def pca_predictor_columns(
     return validate_predictor_columns(data, predictor_columns, target_column)
 
 
-def build_pca_transformer(n_components: int | None) -> Pipeline:
+def build_pca_transformer(n_components: int | float | None) -> Pipeline:
     """Build training-fitted median imputation, scaling, and PCA steps."""
     _validate_component_count(n_components)
+    pca = (
+        PCA(n_components=n_components, svd_solver="full")
+        if isinstance(n_components, (float, np.floating))
+        else PCA(n_components=n_components)
+    )
     return Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
         ("scaler", StandardScaler()),
-        ("pca", PCA(n_components=n_components)),
+        ("pca", pca),
     ])
 
 
 def build_pca_pipeline(
-    n_components: int,
+    n_components: int | float,
+    classifier: str = "lr",
 ) -> Pipeline:
     """Build imputer -> scaler -> PCA -> the identical full-feature LR."""
     _validate_component_count(n_components)
     pipeline = build_pca_transformer(n_components)
-    pipeline.steps.append(("classifier", make_logistic_regression()))
+    if classifier == "lr":
+        pipeline.steps.append(("classifier", make_logistic_regression()))
+    elif classifier == "rf":
+        pipeline.steps.append(("classifier", make_random_forest()))
+    else:
+        raise ValueError("classifier must be 'lr' or 'rf'")
     return pipeline
 
 
@@ -90,8 +111,10 @@ def _validate_pca_dimension(
 
 def evaluate_pca_lopo(
     data: pd.DataFrame,
-    n_components: int,
+    n_components: int | float,
     *,
+    classifier: str = "lr",
+    n_jobs: int = 1,
     target_column: str = "activity_label",
     predictor_columns: Sequence[str] | None = None,
     inner_splits: int = 5,
@@ -104,19 +127,33 @@ def evaluate_pca_lopo(
         target_column=target_column,
         predictor_columns=predictor_columns,
     )
-    _validate_pca_dimension(n_components, len(predictors))
-    estimator = build_pca_pipeline(n_components)
+    if isinstance(n_components, (int, np.integer)):
+        _validate_pca_dimension(n_components, len(predictors))
+    estimator = build_pca_pipeline(n_components, classifier=classifier)
 
     started = perf_counter()
+    if classifier == "lr":
+        model_name = f"logistic_regression_pca_{n_components}"
+        parameter_grid: Mapping[str, Sequence[Any]] | list[dict[str, Sequence[Any]]] = {
+            "model__classifier__C": LOGISTIC_REGRESSION_C_GRID,
+        }
+    elif classifier == "rf":
+        tag = (
+            f"k{n_components}"
+            if isinstance(n_components, (int, np.integer))
+            else "v95"
+        )
+        model_name = f"random_forest_pca_{tag}"
+        parameter_grid = [
+            {f"model__classifier__{key}": values for key, values in grid.items()}
+            for grid in RF_PARAM_GRID
+        ]
+    else:
+        raise ValueError("classifier must be 'lr' or 'rf'")
     results = nested_lopo_evaluate(
         data,
         {
-            f"logistic_regression_pca_{n_components}": (
-                estimator,
-                {
-                    "model__classifier__C": LOGISTIC_REGRESSION_C_GRID,
-                },
-            )
+            model_name: (estimator, parameter_grid),
         },
         target_column=target_column,
         predictor_columns=predictors,
@@ -124,7 +161,18 @@ def evaluate_pca_lopo(
         scoring=scoring,
         scale=False,
         impute=False,
+        n_jobs=n_jobs,
+        return_estimator=True,
     )
+    if "estimator" in results:
+        fitted_components = [
+            int(fitted.named_steps["model"].named_steps["pca"].n_components_)
+            for fitted in results["estimator"]
+        ]
+        results = results.drop(columns=["estimator"])
+    else:
+        fitted_components = [n_components] * len(results)
+    results["pca_n_components_fitted"] = fitted_components
     results["pca_n_components"] = n_components
     results["evaluation_runtime_seconds"] = perf_counter() - started
     return results
@@ -259,9 +307,10 @@ def save_explained_variance_figure(
 def _build_prediction_table(
     data: pd.DataFrame,
     results: pd.DataFrame,
-    n_components: int,
+    n_components: int | float,
     *,
     target_column: str = "activity_label",
+    classifier: str = "lr",
 ) -> pd.DataFrame:
     """Join outer-test predictions to their original feature-row metadata."""
     required_columns = {
@@ -304,11 +353,7 @@ def _build_prediction_table(
         if result["pca_n_components"] != n_components:
             raise ValueError("Evaluation result has an unexpected PCA dimension")
 
-        best_c = result["best_params"].get("model__classifier__C")
-        if best_c not in LOGISTIC_REGRESSION_C_GRID:
-            raise ValueError(f"Unexpected selected Logistic Regression C: {best_c!r}")
-
-        folds.append(pd.DataFrame({
+        fold = {
             "held_out_participant": np.repeat(held_out_participant, len(indices)),
             "participant_id": outer_test["participant_id"].to_numpy(),
             "window_id": outer_test["window_id"].to_numpy(),
@@ -316,8 +361,28 @@ def _build_prediction_table(
             "activity_label_true": y_true,
             "activity_label_pred": y_pred,
             "pca_n_components": np.repeat(n_components, len(indices)),
-            "best_C": np.repeat(best_c, len(indices)),
-        }))
+        }
+        if classifier == "lr":
+            best_c = result["best_params"].get("model__classifier__C")
+            if best_c not in LOGISTIC_REGRESSION_C_GRID:
+                raise ValueError(f"Unexpected selected Logistic Regression C: {best_c!r}")
+            fold["best_C"] = np.repeat(best_c, len(indices))
+        else:
+            best_params = result["best_params"]
+            matched = any(
+                all(best_params.get(f"model__classifier__{key}") == values[0] for key, values in grid.items())
+                for grid in RF_PARAM_GRID
+            )
+            if not matched:
+                raise ValueError("Unexpected selected Random Forest configuration")
+            fold["best_params"] = np.repeat(
+                json.dumps(best_params, sort_keys=True), len(indices)
+            )
+        if classifier == "rf" or isinstance(n_components, (float, np.floating)):
+            fold["pca_n_components_fitted"] = np.repeat(
+                result["pca_n_components_fitted"], len(indices)
+            )
+        folds.append(pd.DataFrame(fold))
 
     prediction_table = pd.concat(folds, ignore_index=True)
     if (

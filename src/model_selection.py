@@ -64,7 +64,7 @@ def build_pipeline(
 
 def nested_lopo_evaluate(
     data: pd.DataFrame,
-    model_configs: Mapping[str, tuple[BaseEstimator, Mapping[str, Sequence[Any]]]],
+    model_configs: Mapping[str, tuple[BaseEstimator, Mapping[str, Sequence[Any]] | list[dict[str, Sequence[Any]]]]],
     *,
     target_column: str = "activity_label",
     predictor_columns: Sequence[str] | None = None,
@@ -72,6 +72,8 @@ def nested_lopo_evaluate(
     scoring: str | Any = "f1_macro",
     scale: bool = True,
     impute: bool = True,
+    n_jobs: int = 1,
+    return_estimator: bool = False,
 ) -> pd.DataFrame:
     """Run nested LOPO: tune in inner GroupKFold splits, refit, and evaluate once per participant."""
     if not model_configs:
@@ -136,13 +138,25 @@ def nested_lopo_evaluate(
         fold_best: dict[str, Any] | None = None
         for model_name, (estimator, param_grid) in model_configs.items():
             pipeline = build_pipeline(estimator, scale=scale, impute=impute)
-            prefixed_grid = {
-                (
-                    key if str(key).startswith("model__") or "__" in str(key)
-                    else f"model__{key}"
-                ): values
-                for key, values in param_grid.items()
-            }
+            if isinstance(param_grid, Mapping):
+                prefixed_grid = {
+                    (
+                        key if str(key).startswith("model__") or "__" in str(key)
+                        else f"model__{key}"
+                    ): values
+                    for key, values in param_grid.items()
+                }
+            else:
+                prefixed_grid = [
+                    {
+                        (
+                            key if str(key).startswith("model__") or "__" in str(key)
+                            else f"model__{key}"
+                        ): values
+                        for key, values in grid.items()
+                    }
+                    for grid in param_grid
+                ]
             search = GridSearchCV(
                 pipeline,
                 prefixed_grid,
@@ -150,6 +164,8 @@ def nested_lopo_evaluate(
                 scoring=_selection_scorer(scoring, target_classes),
                 refit=True,
                 error_score="raise",
+                n_jobs=n_jobs,
+                pre_dispatch="n_jobs",
             )
             search.fit(
                 X_outer_train,
@@ -168,7 +184,7 @@ def nested_lopo_evaluate(
             raise RuntimeError("No model configuration was successfully selected")
 
         predictions = fold_best["estimator"].predict(X_outer_test)
-        results.append({
+        fold_result = {
             "held_out_participant": next(iter(test_participants)),
             "model_name": fold_best["model_name"],
             "inner_mean_score": fold_best["best_score"],
@@ -190,6 +206,9 @@ def nested_lopo_evaluate(
                 average="macro",
                 zero_division=0,
             ),
-        })
+        }
+        if return_estimator:
+            fold_result["estimator"] = fold_best["estimator"]
+        results.append(fold_result)
 
     return pd.DataFrame(results)
