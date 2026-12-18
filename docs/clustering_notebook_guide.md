@@ -72,3 +72,13 @@ Run the project's tests with:
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 ```
+
+## Phase 4 stability analysis (`src.clustering_stability`)
+
+To jointly evaluate Silhouette and cluster stability across `k = 4..12` on `features_v2.csv` (decision [D17](./decisions.md)), run:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.clustering_stability
+```
+
+This reuses the exact imputer, scaler, `KMeans`, and participant-balanced Silhouette sampling settings above and writes [`results/tables/clustering_stability.csv`](../results/tables/clustering_stability.csv), [`results/tables/clustering_stability_choice.csv`](../results/tables/clustering_stability_choice.csv), and [`results/figures/clustering_stability_vs_k.png`](../results/figures/clustering_stability_vs_k.png). See [`clustering_results.md`](./clustering_results.md) for the summary table and limitations.

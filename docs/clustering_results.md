@@ -126,3 +126,44 @@ From the repository root with the project virtual environment:
 ```
 
 The notebook overwrites the result CSVs and PNG when rerun.
+
+---
+
+## Phase 4 clustering stability and k selection (`P4-05`, `features_v2.csv`)
+
+Implemented in [`src/clustering_stability.py`](../src/clustering_stability.py) (decision [D17](./decisions.md)) on the 12,114 active windows of `data/features/features_v2.csv` (15 participants, 378 predictors), reusing the exact median `SimpleImputer`, `StandardScaler`, `KMeans(init="k-means++", n_init=10, random_state=42)`, and participant-balanced Silhouette sampling (`<= 2,000` training rows, `seed=42`) from `notebooks/06_clustering.ipynb`.
+
+### Stability table and selection (`results/tables/clustering_stability.csv`, `clustering_stability_choice.csv`)
+
+For `k in 4..12`:
+- `silhouette_mean`, `silhouette_std`: across the 15 LOPO training folds.
+- `seed_ari_mean`, `seed_ari_std`: 10-seed stability (`0, 11, 21, 42, 84, 123, 999, 2026, 2718, 31415`), ARI between each non-42 seed and the `seed=42` full-data fit.
+- `resampling_ari_mean`, `resampling_ari_std`, `resampling_ari_p05`, `resampling_ari_p95`, `resampling_ari_median`: 30 seeded draws of 12 of 15 participants without replacement; each draw fits preprocessing + `KMeans(seed=42)` on the subsample, assigns all 12,114 windows, and computes ARI against the full-data fit on the same windows.
+- `activity_ari`, `activity_nmi`: descriptive comparison of the full-data `seed=42` partition against `activity_label`.
+
+| k | Silhouette (mean ± SD) | Seed ARI (mean ± SD) | Resampling ARI mean (5th–95th pct) | Activity ARI | Activity NMI |
+|---:|---:|---:|---:|---:|---:|
+| **4** | **0.2435 ± 0.0049** | 1.0000 ± 0.0000 | 0.9614 (0.9393–0.9831) | 0.3467 | 0.4800 |
+| 5 | 0.1953 ± 0.0023 | 0.9976 ± 0.0020 | 0.9689 (0.9465–0.9885) | 0.4148 | 0.5293 |
+| 6 | 0.2005 ± 0.0199 | 0.9993 ± 0.0005 | 0.9185 (0.5447–0.9920) | 0.3767 | 0.5026 |
+| 7 | 0.1329 ± 0.0036 | 0.9978 ± 0.0042 | 0.9403 (0.9005–0.9786) | 0.2921 | 0.4740 |
+| 8 | 0.1212 ± 0.0081 | 0.8907 ± 0.1536 | 0.7464 (0.5899–0.9518) | 0.3100 | 0.4918 |
+| 9 | 0.1160 ± 0.0085 | 0.8879 ± 0.0922 | 0.8405 (0.6389–0.9744) | 0.3035 | 0.4890 |
+| 10 | 0.1185 ± 0.0098 | 0.8053 ± 0.0960 | 0.7825 (0.6535–0.9626) | 0.3072 | 0.4976 |
+| 11 | 0.1176 ± 0.0093 | 0.6656 ± 0.0792 | 0.6606 (0.5373–0.8775) | 0.2730 | 0.4991 |
+| 12 | 0.1182 ± 0.0076 | 0.7294 ± 0.0830 | 0.7278 (0.5891–0.9564) | 0.2852 | 0.5207 |
+
+**Selected `k = 4`:** highest `silhouette_mean` (`0.2435`) among `k` with `resampling_ari_p05 >= 0.60` (eligible `k`: `4, 5, 7, 9, 10`). Figure: [`results/figures/clustering_stability_vs_k.png`](../results/figures/clustering_stability_vs_k.png).
+
+### Limitations
+
+- `features_v2.csv` retains only active windows (`active_fraction >= 0.25`); idle/transition windows are excluded.
+- Consecutive 2-second windows overlap by 50% and are not independent samples.
+- Resampling ARI compares each 12-participant fit against the 15-participant full-data fit (which shares 12/15 participants with each draw), and `k`-means assumes spherical clusters in standardized feature space.
+- `activity_ari` and `activity_nmi` are descriptive only; clustering is not an activity classifier (`k = 5` aligns slightly better with the 7 activity labels descriptively, while `k = 4` maximizes Silhouette among stable `k`).
+
+### Re-running clustering stability
+
+```powershell
+python -m src.clustering_stability
+```
