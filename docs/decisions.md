@@ -10,6 +10,8 @@ This file records the methodological decisions of the project: what was decided,
 | D7 | PCA dimensions to compare | 3–4 | Accepted | 2026-12-18 |
 | D14 | Keep only active windows (`features_v2`) | 3 | Accepted | 2026-12-16 |
 | D15 | One Logistic Regression for full-feature and PCA runs | 3 | Accepted | 2026-12-16 (updated 2026-12-17) |
+| D16 | Association rules with activity consequent | 4 | Accepted (Revision 2: 2026-12-18) | 2026-12-17 |
+| D17 | Clustering k from silhouette and participant-resampling stability | 4 | Accepted | 2026-12-18 |
 
 ---
 
@@ -114,3 +116,91 @@ same estimator parameters and four configurations.
 **Guard:** `tests/test_pca_pipeline.py::test_pca_and_full_feature_runs_use_identical_logistic_regression` checks that both estimators have the same type and parameters and share the C grid.
 
 **Rule for future work:** Random Forest on PCA features (P4-04) must reuse the unchanged full-feature RF grid.
+
+---
+
+## D16 — Association rules with activity consequent
+
+**Status:** Accepted.
+**Date:** 2026-12-17.
+
+**Problem:** the four-feature method used left/right thigh and foot acceleration-magnitude RMS features. Left/right thigh RMS are highly correlated (r = 0.984) and left/right foot RMS are also highly correlated (r = 0.942), so the previous rules largely described sensor symmetry rather than a diverse movement pattern. A global 5% support threshold also makes rare activities such as stairs and squats difficult to represent.
+
+**Decision:** replace the fixed four-feature pool with fold-local feature ranking and selection. Build a label-free 40–50-feature candidate pool spanning locations, sides, sensor types, and feature families. Rank candidates by training-participant Kruskal-Wallis epsilon-squared effect size across the seven activities and greedily select 4, 6, or 8 features, with rho, location, sensor-type, and family constraints.
+
+Mine FP-Growth transactions containing feature tertiles plus `activity=<label>`. Retain rules whose consequent is exactly one activity item. Replace global support filtering for activity rules with class coverage: rule support divided by the held-out or validation share of the consequent activity. Start from low global mining support (`0.005`) and apply confidence, lift, and class-coverage thresholds afterward.
+
+Select N and thresholds within participant-grouped inner validation. The N choice is 4, 6, or 8; thresholds are fixed first, then searched on the confidence × lift × class-coverage grid. The decision favors mean activity coverage while requiring mean precision of at least 0.80 and at least one rule for every activity in every inner split.
+
+**Consequences:** tertile cut points remain fold-relative, and the rules remain descriptive co-occurrence patterns rather than a classifier. The method will not use held-out participant labels for feature ranking or threshold selection.
+
+### Revision 2026-12-18
+
+**Three problems found in the initial v2 run (`2398.7 s`):**
+
+1. **No rules for `cutting`, `squats`, or `stairs`:** across all 15 outer folds, `arm_rules_by_fold.csv` generated rules only for `jump` (117), `lift_weight` (50), `normal_walk` (28), and `ball_toss` (7); `cutting`, `squats`, and `stairs` had `0` rules, `0.0` held-out coverage, and `NaN` held-out precision.
+2. **Inner selection rule infeasible in all folds:** `0/45` rows in `arm_n_selection.csv` and `0/405` rows in `arm_threshold_selection.csv` were feasible; every fold fell back with `missing_activity_consequent_rule`, and inner-validation precision was `0.240–0.400` across folds (`np.nanmean` emitted empty-slice `RuntimeWarning`s).
+3. **Empty `arm_top_rules.csv`:** `0` rows were written because the maximum rule recurrence in `arm_rule_stability.csv` was `9` of `15` folds (below the `>= 10` requirement).
+
+**Diagnosis (`python -m src.association_rules --diagnose`, training-only across 15 folds):**
+
+Scanning all 1- and 2-feature antecedents over the 50-feature candidate pool (`arm_diagnostic_summary.csv`, `arm_diagnostic_best_rules.csv`) showed that predictive patterns exist for every activity, but absolute confidence is bounded by class prevalence (`stairs` ~3.8%, `squats` ~5.3%, `ball_toss` ~7.0%, `cutting` ~8.1% of `features_v2`):
+
+| Activity | Median best lift (tertiles / quintiles) | Median best confidence at coverage >= 0.05 (tertiles / quintiles) | Folds with lift >= 3 and coverage >= 0.05 |
+|---|---:|---:|---:|
+| `ball_toss` | 13.97 / 14.34 | 0.975 / 1.000 | 15 / 15 |
+| `cutting` | 6.70 / 11.92 | 0.536 / 0.962 | 15 / 15 |
+| `jump` | 4.12 / 4.12 | 1.000 / 1.000 | 15 / 15 |
+| `lift_weight` | 3.74 / 3.82 | 0.979 / 1.000 | 15 / 15 |
+| `normal_walk` | 3.31 / 3.74 | 0.843 / 0.951 | 15 / 15 |
+| `squats` | 7.04 / 9.85 | 0.377 / 0.525 | 15 / 15 |
+| `stairs` | 14.06 / 16.44 | 0.542 / 0.649 | 15 / 15 |
+
+**Revisions decided:**
+
+- **Binning decision:** switch to training-fitted quintiles only if quintiles reach `lift >= 3.0` and `class_coverage >= 0.05` in `>= 12/15` folds for strictly more activities than tertiles. Both schemes reached `7/7` activities (`15/15` folds each), so **tertiles were retained**. Non-constant features whose training tertiles collapse or leave a bin empty are excluded from eligibility before ranking.
+- **Per-activity feature selection:** replace global-only selection over `{4, 6, 8}` with two-stage selection over `N in {7, 9, 11}`. Stage A orders activities rarest-first and selects one feature per activity (fewer if shared) by one-vs-rest separation `|2 * AUC - 1|` (tie-broken by Kruskal-Wallis `epsilon_squared`, then name); Stage B fills remaining slots from global `epsilon_squared`. Both stages enforce `|rho| <= 0.70`, `<= ceil(N/2)` per location, `<= 2` per family, and `>= 1` accelerometer and `>= 1` gyroscope feature (relaxing family first, then location, then sensor diversity, then target count; never `rho`).
+- **Lift + class-coverage thresholds:** lower FP-Growth `min_support` from `0.005` to `0.002` and qualify rules by `class_coverage` (`{0.05, 0.10, 0.20}`) and `lift` (`{2.0, 3.0, 5.0}`) only; `confidence` is still computed and reported without filtering.
+- **Validation precision & feasibility:** undefined precision (`0/0` when no rule fires for an activity) stays `NaN` and is excluded from means; missing rules fail the `>= 2` of `3` inner splits feasibility rule instead of forcing precision to zero. Feasibility requires `mean_val_precision >= 0.60` and `>= 2/3` inner splits with a rule per activity. Fallback maximizes `activities_covered`, then `mean_val_coverage` within `0.01`, then smaller `N` or stricter `lift`/`class_coverage`.
+- **Stability and `arm_top_rules.csv`:** add item-level stability (`arm_item_stability.csv`) and select up to 3 rules per activity with `folds_present >= 10` (`stable = True`); if none reach 10/15 folds, retain the most recurrent rule (`stable = False`, `fallback_reason = "no_rule_met_10_of_15_folds"`) or a placeholder (`"no_rule_generated"`). On the rerun (`4968.6 s`), all 7 activities produced 3 `stable = True` rules (`13–15/15` folds, 21 rows total).
+
+### Revision 2 (2026-12-18)
+
+**Audit findings on the Revision 1 run (see [`docs/arm_methodological_audit.md`](./arm_methodological_audit.md)):**
+
+1. **Infeasible validation precision gate across all 15 folds (`0/45` `N` rows, `0/135` threshold rows):** unthresholded confidence + `lift >= 2.0` admitted minority rules down to `0.074` confidence (41.0% of outer rules had `< 0.20`), `lift = 5.0` was mathematically impossible for `lift_weight` (max lift `3.824`), `normal_walk` (`3.935`), and `jump` (`4.117`), and the fallback maximized coverage without precision, defaulting every fold to the lowest-precision `lift = 2.0` option (`mean_val_precision = 0.197–0.208`).
+2. **Unbounded per-activity `OR`-union collapsed held-out precision:** OR-ing 56–75 rules per activity pushed `predicted_windows` to `61%–86%` of windows per activity (`5.34` activities firing per window in Fold 1), collapsing held-out precision to `0.044` (`stairs`), `0.071` (`squats`), `0.102` (`ball_toss`), and `0.110` (`cutting`).
+3. **Diagnostic & schema issues:** comparing schemes solely on `lift >= 3.0` missed the confidence ceiling of tertiles (`<= 0.542` on minority classes vs `0.525–0.962` for quintiles); `arm_rules_by_fold.csv` overwrote `training_class_coverage` with held-out `class_coverage`; and `arm_top_rules.csv` ranked by held-out metrics and allowed redundant overlapping-item rules.
+
+**Changes decided (keeping descriptive one-vs-rest evaluation and avoiding classifier conversion):**
+
+- **Binning decision (training-only diagnostic):** select quintiles (`[0.2, 0.4, 0.6, 0.8]`, `very_low`..`very_high`) if, for strictly more activities than with tertiles, the median best confidence at `class_coverage >= 0.05` across the 15 training-only LOPO folds is higher. From `arm_diagnostic_summary.csv` (using training participants only), quintiles had higher median best confidence for **6 activities** vs **0 for tertiles** (`jump` tied at `1.000`; `ball_toss` `1.000 > 0.975`, `cutting` `0.962 > 0.536`, `lift_weight` `1.000 > 0.979`, `normal_walk` `0.951 > 0.843`, `squats` `0.525 > 0.377`, `stairs` `0.649 > 0.542`), so **quintiles** were adopted.
+- **Lift & coverage grid:** remove `lift = 5.0` and search `lift in {2.0, 2.5, 3.0}` × `class_coverage in {0.05, 0.10, 0.20}` (`N` selection fixes `lift = 2.5`, `class_coverage = 0.10`). No confidence filter is applied.
+- **Bounded non-overlapping rule sets:** for each activity, its rule set is the top 3 qualifying rules ranked by **training** `lift` (tie-breaker: higher training `class_coverage`), skipping any rule whose antecedent shares an item with an already chosen rule of that activity (keeping fewer if fewer than 3 remain). All inner-validation and held-out activity-level metrics evaluate only these per-activity sets (never the unbounded union of all rules), staying one-vs-rest per activity with no cross-activity conflict resolution. Set metrics report `coverage`, `precision`, and `set_lift = precision / activity_share`.
+- **Selection, feasibility, and fallback:**
+  - `feasible`: every activity's rule set has validation `set_lift >= 2.0` in `>= 2` of `3` inner splits.
+  - `objective`: `mean_val_set_lift` (mean across activities of validation `set_lift`); ties within `0.05` prefer smaller `N`, then larger `lift`, then larger `class_coverage`.
+  - Fallback: most activities feasible, then highest `mean_val_set_lift` (within `0.05`, same tie-breakers; never `mean_val_coverage`).
+  - `mean_val_precision` and `activities_precision_ge_060` are reported for transparency but not gated on.
+- **Bug fix & `arm_top_rules.csv`:** keep `training_class_coverage` and `heldout_class_coverage` as separate columns in `arm_rules_by_fold.csv`. In `arm_top_rules.csv`, `stable = (folds_present >= 10)`; stable rules are ranked by `mean_training_lift` then `mean_training_class_coverage` (never held-out metrics) with the same no-shared-item filter, and held-out metrics are reported afterward.
+
+**Result (`1795.0 s`, `python -m src.association_rules`):** `45/45` `N` rows and `135/135` threshold rows were feasible (`0` fallbacks); `N = 11` in 14 folds (`N = 9` in fold 9) with `(class_coverage = 0.05, lift = 3.0)` in all 15 folds (`mean_val_set_lift = 4.74–5.35`, `mean_val_precision = 0.552–0.603`). Held-out set precision rose 3.9–6.2× on minority classes (`stairs` `0.269`, `squats` `0.338`, `ball_toss` `0.398`, `cutting` `0.441`; majority classes `0.832–0.898`) with `heldout_set_lift` `3.28–7.81`. `arm_top_rules.csv` contains 19 `stable = True` rules (`11–15/15` folds; 3 per activity except `lift_weight` with 1 non-overlapping stable rule).
+
+---
+
+## D17 — Clustering k from silhouette and participant-resampling stability
+
+**Status:** Accepted.
+**Date:** 2026-12-18.
+
+**Problem:** `notebooks/06_clustering.ipynb` selected `k` per LOPO fold by maximizing training-fold Silhouette alone, and earlier stability checks only tested random-seed variation on `k in {4, 5}` (which ignores sampling variability across participants).
+
+**Decision:** implement `src/clustering_stability.py` (`python -m src.clustering_stability`) on `features_v2.csv` reusing the exact preprocessing (`SimpleImputer(strategy="median")`, `StandardScaler`), `KMeans` settings (`init="k-means++"`, `n_init=10`, `random_state=42`), and participant-balanced Silhouette sampling (`<= 2,000` rows, `seed=42`) from `notebooks/06_clustering.ipynb` across `k in 4..12`:
+- **Silhouette:** mean and SD across the 15 outer LOPO training folds.
+- **Seed stability:** 10 seeds (`0, 11, 21, 42, 84, 123, 999, 2026, 2718, 31415`), ARI between each non-42 seed run and the `seed=42` full-data fit.
+- **Participant-resampling stability:** 30 seeded draws of 12 of the 15 participants without replacement; each draw fits preprocessing + `KMeans(seed=42)` on the 12-participant subsample, assigns all 12,114 windows, and computes ARI against the full-data `seed=42` fit on the same windows (reporting mean, SD, 5th/95th percentiles, and median).
+- **External comparison (descriptive only):** `activity_ari` and `activity_nmi` of the full-data `seed=42` clusters vs `activity_label`.
+
+**Pre-stated selection rule:** pick the `k` with the largest `silhouette_mean` among `k` whose `resampling_ari_p05 >= 0.60`; if none satisfy `>= 0.60`, fall back to the `k` with the highest `resampling_ari_median` with an explanatory note.
+
+**Result (`1449.2 s`):** `k = 4` was selected (`silhouette_mean = 0.2435 ± 0.0049`, `seed_ari_mean = 1.0000`, `resampling_ari_mean = 0.9614`, `resampling_ari_p05 = 0.9393 >= 0.60`; eligible `k`: `4, 5, 7, 9, 10`, whereas `k = 6, 8, 11, 12` fell below `0.60` at the 5th percentile). Outputs are written to `results/tables/clustering_stability.csv`, `results/tables/clustering_stability_choice.csv`, and `results/figures/clustering_stability_vs_k.png`.

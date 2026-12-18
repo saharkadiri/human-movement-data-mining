@@ -1,0 +1,1 @@
+Association rules completed: 15 LOPO folds, 50 candidates, 1795.0 seconds
