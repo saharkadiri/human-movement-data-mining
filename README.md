@@ -163,7 +163,7 @@ Clustering and association rules still have their results on all windows (`featu
 │   ├── pca_pipeline.py
 │   ├── clustering_stability.py                 # clustering stability and k choice (P4-05)
 │   └── association_rules.py                    # activity-consequent association rules (D16)
-└── tests/                 # 179 tests
+└── tests/                 # 197 tests
 ```
 
 ---
