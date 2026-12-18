@@ -8,16 +8,25 @@ from sklearn.model_selection import GroupKFold
 from src.association_rules import (
     ACTIVITIES,
     activity_rules_feasible,
+    add_option_feasibility,
     aggregate_inner_validation_metrics,
+    build_item_stability,
     calculate_rule_metrics,
+    choose_fallback_option,
+    choose_inner_option,
+    choose_inner_option_with_fixed_n,
     create_transaction_matrix,
     diagnose_training_antecedents,
     discretize_with_training_quantiles,
     epsilon_squared,
+    evaluate_activity_metrics,
     filter_activity_rules,
     greedy_select_features,
     heldout_rule_metrics,
+    inner_validation_result,
+    select_top_rules,
     summarize_rule_diagnostic,
+    write_selection_plots,
 )
 from src.leakage_checks import assert_outer_split
 
@@ -207,6 +216,23 @@ def test_rule_diagnostic_binning_decision_uses_12_of_15_fold_count():
     assert counts == {"tertiles": 2, "quintiles": 4}
     assert len(summary) == len(ACTIVITIES) * 2
 
+    tie_rows = [
+        {
+            "fold": fold,
+            "activity": activity,
+            "binning": binning,
+            "best_lift": 4.0,
+            "best_confidence_at_coverage_0.05": 0.7,
+            "any_lift_3_and_coverage_0.05": True,
+        }
+        for activity in ACTIVITIES
+        for fold in range(1, 16)
+        for binning in ("tertiles", "quintiles")
+    ]
+    _, tie_binning, tie_counts = summarize_rule_diagnostic(pd.DataFrame(tie_rows))
+    assert tie_binning == "tertiles"
+    assert tie_counts == {"tertiles": 7, "quintiles": 7}
+
 
 def test_activity_items_are_present_and_feature_items_do_not_replace_labels():
     binned = pd.DataFrame({
@@ -229,7 +255,7 @@ def test_only_activity_consequent_rules_are_kept():
         "antecedents": frozenset({"feature_rms=high"}),
         "consequents": frozenset({"activity=walk"}),
         "support": 0.12,
-        "confidence": 0.80,
+        "confidence": 0.40,
         "lift": 2.5,
     }, {
         "antecedents": frozenset({"feature_rms=low"}),
@@ -239,11 +265,12 @@ def test_only_activity_consequent_rules_are_kept():
         "lift": 2.5,
     }])
     filtered = filter_activity_rules(
-        rules, 0.10, 0.70, 2.0,
+        rules, 0.10, 2.0,
         {"walk": 0.25},
     )
     assert len(filtered) == 1
     assert filtered.iloc[0]["class_coverage"] == pytest.approx(0.48)
+    assert filtered.iloc[0]["confidence"] == pytest.approx(0.40)
 
 
 def test_class_coverage_and_lift_formulas():
@@ -298,22 +325,49 @@ def test_greedy_selection_respects_rho_location_family_and_sensor_types():
 
 
 def test_ranking_is_unchanged_when_heldout_labels_are_permuted():
-    training = pd.DataFrame({
-        "thigh_imu_l_accel_x_rms": np.arange(12),
-        "foot_imu_l_gyro_x_rms": np.tile([0, 1, 2], 4),
-    })
-    labels = pd.Series(["walk"] * 6 + ["run"] * 6)
-    _, selected_a = greedy_select_features(
-        training, list(training.columns), labels, 2
+    rng = np.random.default_rng(20261220)
+    feature_names = [
+        "thigh_imu_l_accel_x_rms",
+        "foot_imu_l_gyro_x_rms",
+        "shank_imu_r_accel_magnitude_std",
+    ]
+    training = pd.DataFrame(
+        rng.normal(size=(60, len(feature_names))),
+        columns=feature_names,
     )
-    training_effect_a = epsilon_squared(
-        training["thigh_imu_l_accel_x_rms"], labels
+    training_labels = pd.Series(["normal_walk"] * 30 + ["jump"] * 30)
+    heldout = pd.DataFrame(
+        rng.normal(size=(20, len(feature_names))),
+        columns=feature_names,
     )
-    training_effect_b = epsilon_squared(
-        training["thigh_imu_l_accel_x_rms"], labels
+    heldout_labels = pd.Series(["normal_walk"] * 10 + ["jump"] * 10)
+    permuted_heldout_labels = heldout_labels.sample(
+        frac=1.0, random_state=7
+    ).reset_index(drop=True)
+    assert not heldout_labels.equals(permuted_heldout_labels)
+
+    combined_a = pd.concat([training, heldout], ignore_index=True)
+    labels_a = pd.concat([training_labels, heldout_labels], ignore_index=True)
+    combined_b = pd.concat([training, heldout], ignore_index=True)
+    labels_b = pd.concat(
+        [training_labels, permuted_heldout_labels], ignore_index=True
     )
-    assert selected_a
-    assert training_effect_a == pytest.approx(training_effect_b)
+
+    train_slice = slice(0, len(training))
+    ranking_a, selected_a = greedy_select_features(
+        combined_a.iloc[train_slice],
+        feature_names,
+        labels_a.iloc[train_slice],
+        2,
+    )
+    ranking_b, selected_b = greedy_select_features(
+        combined_b.iloc[train_slice],
+        feature_names,
+        labels_b.iloc[train_slice],
+        2,
+    )
+    assert selected_a == selected_b
+    pd.testing.assert_frame_equal(ranking_a, ranking_b)
 
 
 def test_inner_splits_never_mix_participants():
@@ -525,7 +579,7 @@ def test_inner_macro_metrics_score_present_activity_with_predictions():
     assert summary.set_index("activity").loc["normal_walk", "validation_splits_present"] == 1
 
 
-def test_inner_macro_precision_counts_present_activity_without_predictions_as_zero():
+def test_inner_macro_precision_excludes_undefined_splits_and_tracks_evaluable_count():
     split = _activity_split_metrics([
         _activity_metric_row("normal_walk", True, 0.0, np.nan),
         _activity_metric_row("jump", True, 0.5, 1.0),
@@ -533,9 +587,38 @@ def test_inner_macro_precision_counts_present_activity_without_predictions_as_ze
 
     _, mean_precision, summary = aggregate_inner_validation_metrics([split])
 
+    per_activity = summary.set_index("activity")
     assert np.isnan(split.loc["normal_walk", "precision"])
-    assert mean_precision == pytest.approx(0.5)
-    assert summary.set_index("activity").loc["normal_walk", "mean_precision"] == 0.0
+    assert mean_precision == pytest.approx(1.0)
+    assert np.isnan(per_activity.loc["normal_walk", "mean_precision"])
+    assert per_activity.loc["normal_walk", "precision_splits_evaluable"] == 0
+    assert per_activity.loc["normal_walk", "status"] == (
+        "precision_undefined_in_all_present_splits"
+    )
+
+    second = _activity_split_metrics([
+        _activity_metric_row("normal_walk", True, 0.2, 0.6),
+        _activity_metric_row("jump", True, 0.5, 0.8),
+    ])
+    _, mean_precision_two, summary_two = aggregate_inner_validation_metrics([split, second])
+    per_activity_two = summary_two.set_index("activity")
+    assert per_activity_two.loc["normal_walk", "precision_splits_evaluable"] == 1
+    assert per_activity_two.loc["normal_walk", "mean_precision"] == pytest.approx(0.6)
+    assert mean_precision_two == pytest.approx((0.6 + 0.9) / 2)
+
+    eval_transactions = pd.DataFrame({
+        "f=high": [False, False, False],
+        "activity=normal_walk": [True, False, True],
+    })
+    eval_rules = pd.DataFrame([{
+        "antecedents": frozenset({"f=high"}),
+        "consequents": frozenset({"activity=normal_walk"}),
+    }])
+    eval_metrics, _ = evaluate_activity_metrics(
+        eval_transactions, eval_rules, activity_names=["normal_walk"]
+    )
+    assert np.isnan(eval_metrics.iloc[0]["precision"])
+    assert eval_metrics.iloc[0]["coverage"] == pytest.approx(0.0)
 
 
 def test_inner_macro_metrics_ignore_splits_where_activity_is_absent():
@@ -683,3 +766,505 @@ def test_greedy_selection_relaxes_family_before_location():
     assert len(selected) == 4
     assert ranking["relaxed_family_limit"].all()
     assert not ranking["relaxed_location_limit"].any()
+
+
+def test_greedy_selection_prioritizes_per_activity_and_handles_non_range_index():
+    rng = np.random.default_rng(20261219)
+    n_per_activity = 30
+    labels = pd.Series(
+        [activity for activity in ACTIVITIES for _ in range(n_per_activity)]
+    )
+    feature_names = [
+        "thigh_imu_l_accel_magnitude_rms",
+        "shank_imu_l_accel_magnitude_std",
+        "foot_imu_l_accel_magnitude_range",
+        "thigh_imu_r_gyro_x_rms",
+        "shank_imu_r_gyro_x_range",
+        "foot_imu_r_gyro_x_dominant_frequency",
+        "thigh_imu_l_accel_x_spectral_energy",
+        "shank_imu_r_accel_x_spectral_entropy",
+    ]
+    data = {
+        name: rng.normal(0.0, 1.0, len(labels))
+        for name in feature_names
+    }
+    # Give the rarest activity (or specific activity) a clear one-vs-rest signal
+    # on a feature that has minimal global separation across the other classes.
+    stairs_mask = (labels == "stairs").to_numpy()
+    data["shank_imu_r_accel_x_spectral_entropy"] = np.where(
+        stairs_mask,
+        5.0 + rng.normal(0.0, 0.2, len(labels)),
+        rng.normal(0.0, 1.0, len(labels)),
+    )
+    training = pd.DataFrame(data)
+    # Slice with a non-0-based, non-contiguous index matching LOPO/inner splits.
+    keep_indices = np.arange(len(labels)) * 2 + 100
+    training.index = keep_indices
+    labels.index = keep_indices
+
+    ranking, selected = greedy_select_features(
+        training,
+        feature_names,
+        labels,
+        n_features=7,
+    )
+
+    assert len(selected) == 7
+    assert "shank_imu_r_accel_x_spectral_entropy" in selected
+    by_feature = ranking.set_index("feature")
+    assert "stairs" in by_feature.loc[
+        "shank_imu_r_accel_x_spectral_entropy", "chosen_for_activity"
+    ].split(";")
+    assert by_feature.loc[
+        "shank_imu_r_accel_x_spectral_entropy", "selection_stage"
+    ] == "per_activity"
+    assert by_feature.loc[selected, "selection_stage"].isin(
+        ["per_activity", "global_fill"]
+    ).all()
+
+
+def test_activity_rule_feasibility_requires_at_least_two_qualifying_splits():
+    rule_counts = {activity: [1, 1, 1] for activity in ACTIVITIES}
+    training_counts = {activity: [20, 20, 20] for activity in ACTIVITIES}
+    rule_counts["stairs"] = [0, 1, 1]
+
+    feasible, diagnostics = activity_rules_feasible(
+        rule_counts,
+        training_counts,
+        expected_splits=3,
+    )
+
+    assert feasible
+    stairs = diagnostics[diagnostics["activity"] == "stairs"]
+    assert stairs["qualifying_rule_splits"].eq(2).all()
+    assert stairs["activity_rule_feasible"].all()
+
+
+def test_add_option_feasibility_uses_two_split_rule_and_060_precision():
+    options = pd.DataFrame([
+        {"mean_val_precision": 0.60, "every_activity_two_splits": True},
+        {"mean_val_precision": 0.59, "every_activity_two_splits": True},
+        {"mean_val_precision": 0.85, "every_activity_two_splits": False},
+        {"mean_val_precision": np.nan, "every_activity_two_splits": True},
+    ])
+
+    checked = add_option_feasibility(options)
+
+    assert checked["feasible"].tolist() == [True, False, False, False]
+    assert checked["fallback_reason"].tolist() == [
+        "feasible",
+        "precision_below_0.60",
+        "missing_activity_consequent_rule",
+        "undefined_precision",
+    ]
+
+
+def test_choose_fallback_option_prefers_most_activities_then_coverage_and_stricter_thresholds():
+    n_options = pd.DataFrame([
+        {"N": 7, "activities_covered": 6, "mean_val_coverage": 0.50},
+        {"N": 9, "activities_covered": 7, "mean_val_coverage": 0.405},
+        {"N": 11, "activities_covered": 7, "mean_val_coverage": 0.410},
+    ])
+    chosen_n = choose_fallback_option(n_options, n_selection=True)
+    assert chosen_n["N"] == 9
+
+    threshold_options = pd.DataFrame([
+        {"class_coverage": 0.05, "lift": 2.0, "activities_covered": 6, "mean_val_coverage": 0.60},
+        {"class_coverage": 0.05, "lift": 3.0, "activities_covered": 7, "mean_val_coverage": 0.405},
+        {"class_coverage": 0.10, "lift": 3.0, "activities_covered": 7, "mean_val_coverage": 0.406},
+        {"class_coverage": 0.20, "lift": 2.0, "activities_covered": 7, "mean_val_coverage": 0.410},
+    ])
+    chosen_t = choose_fallback_option(threshold_options, n_selection=False)
+    assert chosen_t["lift"] == 3.0
+    assert chosen_t["class_coverage"] == 0.10
+
+
+def test_select_top_rules_handles_stable_fallback_and_placeholder_rows():
+    stability = pd.DataFrame([
+        {
+            "rule": f"IF f{i}=high THEN activity=stairs",
+            "antecedent": f"f{i}=high",
+            "consequent": "activity=stairs",
+            "folds_present": 12,
+            "recurrence_percent": 80.0,
+            "mean_heldout_precision": 0.70 + 0.05 * i,
+            "mean_heldout_class_coverage": 0.20,
+        }
+        for i in range(4)
+    ] + [
+        {
+            "rule": "IF g1=low THEN activity=squats",
+            "antecedent": "g1=low",
+            "consequent": "activity=squats",
+            "folds_present": 8,
+            "recurrence_percent": 53.3,
+            "mean_heldout_precision": 0.65,
+            "mean_heldout_class_coverage": 0.25,
+        },
+        {
+            "rule": "IF g2=low THEN activity=squats",
+            "antecedent": "g2=low",
+            "consequent": "activity=squats",
+            "folds_present": 5,
+            "recurrence_percent": 33.3,
+            "mean_heldout_precision": 0.90,
+            "mean_heldout_class_coverage": 0.10,
+        },
+    ])
+
+    top = select_top_rules(stability)
+
+    stairs_rows = top[top["consequent"] == "activity=stairs"]
+    assert len(stairs_rows) == 3
+    assert stairs_rows["stable"].all()
+    assert stairs_rows["fallback_reason"].eq("").all()
+
+    squats_rows = top[top["consequent"] == "activity=squats"]
+    assert len(squats_rows) == 1
+    assert not squats_rows.iloc[0]["stable"]
+    assert squats_rows.iloc[0]["antecedent"] == "g1=low"
+    assert squats_rows.iloc[0]["fallback_reason"] == "no_rule_met_10_of_15_folds"
+
+    jump_rows = top[top["consequent"] == "activity=jump"]
+    assert len(jump_rows) == 1
+    assert not jump_rows.iloc[0]["stable"]
+    assert jump_rows.iloc[0]["folds_present"] == 0
+    assert jump_rows.iloc[0]["fallback_reason"] == "no_rule_generated"
+    assert set(top["consequent"]) == {f"activity={activity}" for activity in ACTIVITIES}
+
+
+def test_build_item_stability_deduplicates_items_within_fold():
+    rules_by_fold = pd.DataFrame([
+        {"fold": 1, "consequent": "activity=stairs", "antecedent": "a=low AND b=high"},
+        {"fold": 1, "consequent": "activity=stairs", "antecedent": "a=low AND c=medium"},
+        {"fold": 2, "consequent": "activity=stairs", "antecedent": "a=low"},
+    ])
+
+    item_stability = build_item_stability(rules_by_fold, total_folds=15)
+
+    by_item = item_stability.set_index(["activity", "item"])
+    assert by_item.loc[("stairs", "a=low"), "folds_present"] == 2
+    assert by_item.loc[("stairs", "a=low"), "recurrence_percent"] == pytest.approx(200 / 15)
+    assert by_item.loc[("stairs", "b=high"), "folds_present"] == 1
+
+
+def test_write_selection_plots_uses_class_coverage_and_lift_heatmap(tmp_path):
+    n_options = pd.DataFrame([
+        {"N": 7, "mean_val_coverage": 0.30, "mean_val_precision": 0.65},
+        {"N": 9, "mean_val_coverage": 0.40, "mean_val_precision": 0.70},
+    ])
+    threshold_options = pd.DataFrame([
+        {"class_coverage": 0.05, "lift": 2.0, "mean_val_coverage": 0.45},
+        {"class_coverage": 0.05, "lift": 3.0, "mean_val_coverage": 0.35},
+        {"class_coverage": 0.10, "lift": 2.0, "mean_val_coverage": 0.40},
+        {"class_coverage": 0.10, "lift": 3.0, "mean_val_coverage": 0.30},
+    ])
+    coverage = pd.DataFrame([
+        {"fold": "mean", "activity": "stairs", "heldout_coverage": 0.4, "heldout_precision": 0.7},
+        {"fold": "mean", "activity": "jump", "heldout_coverage": 0.8, "heldout_precision": 0.85},
+    ])
+    feature_frequency = pd.DataFrame([
+        {"feature": "f1", "selection_percent": 100.0},
+        {"feature": "f2", "selection_percent": 80.0},
+    ])
+
+    write_selection_plots(
+        n_options,
+        threshold_options,
+        coverage,
+        feature_frequency,
+        tmp_path,
+    )
+
+    for filename in (
+        "arm_feature_selection_frequency.png",
+        "arm_coverage_vs_n.png",
+        "arm_precision_vs_n.png",
+        "arm_threshold_heatmap.png",
+        "arm_activity_coverage.png",
+    ):
+        assert (tmp_path / filename).is_file()
+
+
+def test_greedy_selection_shared_activity_feature_triggers_global_fill():
+    rng = np.random.default_rng(20261221)
+    # With n_features=8 (> 7 activities), Stage A assigns at most 7 features
+    # across the 7 activities and Stage B fills the remaining slot(s) using
+    # the global epsilon-squared ranking.
+    labels = pd.Series(
+        [activity for activity in ACTIVITIES for _ in range(25)]
+    )
+    feature_names = [
+        "thigh_imu_l_accel_magnitude_rms",
+        "shank_imu_l_accel_magnitude_std",
+        "foot_imu_l_accel_magnitude_range",
+        "thigh_imu_r_gyro_x_rms",
+        "shank_imu_r_gyro_x_range",
+        "foot_imu_r_gyro_x_dominant_frequency",
+        "thigh_imu_l_accel_x_spectral_energy",
+        "shank_imu_r_accel_x_spectral_entropy",
+        "foot_imu_l_accel_x_dominant_frequency",
+    ]
+    data = {name: rng.normal(0.0, 1.0, len(labels)) for name in feature_names}
+    # Give two activities identical peak separation on the same feature so
+    # Stage A can also share a feature across activities.
+    shared_mask = labels.isin(["stairs", "squats"]).to_numpy()
+    data["thigh_imu_l_accel_magnitude_rms"] = np.where(
+        shared_mask,
+        6.0 + rng.normal(0.0, 0.1, len(labels)),
+        rng.normal(0.0, 1.0, len(labels)),
+    )
+    training = pd.DataFrame(data)
+
+    ranking, selected = greedy_select_features(
+        training,
+        feature_names,
+        labels,
+        n_features=8,
+    )
+
+    assert len(selected) == 8
+    by_feature = ranking.set_index("feature")
+    assert "stairs" in by_feature.loc[
+        "thigh_imu_l_accel_magnitude_rms", "chosen_for_activity"
+    ].split(";")
+    assert "squats" in by_feature.loc[
+        "thigh_imu_l_accel_magnitude_rms", "chosen_for_activity"
+    ].split(";")
+    fill_rows = by_feature[by_feature["selection_stage"] == "global_fill"]
+    assert not fill_rows.empty
+    assert fill_rows["chosen_for_activity"].eq("").all()
+
+
+def test_inner_validation_records_failed_activities_and_fallback_reason():
+    rng = np.random.default_rng(20261222)
+    rows = []
+    # Create 3 participants with 7 activities where 'stairs' spans the full
+    # range uniformly so it cannot achieve lift >= 3.0 at coverage >= 0.10.
+    for participant in ("P01", "P02", "P03"):
+        for activity_index, activity in enumerate(ACTIVITIES):
+            count = 15 if activity == "stairs" else 25
+            for _ in range(count):
+                if activity == "stairs":
+                    signal = rng.uniform(0.0, 30.0)
+                else:
+                    signal = float(activity_index * 5) + rng.normal(0, 0.2)
+                rows.append({
+                    "participant_id": participant,
+                    "activity_label": activity,
+                    "thigh_imu_l_accel_magnitude_rms": signal,
+                    "shank_imu_r_gyro_x_rms": signal,
+                    "foot_imu_l_accel_x_dominant_frequency": rng.normal(0, 1.0),
+                    "foot_imu_r_gyro_x_range": rng.normal(0, 1.0),
+                    "thigh_imu_r_accel_magnitude_std": rng.normal(0, 1.0),
+                    "shank_imu_l_accel_x_spectral_energy": rng.normal(0, 1.0),
+                    "foot_imu_l_gyro_x_spectral_entropy": rng.normal(0, 1.0),
+                })
+    outer_training = pd.DataFrame(rows)
+    candidates = [
+        column for column in outer_training.columns
+        if column not in {"participant_id", "activity_label"}
+    ]
+
+    _, _, checks = inner_validation_result(
+        outer_training,
+        candidates,
+        n_features=7,
+        thresholds=(0.10, 3.0),
+    )
+    assert "stairs" in checks["failed_activities"]
+    assert not checks["every_activity_two_splits"]
+
+    _, _, options = choose_inner_option_with_fixed_n(
+        outer_training,
+        candidates,
+        n_features=7,
+    )
+    assert not options["feasible"].any()
+    assert options["fallback_reason"].eq("missing_activity_consequent_rule").any()
+    assert options["failed_activities"].str.contains("stairs").any()
+
+    nan_guard = pd.DataFrame([
+        {"N": 7, "activities_covered": 7, "mean_val_coverage": np.nan},
+        {"N": 9, "activities_covered": 7, "mean_val_coverage": 0.40},
+    ])
+    assert choose_fallback_option(nan_guard, n_selection=True)["N"] == 9
+
+
+def test_select_top_rules_boundary_at_10_folds_and_empty_input():
+    boundary_stability = pd.DataFrame([
+        {
+            "rule": "IF a=high THEN activity=stairs",
+            "antecedent": "a=high",
+            "consequent": "activity=stairs",
+            "folds_present": 10,
+            "recurrence_percent": 1000 / 15,
+            "mean_heldout_precision": 0.80,
+            "mean_heldout_class_coverage": 0.30,
+        },
+        {
+            "rule": "IF b=high THEN activity=squats",
+            "antecedent": "b=high",
+            "consequent": "activity=squats",
+            "folds_present": 9,
+            "recurrence_percent": 60.0,
+            "mean_heldout_precision": 0.90,
+            "mean_heldout_class_coverage": 0.30,
+        },
+    ])
+    top = select_top_rules(boundary_stability).set_index("consequent")
+    assert bool(top.loc["activity=stairs", "stable"]) is True
+    assert bool(top.loc["activity=squats", "stable"]) is False
+    assert top.loc["activity=squats", "fallback_reason"] == "no_rule_met_10_of_15_folds"
+
+    empty_top = select_top_rules(pd.DataFrame())
+    assert len(empty_top) == len(ACTIVITIES)
+    assert (~empty_top["stable"]).all()
+    assert empty_top["fallback_reason"].eq("no_rule_generated").all()
+
+
+def test_quintile_cut_points_are_fitted_on_training_only_and_applied_to_test():
+    training = pd.DataFrame({"movement": np.arange(10, dtype=float)})
+    test = pd.DataFrame({"movement": [-1000.0, 1000.0]})
+    quintiles = [0.2, 0.4, 0.6, 0.8]
+    levels = ["very_low", "low", "medium", "high", "very_high"]
+
+    train_binned, test_binned, boundaries = discretize_with_training_quantiles(
+        training,
+        test,
+        ["movement"],
+        quintiles,
+        levels,
+        fold_number=1,
+    )
+
+    expected = np.quantile(training["movement"], quintiles)
+    np.testing.assert_allclose(boundaries["movement"], expected)
+    assert train_binned["movement"].tolist() == [
+        "very_low", "very_low",
+        "low", "low",
+        "medium", "medium",
+        "high", "high",
+        "very_high", "very_high",
+    ]
+    assert test_binned["movement"].tolist() == ["very_low", "very_high"]
+
+
+def test_per_activity_selection_selects_one_per_activity_respecting_all_constraints():
+    rng = np.random.default_rng(20261223)
+    labels = pd.Series([activity for activity in ACTIVITIES for _ in range(30)])
+    # Seven distinct activities; provide clean per-activity features across
+    # locations/sensors/families, plus a duplicate high-rho feature and a
+    # location-overloaded candidate.
+    feature_names = [
+        "thigh_imu_l_accel_magnitude_rms",
+        "thigh_imu_r_accel_magnitude_std",  # redundant copy for stairs (rho > 0.7)
+        "shank_imu_l_accel_magnitude_std",
+        "foot_imu_l_accel_magnitude_range",
+        "thigh_imu_r_gyro_x_rms",
+        "shank_imu_r_gyro_x_range",
+        "foot_imu_r_gyro_x_dominant_frequency",
+        "shank_imu_l_accel_x_spectral_energy",
+        "foot_imu_r_gyro_x_spectral_entropy",
+    ]
+    data = {name: rng.normal(0.0, 0.2, len(labels)) for name in feature_names}
+    per_activity_features = [
+        ("stairs", "thigh_imu_l_accel_magnitude_rms"),
+        ("squats", "shank_imu_l_accel_magnitude_std"),
+        ("ball_toss", "foot_imu_l_accel_magnitude_range"),
+        ("cutting", "thigh_imu_r_gyro_x_rms"),
+        ("jump", "shank_imu_r_gyro_x_range"),
+        ("normal_walk", "foot_imu_r_gyro_x_dominant_frequency"),
+        ("lift_weight", "shank_imu_l_accel_x_spectral_energy"),
+    ]
+    for activity, feat in per_activity_features:
+        data[feat] = np.where(
+            (labels == activity).to_numpy(),
+            6.0 + rng.normal(0.0, 0.1, len(labels)),
+            rng.normal(0.0, 0.2, len(labels)),
+        )
+    # Near-duplicate of stairs' feature -> lower AUC than stairs' primary feature
+    # (1 overlap) while still having rho > 0.7 so it must be blocked.
+    data["thigh_imu_r_accel_magnitude_std"] = (
+        data["thigh_imu_l_accel_magnitude_rms"] + rng.normal(0.0, 0.02, len(labels))
+    )
+    non_stairs_idx = int(np.flatnonzero((labels != "stairs").to_numpy())[0])
+    data["thigh_imu_r_accel_magnitude_std"][non_stairs_idx] = 6.5
+    training = pd.DataFrame(data)
+
+    ranking, selected = greedy_select_features(
+        training,
+        feature_names,
+        labels,
+        n_features=7,
+    )
+
+    assert len(selected) == 7
+    assert "thigh_imu_r_accel_magnitude_std" not in selected
+    assert "thigh_imu_l_accel_magnitude_rms" in selected
+    assert ranking.set_index("feature").loc[
+        "thigh_imu_r_accel_magnitude_std", "skip_reason"
+    ] == "rho>0.7"
+    assert ranking["requested_feature_count_met"].all()
+    assert ranking["sensor_type_diversity_met"].all()
+    assert not ranking["relaxed_family_limit"].any()
+    assert not ranking["relaxed_location_limit"].any()
+    for i, first in enumerate(selected):
+        for second in selected[i + 1:]:
+            assert _spearman_abs(training[first], training[second]) <= 0.7
+    by_feature = ranking.set_index("feature")
+    for _, feat in per_activity_features:
+        assert feat in selected
+        assert by_feature.loc[feat, "selection_stage"] == "per_activity"
+
+
+def test_inner_option_selection_tie_break_and_fallback_order(monkeypatch):
+    from src import association_rules as arm
+
+    # 1. Feasible N selection: 0.01 coverage tolerance favors smaller N.
+    n_scores = {
+        (7, (0.10, 3.0)): (0.400, 0.70, True, 7, []),
+        (9, (0.10, 3.0)): (0.408, 0.75, True, 7, []),
+        (11, (0.10, 3.0)): (0.450, 0.55, True, 7, []),  # precision < 0.60 -> infeasible
+    }
+
+    def fake_inner_n(outer_training, candidate_features, n_features, thresholds):
+        cov, prec, every_two, covered, failed = n_scores[(n_features, thresholds)]
+        return cov, prec, {
+            "every_activity_two_splits": every_two,
+            "activities_covered": covered,
+            "failed_activities": failed,
+            "activity_rule_diagnostics": pd.DataFrame(),
+            "activity_validation_metrics": pd.DataFrame(),
+        }
+
+    monkeypatch.setattr(arm, "inner_validation_result", fake_inner_n)
+    chosen_n, _, n_table = choose_inner_option(pd.DataFrame(), [], n_selection=True)
+    assert chosen_n == 7
+    assert n_table.set_index("N").loc[11, "fallback_reason"] == "precision_below_0.60"
+
+    # 2. Feasible threshold selection: within 0.01 of top coverage, stricter lift then class_coverage wins.
+    threshold_scores = {
+        (0.05, 2.0): (0.508, 0.70, True, 7),
+        (0.05, 3.0): (0.500, 0.72, True, 7),
+        (0.10, 3.0): (0.502, 0.74, True, 7),
+        (0.20, 5.0): (0.450, 0.80, False, 6),  # missing activity rule -> infeasible
+    }
+
+    def fake_inner_thresh(outer_training, candidate_features, n_features, thresholds):
+        cov, prec, every_two, covered = threshold_scores.get(
+            thresholds, (0.20, 0.65, True, 7)
+        )
+        return cov, prec, {
+            "every_activity_two_splits": every_two,
+            "activities_covered": covered,
+            "failed_activities": [] if every_two else ["stairs"],
+            "activity_rule_diagnostics": pd.DataFrame(),
+            "activity_validation_metrics": pd.DataFrame(),
+        }
+
+    monkeypatch.setattr(arm, "inner_validation_result", fake_inner_thresh)
+    _, chosen_thresholds, _ = choose_inner_option_with_fixed_n(
+        pd.DataFrame(), [], n_features=7
+    )
+    assert chosen_thresholds == (0.10, 3.0)
