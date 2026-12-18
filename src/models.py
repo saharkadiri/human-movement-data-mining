@@ -8,11 +8,12 @@ from typing import Any
 
 from sklearn.base import BaseEstimator
 from sklearn.dummy import DummyClassifier
-from sklearn.ensemble import RandomForestClassifier
 from src.classifiers import (
     LR_C_GRID,
+    RF_PARAM_GRID,
     RANDOM_STATE,
     make_logistic_regression,
+    make_random_forest,
 )
 
 from src.evaluation import (
@@ -53,32 +54,8 @@ def get_model_spec(model_name: str) -> ModelSpec:
         )
     if model_name == "rf":
         return ModelSpec(
-            estimator=RandomForestClassifier(
-                random_state=RANDOM_STATE,
-                n_jobs=1,
-            ),
-            param_grid=[
-                {
-                    "n_estimators": [50],
-                    "max_depth": [10],
-                    "min_samples_leaf": [1],
-                },
-                {
-                    "n_estimators": [100],
-                    "max_depth": [10],
-                    "min_samples_leaf": [5],
-                },
-                {
-                    "n_estimators": [50],
-                    "max_depth": [20],
-                    "min_samples_leaf": [5],
-                },
-                {
-                    "n_estimators": [100],
-                    "max_depth": [20],
-                    "min_samples_leaf": [1],
-                },
-            ],
+            estimator=make_random_forest(),
+            param_grid=RF_PARAM_GRID,
             scale=False,
         )
     raise ValueError(f"Unknown model name: {model_name!r}")
