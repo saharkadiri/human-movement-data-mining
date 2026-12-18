@@ -23,6 +23,17 @@ The observed dataset includes all seven classes for every participant. For stabl
 - Inner scoring: macro-F1.
 - Inner splits: five `GroupKFold` folds by participant.
 
+### P4-04 PCA sweep
+
+The P4-04 sweep evaluates full features, PCA k = 5, 10, 20, and PCA retaining
+95% of training variance for both Logistic Regression and Random Forest.
+Imputation, scaling, PCA, and the 95% component count are fitted only within
+each training partition; the held-out participant is excluded. LR and RF use
+the shared definitions and grids from `src/classifiers.py`, and are tuned with
+the same nested LOPO protocol and `n_jobs=5`. Results are written to
+`clf_pca_sweep.csv`, `clf_pca_sweep_summary.csv`, and
+`clf_pca_sweep_per_class.csv`.
+
 The LR and RF parameter grids are deliberately small. A `DummyClassifier(strategy="most_frequent")` run validates the harness across all outer folds before the tuned models.
 
 ## Outputs
