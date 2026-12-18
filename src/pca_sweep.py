@@ -133,6 +133,16 @@ def build_sweep_tables(
                 log_text,
             ):
                 runtime_by_config[(classifier, tag)] = float(runtime)
+    for tag in ("k5", "k10", "k20"):
+        reused = results_dir / f"clf_lr_pca_{tag}.csv"
+        if reused.is_file():
+            reused_table = pd.read_csv(reused)
+            if "evaluation_runtime_seconds" in reused_table:
+                runtime_values = pd.to_numeric(
+                    reused_table["evaluation_runtime_seconds"], errors="coerce"
+                ).dropna()
+                if not runtime_values.empty:
+                    runtime_by_config[("lr", tag)] = float(runtime_values.iloc[0])
     rows: list[dict[str, Any]] = []
     predictions: dict[tuple[str, str], pd.DataFrame] = {}
 
@@ -161,6 +171,7 @@ def build_sweep_tables(
                 "inner_mean_score": row.get("inner_best_score", float("nan")),
                 "best_params": row["best_params"],
                 "runtime_seconds": "",
+                "runtime_note": "not recorded per model",
             })
         predictions[(model, "full")] = full_predictions
 
@@ -183,6 +194,14 @@ def build_sweep_tables(
                 "pca_n_components_fitted",
                 n_components,
             )
+            runtime = runtime_by_config.get((classifier, tag), "")
+            if classifier == "lr" and tag in ("k5", "k10", "k20"):
+                runtime = row.get("evaluation_runtime_seconds", runtime)
+            runtime_note = (
+                "n_jobs=1"
+                if classifier == "lr" and tag in ("k5", "k10", "k20")
+                else "n_jobs=5"
+            )
             rows.append({
                 "model": model,
                 "representation": representations[(classifier, tag)],
@@ -193,9 +212,8 @@ def build_sweep_tables(
                 "outer_accuracy": row["outer_accuracy"],
                 "inner_mean_score": row["inner_mean_score"],
                 "best_params": row["best_params"],
-                "runtime_seconds": runtime_by_config.get(
-                    (classifier, tag), ""
-                ),
+                "runtime_seconds": runtime,
+                "runtime_note": runtime_note,
             })
         predictions[(model, tag)] = pred
 
@@ -263,7 +281,7 @@ def build_sweep_tables(
                     "model": model,
                     "representation": tag,
                     "activity_label": activity,
-                    "macro_f1": float(score),
+                    "f1": float(score),
                 })
 
     summary = pd.DataFrame(summary_rows)

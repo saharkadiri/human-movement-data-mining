@@ -36,6 +36,7 @@ This file records the methodological decisions of the project: what was decided,
 **Date:** 2026-12-18.
 
 **Reason:** Measure how dimensionality reduction affects classification, against the full-feature baseline.
+Runtimes are not comparable across configurations: the reused LR k5/k10/k20 runs used n_jobs=1, the new runs n_jobs=5.
 
 **Proposed comparison grid:**
 - Full features (no PCA), as the baseline.
