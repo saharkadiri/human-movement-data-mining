@@ -1,4 +1,4 @@
-model,representation,activity_label,macro_f1
+model,representation,activity_label,f1
 lr,full,ball_toss,0.9072164948453608
 lr,full,cutting,0.9750778816199377
 lr,full,jump,0.9891267414203194
