@@ -5,7 +5,6 @@ import pandas as pd
 import pytest
 from sklearn.ensemble import RandomForestClassifier
 
-import src.pca_pipeline as pca_pipeline_module
 import src.pca_sweep as pca_sweep_module
 from src.classifiers import RF_PARAM_GRID, make_random_forest
 from src.model_selection import build_pipeline, nested_lopo_evaluate
@@ -16,7 +15,6 @@ from src.pca_pipeline import (
     build_pca_pipeline,
 )
 from src.pca_sweep import build_sweep_tables, run_sweep
-from src.splitting import outer_lopo_splits
 
 
 def _nested_data():
@@ -135,64 +133,119 @@ def test_sweep_table_builder_requires_150_rows(tmp_path):
         build_sweep_tables(tmp_path)
 
 
-def test_variance_pca_components_ignore_held_out_feature_noise(monkeypatch):
+def test_variance_pca_components_ignore_held_out_feature_noise():
+    rng = np.random.default_rng(20261218)
+    feature_columns = [f"feature_{index}" for index in range(6)]
     rows = []
-    for participant in range(6):
-        for window in range(8):
-            rows.append({
-                "participant_id": f"P{participant}",
-                "trial_id": f"P{participant}_T{window // 4}",
-                "window_id": f"P{participant}_W{window}",
-                "feature_a": float(participant + window),
-                "feature_b": float(participant * 3 + window),
-                "feature_c": float(participant - window),
-                "activity_label": "walk" if window % 2 else "jump",
-            })
+    for participant_index in range(6):
+        participant = f"P{participant_index}"
+        participant_offset = np.array(
+            [
+                participant_index * 0.5 * weight
+                for weight in (1.0, 1.5, 2.0, 2.5, 3.0, 3.5)
+            ]
+        )
+        for trial_index in range(2):
+            for window_index in range(12):
+                global_window = trial_index * 12 + window_index
+                features = (
+                    participant_offset
+                    + rng.normal(0.0, 1.0, size=6)
+                )
+                rows.append({
+                    "participant_id": participant,
+                    "trial_id": f"{participant}_T{trial_index}",
+                    "window_id": f"{participant}_T{trial_index}_W{window_index}",
+                    "activity_label": "walk" if global_window % 2 == 0 else "jump",
+                    **{
+                        column: float(features[index])
+                        for index, column in enumerate(feature_columns)
+                    },
+                })
     data = pd.DataFrame(rows)
 
-    def fake_nested_lopo_evaluate(data, model_configs, **kwargs):
-        _, (estimator, _) = next(iter(model_configs.items()))
-        fitted = []
-        for train_indices, test_indices in outer_lopo_splits(data):
-            training = data.iloc[train_indices]
-            pipeline = build_pipeline(
-                estimator, scale=False, impute=False
-            )
-            pipeline.fit(
-                training[["feature_a", "feature_b", "feature_c"]],
-                training["activity_label"],
-            )
-            fitted.append(pipeline)
-        return pd.DataFrame({
-            "held_out_participant": [f"P{i}" for i in range(6)],
-            "estimator": fitted,
-        })
+    def run(data_to_fit):
+        return nested_lopo_evaluate(
+            data_to_fit,
+            {
+                "logistic_regression": (
+                    build_pca_pipeline(0.95, classifier="lr"),
+                    {"model__classifier__C": [1.0]},
+                )
+            },
+            target_column="activity_label",
+            predictor_columns=feature_columns,
+            inner_splits=2,
+            scale=False,
+            impute=False,
+            return_estimator=True,
+        )
 
-    monkeypatch.setattr(
-        pca_pipeline_module,
-        "nested_lopo_evaluate",
-        fake_nested_lopo_evaluate,
+    baseline = run(data)
+    p0_noise = data.copy()
+    noise_rng = np.random.default_rng(314159)
+    p0_mask = p0_noise["participant_id"] == "P0"
+    p0_noise.loc[p0_mask, feature_columns] = noise_rng.normal(
+        loc=0.0,
+        scale=20.0,
+        size=(int(p0_mask.sum()), len(feature_columns)),
     )
-    normal = pca_pipeline_module.evaluate_pca_lopo(
-        data,
-        0.95,
-        classifier="lr",
-        predictor_columns=["feature_a", "feature_b", "feature_c"],
+    p0_noisy = run(p0_noise)
+
+    p1_change = data.copy()
+    p1_rng = np.random.default_rng(271828)
+    p1_mask = p1_change["participant_id"] == "P1"
+    p1_change.loc[p1_mask, feature_columns] = p1_rng.normal(
+        loc=50.0,
+        scale=10.0,
+        size=(int(p1_mask.sum()), len(feature_columns)),
     )
-    noisy = data.copy()
-    held_out = noisy["participant_id"] == "P0"
-    noisy.loc[held_out, ["feature_a", "feature_b", "feature_c"]] = np.random.default_rng(
-        42
-    ).normal(size=(held_out.sum(), 3))
-    noisy_result = pca_pipeline_module.evaluate_pca_lopo(
-        noisy,
-        0.95,
-        classifier="lr",
-        predictor_columns=["feature_a", "feature_b", "feature_c"],
+    p1_changed = run(p1_change)
+
+    def p0_fold(results):
+        return results.loc[
+            results["held_out_participant"] == "P0", "estimator"
+        ].iloc[0].named_steps["model"]
+
+    baseline_p0 = p0_fold(baseline)
+    p0_noisy_p0 = p0_fold(p0_noisy)
+    p1_changed_p0 = p0_fold(p1_changed)
+
+    np.testing.assert_allclose(
+        baseline_p0.named_steps["imputer"].statistics_,
+        p0_noisy_p0.named_steps["imputer"].statistics_,
+        atol=1e-12,
+        rtol=0,
     )
-    assert normal["pca_n_components_fitted"].tolist() == noisy_result[
-        "pca_n_components_fitted"
-    ].tolist()
+    np.testing.assert_allclose(
+        baseline_p0.named_steps["scaler"].mean_,
+        p0_noisy_p0.named_steps["scaler"].mean_,
+        atol=1e-12,
+        rtol=0,
+    )
+    np.testing.assert_allclose(
+        baseline_p0.named_steps["scaler"].scale_,
+        p0_noisy_p0.named_steps["scaler"].scale_,
+        atol=1e-12,
+        rtol=0,
+    )
+    assert (
+        baseline_p0.named_steps["pca"].n_components_
+        == p0_noisy_p0.named_steps["pca"].n_components_
+    )
+    assert 1 < baseline_p0.named_steps["pca"].n_components_ < len(feature_columns)
+    np.testing.assert_allclose(
+        baseline_p0.named_steps["pca"].components_,
+        p0_noisy_p0.named_steps["pca"].components_,
+        atol=1e-12,
+        rtol=0,
+    )
+    assert not np.allclose(
+        baseline_p0.named_steps["scaler"].mean_,
+        p1_changed_p0.named_steps["scaler"].mean_,
+        atol=1e-12,
+        rtol=0,
+    )
 
 
 def test_build_prediction_table_rejects_invalid_rf_configuration():
