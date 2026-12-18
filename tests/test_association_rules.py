@@ -1,15 +1,21 @@
+import inspect
+
 import numpy as np
 import pandas as pd
 import pytest
 from sklearn.model_selection import GroupKFold
 
 from src.association_rules import (
+    ACTIVITIES,
+    activity_rules_feasible,
+    aggregate_inner_validation_metrics,
     calculate_rule_metrics,
     create_transaction_matrix,
     discretize_with_training_quantiles,
     epsilon_squared,
     filter_activity_rules,
     greedy_select_features,
+    heldout_rule_metrics,
 )
 from src.leakage_checks import assert_outer_split
 
@@ -27,6 +33,116 @@ def test_quantiles_are_fitted_on_training_only_and_applied_to_test():
         "low", "low", "medium", "medium", "high", "high"
     ]
     assert test_binned["movement"].tolist() == ["low", "high"]
+
+
+def test_greedy_selection_excludes_nonconstant_features_with_tied_training_quantiles():
+    feature_with_tied_quantiles = "thigh_imu_l_accel_x_rms"
+    feature_with_three_bins = "foot_imu_r_gyro_z_std"
+    training = pd.DataFrame({
+        feature_with_tied_quantiles: [0.0] * 9 + [1.0] * 3,
+        feature_with_three_bins: np.arange(12, dtype=float),
+    })
+    labels = pd.Series(["walk"] * 6 + ["jump"] * 6)
+
+    ranking, selected = greedy_select_features(
+        training,
+        list(training.columns),
+        labels,
+        n_features=1,
+    )
+
+    by_feature = ranking.set_index("feature")
+    assert feature_with_tied_quantiles not in selected
+    assert by_feature.loc[feature_with_tied_quantiles, "skip_reason"] == (
+        "training_quantiles_not_strictly_increasing"
+    )
+    assert feature_with_three_bins in selected
+    train_binned, _, _ = discretize_with_training_quantiles(
+        training[selected],
+        training[selected],
+        selected,
+        [1 / 3, 2 / 3],
+        ["low", "medium", "high"],
+        1,
+    )
+    assert set(train_binned[feature_with_three_bins]) == {"low", "medium", "high"}
+
+
+def test_greedy_selection_ignores_nonfinite_values_for_quantile_check_and_excludes_them():
+    feature_with_nonfinite_values = "thigh_imu_l_accel_x_rms"
+    feature_with_three_bins = "foot_imu_r_gyro_z_std"
+    finite_values = np.array([0.0, 0.0, 1.0, 1.0, 2.0, 2.0])
+    training = pd.DataFrame({
+        feature_with_nonfinite_values: [*finite_values, np.nan, np.inf, -np.inf],
+        feature_with_three_bins: np.arange(9, dtype=float),
+    })
+    labels = pd.Series(["walk"] * 4 + ["jump"] * 5)
+
+    ranking, selected = greedy_select_features(
+        training,
+        list(training.columns),
+        labels,
+        n_features=1,
+    )
+
+    finite_cuts = np.quantile(finite_values, [1 / 3, 2 / 3])
+    assert np.unique(
+        np.digitize(finite_values, finite_cuts, right=True)
+    ).size == 3
+    assert feature_with_nonfinite_values not in selected
+    assert ranking.set_index("feature").loc[
+        feature_with_nonfinite_values, "skip_reason"
+    ] == "non_finite_on_training"
+
+
+def test_discretizer_rejects_strict_cuts_that_leave_a_training_bin_empty():
+    training = pd.DataFrame({"movement": [0.0, 1.0]})
+
+    with pytest.raises(ValueError, match="do not populate 3 bins"):
+        discretize_with_training_quantiles(
+            training,
+            training,
+            ["movement"],
+            [1 / 3, 2 / 3],
+            ["low", "medium", "high"],
+            1,
+        )
+
+
+def test_validation_and_heldout_values_do_not_change_training_eligibility_or_cuts():
+    tied_feature = "thigh_imu_l_accel_x_rms"
+    selected_feature = "foot_imu_r_gyro_z_std"
+    training = pd.DataFrame({
+        tied_feature: [0.0] * 9 + [1.0] * 3,
+        selected_feature: np.arange(12, dtype=float),
+    })
+    labels = pd.Series(["walk"] * 6 + ["jump"] * 6)
+    ranking, selected = greedy_select_features(
+        training,
+        list(training.columns),
+        labels,
+        n_features=1,
+    )
+    assert tied_feature not in selected
+    assert ranking.set_index("feature").loc[tied_feature, "skip_reason"] == (
+        "training_quantiles_not_strictly_increasing"
+    )
+
+    training_cuts = np.quantile(training[selected_feature], [1 / 3, 2 / 3])
+    for evaluation_values in (
+        [-1000.0, 1000.0],
+        [-1_000_000.0, 1_000_000.0],
+    ):
+        evaluation = pd.DataFrame({selected_feature: evaluation_values})
+        _, _, boundaries = discretize_with_training_quantiles(
+            training[selected],
+            evaluation,
+            selected,
+            [1 / 3, 2 / 3],
+            ["low", "medium", "high"],
+            1,
+        )
+        np.testing.assert_allclose(boundaries[selected_feature], training_cuts)
 
 
 def test_activity_items_are_present_and_feature_items_do_not_replace_labels():
@@ -158,3 +274,349 @@ def test_lopo_split_validation_rejects_participant_overlap():
     })
     with pytest.raises(AssertionError, match="participant IDs overlap"):
         assert_outer_split(data, np.array([0, 2]), np.array([1, 3]))
+
+
+def _ranked_sensor_fixture():
+    rng = np.random.default_rng(20261217)
+    labels = pd.Series(["normal_walk"] * 60 + ["jump"] * 60)
+    activity_signal = np.r_[np.zeros(60), np.ones(60)]
+    strongest = activity_signal * 2 + rng.normal(0, 2, len(labels))
+    features = {
+        "thigh_imu_l_accel_x_rms": strongest,
+        "shank_imu_l_accel_x_range": strongest + rng.normal(0, 0.03, len(labels)),
+        "foot_imu_l_accel_x_std": activity_signal * 1.4 + rng.normal(0, 2, len(labels)),
+        "shank_imu_r_accel_x_dominant_frequency": (
+            activity_signal * 1 + rng.normal(0, 2, len(labels))
+        ),
+        "thigh_imu_l_gyro_x_spectral_energy": (
+            activity_signal * 0.1 + rng.normal(0, 1, len(labels))
+        ),
+    }
+    return pd.DataFrame(features), labels
+
+
+def test_greedy_selection_returns_n_features_with_both_sensor_types_when_possible():
+    training, labels = _ranked_sensor_fixture()
+    ranking, selected = greedy_select_features(
+        training,
+        list(training.columns),
+        labels,
+        n_features=4,
+    )
+
+    assert len(selected) == 4
+    assert {parse_sensor_type(feature) for feature in selected} == {
+        "accelerometer",
+        "gyroscope",
+    }
+    assert ranking["requested_feature_count_met"].all()
+    assert ranking["sensor_type_diversity_met"].all()
+    assert ranking["sensor_type_diversity_possible"].all()
+    for index, first in enumerate(selected):
+        for second in selected[index + 1:]:
+            assert _spearman_abs(training[first], training[second]) <= 0.7
+
+
+def test_greedy_selection_backtracks_past_high_ranked_accelerometers():
+    training, labels = _ranked_sensor_fixture()
+    ranking, selected = greedy_select_features(
+        training,
+        list(training.columns),
+        labels,
+        n_features=4,
+    )
+    top_four = ranking.sort_values("rank").head(4)["feature"]
+
+    assert all(parse_sensor_type(feature) == "accelerometer" for feature in top_four)
+    assert "thigh_imu_l_gyro_x_spectral_energy" in selected
+    assert {parse_sensor_type(feature) for feature in selected} == {
+        "accelerometer",
+        "gyroscope",
+    }
+
+
+def test_sensor_diversity_impossible_is_recorded_without_changing_n():
+    rng = np.random.default_rng(412)
+    feature_names = [
+        "thigh_imu_l_accel_x_rms",
+        "shank_imu_l_accel_y_range",
+        "foot_imu_r_accel_z_std",
+        "thigh_imu_r_accel_x_dominant_frequency",
+        "shank_imu_r_accel_y_spectral_energy",
+    ]
+    training = pd.DataFrame(rng.normal(size=(100, len(feature_names))), columns=feature_names)
+    labels = pd.Series(["normal_walk"] * 50 + ["jump"] * 50)
+    ranking, selected = greedy_select_features(
+        training,
+        feature_names,
+        labels,
+        n_features=4,
+    )
+
+    assert len(selected) == 4
+    assert ranking["requested_feature_count_met"].all()
+    assert not ranking["sensor_type_diversity_possible"].any()
+    assert not ranking["sensor_type_diversity_met"].any()
+    assert ranking["selection_status"].eq("sensor_diversity_unavailable").all()
+
+
+def test_sensor_diversity_possible_refers_to_requested_n_not_smaller_selection():
+    rng = np.random.default_rng(20261218)
+    latent = rng.normal(size=120)
+    feature_names = [
+        "thigh_imu_l_accel_x_rms",
+        "shank_imu_l_accel_y_range",
+        "foot_imu_r_gyro_z_std",
+    ]
+    training = pd.DataFrame({
+        feature_names[0]: latent,
+        feature_names[1]: latent + rng.normal(0, 0.01, len(latent)),
+        feature_names[2]: rng.normal(size=len(latent)),
+    })
+    labels = pd.Series(["normal_walk"] * 60 + ["jump"] * 60)
+
+    ranking, selected = greedy_select_features(
+        training,
+        feature_names,
+        labels,
+        n_features=3,
+    )
+
+    assert len(selected) == 2
+    assert {parse_sensor_type(feature) for feature in selected} == {
+        "accelerometer",
+        "gyroscope",
+    }
+    assert not ranking["requested_feature_count_met"].any()
+    assert not ranking["sensor_type_diversity_possible"].any()
+    assert ranking["sensor_type_diversity_met"].all()
+    assert ranking["selection_status"].eq(
+        "requested_feature_count_unavailable"
+    ).all()
+
+
+def test_greedy_selection_reports_fewer_than_n_when_rho_blocks_completion():
+    rng = np.random.default_rng(995)
+    latent = rng.normal(size=100)
+    feature_names = [
+        "thigh_imu_l_accel_x_rms",
+        "shank_imu_l_gyro_x_range",
+        "foot_imu_r_accel_x_std",
+    ]
+    training = pd.DataFrame({
+        feature_names[0]: latent,
+        feature_names[1]: latent + rng.normal(0, 0.01, len(latent)),
+        feature_names[2]: latent + rng.normal(0, 0.01, len(latent)),
+    })
+    labels = pd.Series(["normal_walk"] * 50 + ["jump"] * 50)
+    ranking, selected = greedy_select_features(
+        training,
+        feature_names,
+        labels,
+        n_features=3,
+    )
+
+    assert len(selected) < 3
+    assert ranking["requested_feature_count_met"].eq(False).all()
+    assert ranking["selection_status"].eq(
+        "feature_count_and_sensor_diversity_unavailable"
+    ).all()
+    for index, first in enumerate(selected):
+        for second in selected[index + 1:]:
+            assert _spearman_abs(training[first], training[second]) <= 0.7
+
+
+def parse_sensor_type(feature):
+    return "gyroscope" if "_gyro_" in feature else "accelerometer"
+
+
+def _spearman_abs(first, second):
+    from scipy.stats import spearmanr
+
+    return abs(float(spearmanr(first, second).statistic))
+
+
+def _activity_metric_row(activity, present, coverage, precision):
+    return {
+        "activity": activity,
+        "activity_present": present,
+        "coverage": coverage,
+        "precision": precision,
+    }
+
+
+def _activity_split_metrics(rows):
+    return pd.DataFrame(rows).set_index("activity")
+
+
+def test_inner_macro_metrics_score_present_activity_with_predictions():
+    split = _activity_split_metrics([
+        _activity_metric_row("normal_walk", True, 0.6, 0.8),
+        _activity_metric_row("jump", True, 0.4, 0.7),
+    ])
+
+    mean_coverage, mean_precision, summary = aggregate_inner_validation_metrics([split])
+
+    assert mean_coverage == pytest.approx(0.5)
+    assert mean_precision == pytest.approx(0.75)
+    assert summary.set_index("activity").loc["normal_walk", "validation_splits_present"] == 1
+
+
+def test_inner_macro_precision_counts_present_activity_without_predictions_as_zero():
+    split = _activity_split_metrics([
+        _activity_metric_row("normal_walk", True, 0.0, np.nan),
+        _activity_metric_row("jump", True, 0.5, 1.0),
+    ])
+
+    _, mean_precision, summary = aggregate_inner_validation_metrics([split])
+
+    assert np.isnan(split.loc["normal_walk", "precision"])
+    assert mean_precision == pytest.approx(0.5)
+    assert summary.set_index("activity").loc["normal_walk", "mean_precision"] == 0.0
+
+
+def test_inner_macro_metrics_ignore_splits_where_activity_is_absent():
+    first = _activity_split_metrics([
+        _activity_metric_row("normal_walk", True, 0.6, 0.8),
+        _activity_metric_row("jump", True, 0.2, 0.4),
+    ])
+    second = _activity_split_metrics([
+        _activity_metric_row("normal_walk", False, np.nan, np.nan),
+        _activity_metric_row("jump", True, 0.6, 0.8),
+    ])
+
+    mean_coverage, mean_precision, summary = aggregate_inner_validation_metrics(
+        [first, second]
+    )
+
+    per_activity = summary.set_index("activity")
+    assert per_activity.loc["normal_walk", "validation_splits_present"] == 1
+    assert per_activity.loc["normal_walk", "mean_coverage"] == pytest.approx(0.6)
+    assert per_activity.loc["normal_walk", "mean_precision"] == pytest.approx(0.8)
+    assert mean_coverage == pytest.approx((0.6 + 0.4) / 2)
+    assert mean_precision == pytest.approx((0.8 + 0.6) / 2)
+
+
+def test_inner_macro_metrics_mark_activity_absent_from_every_split_non_evaluable():
+    split = _activity_split_metrics([
+        _activity_metric_row("normal_walk", True, 0.5, 0.8),
+        _activity_metric_row("stairs", False, np.nan, np.nan),
+    ])
+
+    _, _, summary = aggregate_inner_validation_metrics([split])
+
+    stairs = summary.set_index("activity").loc["stairs"]
+    assert stairs["validation_splits_present"] == 0
+    assert stairs["status"] == "non_evaluable_absent_from_all_validation_splits"
+    assert np.isnan(stairs["mean_coverage"])
+    assert np.isnan(stairs["mean_precision"])
+
+
+def test_inner_macro_precision_is_mean_of_per_activity_means():
+    split_one = _activity_split_metrics([
+        _activity_metric_row("normal_walk", True, 0.2, 0.2),
+        _activity_metric_row("jump", True, 0.8, 0.8),
+    ])
+    split_two = _activity_split_metrics([
+        _activity_metric_row("normal_walk", True, 0.6, 0.6),
+        _activity_metric_row("jump", True, 0.4, 0.4),
+    ])
+
+    _, mean_precision, summary = aggregate_inner_validation_metrics(
+        [split_one, split_two]
+    )
+
+    by_activity = summary.set_index("activity")["mean_precision"]
+    assert by_activity["normal_walk"] == pytest.approx(0.4)
+    assert by_activity["jump"] == pytest.approx(0.6)
+    assert mean_precision == pytest.approx(0.5)
+
+
+def test_activity_rule_feasibility_distinguishes_absence_from_no_rule():
+    rule_counts = {
+        activity: [1, 1, 1]
+        for activity in ACTIVITIES
+    }
+    training_counts = {
+        activity: [20, 20, 20]
+        for activity in ACTIVITIES
+    }
+    rule_counts["stairs"] = [0, 0, 1]
+    training_counts["stairs"] = [0, 20, 20]
+
+    feasible, diagnostics = activity_rules_feasible(
+        rule_counts,
+        training_counts,
+        expected_splits=3,
+    )
+
+    assert not feasible
+    details = diagnostics.set_index(["inner_split", "activity"])
+    assert details.loc[(1, "stairs"), "status"] == "activity_absent_from_inner_training"
+    assert details.loc[(2, "stairs"), "status"] == "no_qualifying_rule_generated"
+    assert details.loc[(3, "stairs"), "status"] == "feasible"
+
+
+def test_activity_rule_feasibility_is_true_when_all_training_splits_have_rules():
+    rule_counts = {activity: [1, 2, 1] for activity in ACTIVITIES}
+    training_counts = {activity: [10, 20, 30] for activity in ACTIVITIES}
+
+    feasible, diagnostics = activity_rules_feasible(
+        rule_counts,
+        training_counts,
+        expected_splits=3,
+    )
+
+    assert feasible
+    assert diagnostics["status"].eq("feasible").all()
+
+
+def test_heldout_rule_metrics_signature_has_no_unused_training_argument():
+    assert list(inspect.signature(heldout_rule_metrics).parameters) == [
+        "heldout_transactions",
+        "rule",
+    ]
+    transactions = pd.DataFrame({
+        "antecedent": [True, True, True, False],
+        "activity=walk": [True, True, False, True],
+    })
+    rule = pd.Series({
+        "antecedents": {"antecedent"},
+        "consequents": {"activity=walk"},
+    })
+
+    metrics = heldout_rule_metrics(transactions, rule)
+
+    assert metrics["heldout_support"] == pytest.approx(0.5)
+    assert metrics["heldout_confidence"] == pytest.approx(2 / 3)
+    assert metrics["heldout_lift"] == pytest.approx(8 / 9)
+    assert metrics["heldout_precision"] == pytest.approx(2 / 3)
+    assert metrics["class_coverage"] == pytest.approx(2 / 3)
+
+
+def test_greedy_selection_relaxes_family_before_location():
+    rng = np.random.default_rng(692)
+    feature_names = [
+        "thigh_imu_l_accel_x_rms",
+        "thigh_imu_r_gyro_y_rms",
+        "shank_imu_l_accel_z_rms",
+        "shank_imu_r_gyro_x_rms",
+        "foot_imu_l_accel_x_rms",
+        "foot_imu_r_gyro_y_rms",
+    ]
+    training = pd.DataFrame(
+        rng.normal(size=(120, len(feature_names))),
+        columns=feature_names,
+    )
+    labels = pd.Series(["normal_walk"] * 60 + ["jump"] * 60)
+
+    ranking, selected = greedy_select_features(
+        training,
+        feature_names,
+        labels,
+        n_features=4,
+    )
+
+    assert len(selected) == 4
+    assert ranking["relaxed_family_limit"].all()
+    assert not ranking["relaxed_location_limit"].any()
