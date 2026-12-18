@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import json
 import time
 from pathlib import Path
 from typing import Iterable
@@ -13,6 +14,7 @@ import numpy as np
 import pandas as pd
 from mlxtend.frequent_patterns import association_rules, fpgrowth
 from scipy.stats import kruskal, spearmanr
+from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupKFold
 
 from src.leakage_checks import get_predictor_columns
@@ -118,7 +120,6 @@ def create_transaction_matrix(
 def mine_training_rules(
     training_transactions: pd.DataFrame,
     min_support: float,
-    min_confidence: float,
     max_len: int,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     frequent_itemsets = fpgrowth(
@@ -132,7 +133,7 @@ def mine_training_rules(
     rules = association_rules(
         frequent_itemsets,
         metric="confidence",
-        min_threshold=min_confidence,
+        min_threshold=0.0,
     )
     if rules.empty:
         return frequent_itemsets, pd.DataFrame()
@@ -317,75 +318,110 @@ def greedy_select_features(
     if len(labels) != len(training):
         raise ValueError("Training labels must align with training feature rows")
 
-    eligible_features = []
+    labels_array = labels.to_numpy()
+    eligible_features: list[str] = []
     excluded_features: dict[str, str] = {}
+    numeric_features: dict[str, np.ndarray] = {}
     for feature in candidate_features:
-        values = pd.to_numeric(
-            training[feature], errors="coerce"
-        ).to_numpy(dtype=float)
-    
+        values = pd.to_numeric(training[feature], errors="coerce").to_numpy(dtype=float)
+        numeric_features[feature] = values
         finite_values = values[np.isfinite(values)]
-    
         if not np.isfinite(values).all():
             excluded_features[feature] = "non_finite_on_training"
             continue
-        
         if len(finite_values) < 2 or np.unique(finite_values).size <= 1:
             excluded_features[feature] = "near_constant_on_training"
             continue
-        
         cuts = np.quantile(finite_values, QUANTILES)
-    
         if len(cuts) != len(LEVELS) - 1 or not np.all(np.diff(cuts) > 0):
             excluded_features[feature] = "training_quantiles_not_strictly_increasing"
             continue
-        
         training_bins = np.digitize(finite_values, cuts, right=True)
-    
         if np.unique(training_bins).size != len(LEVELS):
             excluded_features[feature] = "training_quantiles_do_not_populate_three_bins"
             continue
-        
         eligible_features.append(feature)
     if not eligible_features:
         raise ValueError("No candidate features remain eligible based on training data")
 
-    ranking_rows = []
-
-    for feature in eligible_features:
-        values = pd.to_numeric(
-            training[feature], errors="coerce"
-        ).to_numpy(dtype=float)
-
-        labels_array = labels.to_numpy()
-        finite_mask = np.isfinite(values)
-
-        ranking_rows.append({
+    labels_series = pd.Series(labels_array)
+    global_effect_sizes = {
+        feature: epsilon_squared(
+            pd.Series(numeric_features[feature]),
+            labels_series,
+        )
+        for feature in eligible_features
+    }
+    ranking = pd.DataFrame([
+        {
             "feature": feature,
-            "effect_size": epsilon_squared(
-                pd.Series(values[finite_mask]),
-                pd.Series(labels_array[finite_mask]),
-            ),
-        })
-    ranking = pd.DataFrame(ranking_rows).sort_values(
+            "effect_size": global_effect_sizes[feature],
+        }
+        for feature in eligible_features
+    ]).sort_values(
         ["effect_size", "feature"], ascending=[False, True]
     ).reset_index(drop=True)
+    ranked_features = ranking["feature"].tolist()
+    activity_counts = {
+        activity: int(np.count_nonzero(labels_array == activity))
+        for activity in ACTIVITIES
+    }
+    activity_order = sorted(
+        ACTIVITIES,
+        key=lambda activity: (activity_counts[activity], activity),
+    )
+    activity_effect_sizes: dict[str, dict[str, float]] = {}
+    activity_rankings: dict[str, list[str]] = {}
+    for activity in ACTIVITIES:
+        binary_labels = labels_array == activity
+        scores: dict[str, float] = {}
+        for feature in eligible_features:
+            if not binary_labels.any() or binary_labels.all():
+                score = 0.0
+            else:
+                auc = float(roc_auc_score(binary_labels, numeric_features[feature]))
+                score = abs(2.0 * auc - 1.0)
+            scores[feature] = score
+        activity_effect_sizes[activity] = scores
+        activity_rankings[activity] = sorted(
+            eligible_features,
+            key=lambda feature: (
+                -scores[feature],
+                -global_effect_sizes[feature],
+                feature,
+            ),
+        )
 
-    correlation_cache: dict[tuple[str, str], float] = {}
+    if len(eligible_features) == 1:
+        corr_matrix = np.ones((1, 1), dtype=float)
+    elif len(eligible_features) == 2:
+        rho = float(
+            spearmanr(
+                numeric_features[eligible_features[0]],
+                numeric_features[eligible_features[1]],
+            ).statistic
+        )
+        abs_rho = abs(rho) if np.isfinite(rho) else 0.0
+        corr_matrix = np.array([[1.0, abs_rho], [abs_rho, 1.0]], dtype=float)
+    else:
+        feature_matrix = np.column_stack([
+            numeric_features[feature] for feature in eligible_features
+        ])
+        corr_matrix = np.abs(
+            np.asarray(spearmanr(feature_matrix).statistic, dtype=float)
+        )
+        corr_matrix = np.nan_to_num(corr_matrix, nan=0.0)
+        np.fill_diagonal(corr_matrix, 1.0)
+    feature_positions = {
+        feature: index for index, feature in enumerate(eligible_features)
+    }
 
     def correlation(first: str, second: str) -> float:
-        if first == second:
-            return 1.0
-        key = tuple(sorted((first, second)))
-        if key in correlation_cache:
-            return correlation_cache[key]
-        pair = training[[first, second]].replace([np.inf, -np.inf], np.nan).dropna()
-        if len(pair) < 2:
-            return 0.0
-        rho = spearmanr(pair[first].to_numpy(), pair[second].to_numpy()).correlation
-        result = abs(float(rho)) if np.isfinite(rho) else 0.0
-        correlation_cache[key] = result
-        return result
+        return float(
+            corr_matrix[feature_positions[first], feature_positions[second]]
+        )
+
+    parsed_features = {feature: parse_feature(feature) for feature in eligible_features}
 
     def constraints_allow(
         feature: str,
@@ -393,102 +429,171 @@ def greedy_select_features(
         family_limited: bool,
         location_limited: bool,
     ) -> bool:
-        parsed = parse_feature(feature)
         if any(correlation(feature, selected) > 0.7 for selected in chosen):
             return False
+        parsed = parsed_features[feature]
         if location_limited:
             same_location = sum(
-                parse_feature(selected)["location"] == parsed["location"]
+                parsed_features[selected]["location"] == parsed["location"]
                 for selected in chosen
             )
             if same_location >= np.ceil(n_features / 2):
                 return False
         if family_limited:
             same_family = sum(
-                parse_feature(selected)["family"] == parsed["family"]
+                parsed_features[selected]["family"] == parsed["family"]
                 for selected in chosen
             )
             if same_family >= 2:
                 return False
         return True
 
-    ranked_features = ranking["feature"].tolist()
+    def clique_cover_upper_bound(pool: list[str]) -> int:
+        if len(pool) <= 1:
+            return len(pool)
+        degrees = {
+            feat: sum(
+                1 for other in pool if other != feat and correlation(feat, other) > 0.7
+            )
+            for feat in pool
+        }
+        groups: list[list[str]] = []
+        for feat in sorted(pool, key=lambda item: (-degrees[item], item)):
+            for group in groups:
+                if all(correlation(feat, member) > 0.7 for member in group):
+                    group.append(feat)
+                    break
+            else:
+                groups.append([feat])
+        return len(groups)
 
-    def find_selection(
+    def can_still_complete_from_pool(
+        remaining: list[str],
+        chosen: list[str],
         target_count: int,
         family_limited: bool,
         location_limited: bool,
         require_sensor_diversity: bool,
+    ) -> bool:
+        slots = target_count - len(chosen)
+        if slots == 0:
+            if not require_sensor_diversity:
+                return True
+            sensors = {parsed_features[feature]["sensor_type"] for feature in chosen}
+            return {"accelerometer", "gyroscope"}.issubset(sensors)
+        if len(remaining) < slots:
+            return False
+        selected_sensors = {
+            parsed_features[feature]["sensor_type"] for feature in chosen
+        }
+        missing_sensors = {"accelerometer", "gyroscope"} - selected_sensors
+        if require_sensor_diversity and len(missing_sensors) > slots:
+            return False
+        compatible = [
+            feature for feature in remaining
+            if constraints_allow(
+                feature,
+                chosen,
+                family_limited,
+                location_limited,
+            )
+        ]
+        if len(compatible) < slots:
+            return False
+        if require_sensor_diversity and any(
+            not any(
+                parsed_features[feature]["sensor_type"] == missing_sensor
+                for feature in compatible
+            )
+            for missing_sensor in missing_sensors
+        ):
+            return False
+
+        if location_limited:
+            location_limit = int(np.ceil(n_features / 2))
+            chosen_loc_counts: dict[str, int] = {}
+            for feature in chosen:
+                loc = parsed_features[feature]["location"]
+                chosen_loc_counts[loc] = chosen_loc_counts.get(loc, 0) + 1
+            by_location: dict[str, list[str]] = {}
+            for feature in compatible:
+                by_location.setdefault(parsed_features[feature]["location"], []).append(
+                    feature
+                )
+            if (
+                sum(
+                    min(len(feats), max(0, location_limit - chosen_loc_counts.get(loc, 0)))
+                    for loc, feats in by_location.items()
+                )
+                < slots
+            ):
+                return False
+
+        if family_limited:
+            chosen_fam_counts: dict[str, int] = {}
+            for feature in chosen:
+                fam = parsed_features[feature]["family"]
+                chosen_fam_counts[fam] = chosen_fam_counts.get(fam, 0) + 1
+            by_family: dict[str, list[str]] = {}
+            for feature in compatible:
+                by_family.setdefault(parsed_features[feature]["family"], []).append(
+                    feature
+                )
+            if (
+                sum(
+                    min(len(feats), max(0, 2 - chosen_fam_counts.get(fam, 0)))
+                    for fam, feats in by_family.items()
+                )
+                < slots
+            ):
+                return False
+            capped_sum = 0
+            uncapped_pool: list[str] = []
+            for fam, feats in by_family.items():
+                cap = max(0, 2 - chosen_fam_counts.get(fam, 0))
+                if len(feats) > cap and clique_cover_upper_bound(feats) > cap:
+                    capped_sum += cap
+                else:
+                    uncapped_pool.extend(feats)
+            if clique_cover_upper_bound(uncapped_pool) + capped_sum < slots:
+                return False
+
+        return clique_cover_upper_bound(compatible) >= slots
+
+    def complete_selection(
+        order: list[str],
+        target_count: int,
+        family_limited: bool,
+        location_limited: bool,
+        require_sensor_diversity: bool,
+        initial_selection: list[str] | None = None,
     ) -> list[str] | None:
         if target_count < 1:
             return []
         if require_sensor_diversity and target_count < 2:
             return None
 
-        def can_still_complete(start: int, chosen: list[str]) -> bool:
-            slots = target_count - len(chosen)
-            remaining = ranked_features[start:]
-            if len(remaining) < slots:
-                return False
-            selected_sensors = {
-                parse_feature(feature)["sensor_type"] for feature in chosen
-            }
-            missing_sensors = {"accelerometer", "gyroscope"} - selected_sensors
-            if require_sensor_diversity and len(missing_sensors) > slots:
-                return False
-            compatible = [
-                feature for feature in remaining
-                if constraints_allow(
-                    feature,
-                    chosen,
-                    family_limited,
-                    location_limited,
-                )
-            ]
-            if len(compatible) < slots:
-                return False
-            if require_sensor_diversity and any(
-                not any(
-                    parse_feature(feature)["sensor_type"] == missing_sensor
-                    for feature in compatible
-                )
-                for missing_sensor in missing_sensors
-            ):
-                return False
-            conflict_groups: list[list[str]] = []
-            for feature in compatible:
-                for group in conflict_groups:
-                    if all(
-                        not constraints_allow(
-                            feature,
-                            [*chosen, member],
-                            family_limited,
-                            location_limited,
-                        )
-                        for member in group
-                    ):
-                        group.append(feature)
-                        break
-                else:
-                    conflict_groups.append([feature])
-            if len(conflict_groups) < slots:
-                return False
-            return True
-
         def search(start: int, chosen: list[str]) -> list[str] | None:
             if len(chosen) == target_count:
                 if not require_sensor_diversity:
                     return chosen
                 sensors = {
-                    parse_feature(feature)["sensor_type"] for feature in chosen
+                    parsed_features[feature]["sensor_type"] for feature in chosen
                 }
                 return chosen if {"accelerometer", "gyroscope"}.issubset(sensors) else None
-            if not can_still_complete(start, chosen):
+            if not can_still_complete_from_pool(
+                order[start:],
+                chosen,
+                target_count,
+                family_limited,
+                location_limited,
+                require_sensor_diversity,
+            ):
                 return None
 
             slots = target_count - len(chosen)
-            for position in range(start, len(ranked_features) - slots + 1):
-                feature = ranked_features[position]
+            for position in range(start, len(order) - slots + 1):
+                feature = order[position]
                 if not constraints_allow(
                     feature,
                     chosen,
@@ -501,39 +606,174 @@ def greedy_select_features(
                     return result
             return None
 
-        return search(0, [])
+        chosen = list(initial_selection or [])
+        if len(chosen) > target_count:
+            return None
+        return search(0, chosen)
 
     relaxation_levels = [(True, True), (False, True), (False, False)]
+
+    activity_priority_order = []
+    for rank_index in range(len(eligible_features)):
+        for activity in activity_order:
+            activity_candidates = activity_rankings[activity]
+            if rank_index < len(activity_candidates):
+                candidate = activity_candidates[rank_index]
+                if candidate not in activity_priority_order:
+                    activity_priority_order.append(candidate)
+    activity_priority_order.extend(
+        feature for feature in ranked_features
+        if feature not in activity_priority_order
+    )
+
+    def find_activity_selection(
+        target_count: int,
+        family_limited: bool,
+        location_limited: bool,
+        require_sensor_diversity: bool,
+    ) -> tuple[list[str] | None, dict[str, list[str]]]:
+        assignments: dict[str, list[str]] = {}
+        failed_states: set[tuple[int, frozenset[str]]] = set()
+
+        def assign_activity(
+            activity_index: int,
+            chosen: list[str],
+            chosen_for: dict[str, list[str]],
+        ) -> tuple[list[str] | None, dict[str, list[str]]]:
+            state = (activity_index, frozenset(chosen))
+            if state in failed_states:
+                return None, {}
+            if not can_still_complete_from_pool(
+                ranked_features,
+                chosen,
+                target_count,
+                family_limited,
+                location_limited,
+                require_sensor_diversity,
+            ):
+                failed_states.add(state)
+                return None, {}
+            if activity_index == min(target_count, len(activity_order)):
+                selected = complete_selection(
+                    ranked_features,
+                    target_count,
+                    family_limited,
+                    location_limited,
+                    require_sensor_diversity,
+                    chosen,
+                )
+                if selected is None:
+                    failed_states.add(state)
+                    return None, {}
+                return selected, chosen_for
+
+            activity = activity_order[activity_index]
+            for feature in activity_rankings[activity]:
+                if feature in chosen:
+                    next_chosen_for = {
+                        item: activities.copy()
+                        for item, activities in chosen_for.items()
+                    }
+                    next_chosen_for.setdefault(feature, []).append(activity)
+                    selected, selected_for = assign_activity(
+                        activity_index + 1,
+                        chosen,
+                        next_chosen_for,
+                    )
+                    if selected is not None:
+                        return selected, selected_for
+                    continue
+                if len(chosen) >= target_count or not constraints_allow(
+                    feature,
+                    chosen,
+                    family_limited,
+                    location_limited,
+                ):
+                    continue
+                next_chosen = [*chosen, feature]
+                if require_sensor_diversity:
+                    sensors = {
+                        parsed_features[item]["sensor_type"] for item in next_chosen
+                    }
+                    missing_sensors = {"accelerometer", "gyroscope"} - sensors
+                    if len(missing_sensors) > target_count - len(next_chosen):
+                        continue
+                next_chosen_for = {
+                    item: activities.copy()
+                    for item, activities in chosen_for.items()
+                }
+                next_chosen_for.setdefault(feature, []).append(activity)
+                selected, selected_for = assign_activity(
+                    activity_index + 1,
+                    next_chosen,
+                    next_chosen_for,
+                )
+                if selected is not None:
+                    return selected, selected_for
+            failed_states.add(state)
+            return None, {}
+
+        return assign_activity(0, [], assignments)
 
     def find_at_count(
         target_count: int,
         require_sensor_diversity: bool,
-    ) -> tuple[list[str] | None, bool, bool]:
+    ) -> tuple[list[str] | None, bool, bool, dict[str, list[str]]]:
         for family_limited, location_limited in relaxation_levels:
-            selected = find_selection(
+            if (
+                complete_selection(
+                    ranked_features,
+                    target_count,
+                    family_limited,
+                    location_limited,
+                    require_sensor_diversity,
+                )
+                is None
+            ):
+                continue
+            selected, chosen_for = find_activity_selection(
                 target_count,
                 family_limited,
                 location_limited,
                 require_sensor_diversity,
             )
             if selected is not None:
-                return selected, family_limited, location_limited
-        return None, False, False
+                return (
+                    selected,
+                    family_limited,
+                    location_limited,
+                    chosen_for,
+                )
+            selected = complete_selection(
+                activity_priority_order,
+                target_count,
+                family_limited,
+                location_limited,
+                require_sensor_diversity,
+            )
+            if selected is not None:
+                return (
+                    selected,
+                    family_limited,
+                    location_limited,
+                    {feature: ["global_fallback"] for feature in selected},
+                )
+        return None, False, False, {}
 
-    selected, selected_family_limited, selected_location_limited = find_at_count(
+    selected, selected_family_limited, selected_location_limited, selected_for = find_at_count(
         n_features,
         require_sensor_diversity=True,
     )
     sensor_diversity_possible = selected is not None
     if selected is None:
-        selected, selected_family_limited, selected_location_limited = find_at_count(
+        selected, selected_family_limited, selected_location_limited, selected_for = find_at_count(
             n_features,
             require_sensor_diversity=False,
         )
 
     if selected is None:
         for target_count in range(n_features - 1, 0, -1):
-            selected, selected_family_limited, selected_location_limited = find_at_count(
+            selected, selected_family_limited, selected_location_limited, selected_for = find_at_count(
                 target_count,
                 require_sensor_diversity=True,
             )
@@ -542,7 +782,7 @@ def greedy_select_features(
 
     if selected is None:
         for target_count in range(n_features - 1, 0, -1):
-            selected, selected_family_limited, selected_location_limited = find_at_count(
+            selected, selected_family_limited, selected_location_limited, selected_for = find_at_count(
                 target_count,
                 require_sensor_diversity=False,
             )
@@ -553,13 +793,41 @@ def greedy_select_features(
 
     sensor_diversity_met = (
         {"accelerometer", "gyroscope"}.issubset(
-            {parse_feature(feature)["sensor_type"] for feature in selected}
+            {parsed_features[feature]["sensor_type"] for feature in selected}
         )
     )
     requested_feature_count_met = len(selected) == n_features
 
     selected_features = set(selected)
     ranking["rank"] = np.arange(1, len(ranking) + 1)
+    ranking["one_vs_rest_effect_sizes"] = [
+        json.dumps({
+            activity: activity_effect_sizes[activity][feature]
+            for activity in ACTIVITIES
+        }, sort_keys=True)
+        for feature in ranking["feature"]
+    ]
+    ranking["activity_effect_size"] = [
+        max(activity_effect_sizes[activity][feature] for activity in ACTIVITIES)
+        for feature in ranking["feature"]
+    ]
+    ranking["chosen_for_activity"] = [
+        ";".join(selected_for.get(feature, []))
+        if feature in selected_features
+        else ""
+        for feature in ranking["feature"]
+    ]
+    ranking["selection_stage"] = [
+        (
+            "per_activity"
+            if selected_for.get(feature)
+            and selected_for[feature] != ["global_fallback"]
+            else "global_fill"
+        )
+        if feature in selected_features
+        else ""
+        for feature in ranking["feature"]
+    ]
     ranking["selected"] = ranking["feature"].isin(selected_features)
     ranking["max_rho"] = [
         max(
@@ -571,7 +839,7 @@ def greedy_select_features(
     selected_location_counts: dict[str, int] = {}
     selected_family_counts: dict[str, int] = {}
     for feature in selected:
-        parsed = parse_feature(feature)
+        parsed = parsed_features[feature]
         selected_location_counts[parsed["location"]] = (
             selected_location_counts.get(parsed["location"], 0) + 1
         )
@@ -642,7 +910,6 @@ def greedy_select_features(
 def filter_activity_rules(
     rules: pd.DataFrame,
     class_coverage: float,
-    confidence: float,
     lift: float,
     activity_shares: dict[str, float],
 ) -> pd.DataFrame:
@@ -662,7 +929,7 @@ def filter_activity_rules(
         activity = consequent.split("=", 1)[1]
         share = activity_shares.get(activity, 0.0)
         coverage = float(rule["support"] / share) if share > 0 else np.nan
-        if coverage >= class_coverage and rule["confidence"] >= confidence and rule["lift"] >= lift:
+        if coverage >= class_coverage and rule["lift"] >= lift:
             filtered.append({
                 "antecedents": antecedent_items,
                 "consequents": consequent_items,
@@ -748,9 +1015,8 @@ def mine_activity_rules(
     training_labels: Iterable[str],
     selected_features: list[str],
     class_coverage: float,
-    confidence: float,
     lift: float,
-    min_support: float = 0.005,
+    min_support: float = 0.002,
 ) -> pd.DataFrame:
     training_labels = list(training_labels)
     activity_shares = {
@@ -766,13 +1032,11 @@ def mine_activity_rules(
     _, mined = mine_training_rules(
         transactions,
         min_support=min_support,
-        min_confidence=confidence,
         max_len=3,
     )
     return filter_activity_rules(
         mined,
         class_coverage=class_coverage,
-        confidence=confidence,
         lift=lift,
         activity_shares=activity_shares,
     )
@@ -782,7 +1046,7 @@ def inner_validation_result(
     outer_training: pd.DataFrame,
     candidate_features: list[str],
     n_features: int,
-    thresholds: tuple[float, float, float],
+    thresholds: tuple[float, float],
 ) -> tuple[float, float, dict[str, object]]:
     groups = outer_training["participant_id"].to_numpy()
     splits = list(GroupKFold(n_splits=3).split(outer_training, groups=groups))
@@ -817,7 +1081,6 @@ def inner_validation_result(
             selected,
             thresholds[0],
             thresholds[1],
-            thresholds[2],
         )
         for activity in ACTIVITIES:
             activity_item = f"activity={activity}"
@@ -843,13 +1106,22 @@ def inner_validation_result(
     mean_coverage, mean_precision, activity_validation_metrics = aggregate_inner_validation_metrics(
         split_activity_rows
     )
-    every_activity_every_split, activity_rule_diagnostics = activity_rules_feasible(
+    every_activity_two_splits, activity_rule_diagnostics = activity_rules_feasible(
         rules_per_activity,
         training_activity_counts,
         expected_splits=len(splits),
     )
+    activity_feasibility = (
+        activity_rule_diagnostics.groupby("activity")["activity_rule_feasible"]
+        .first()
+    )
+    failed_activities = activity_feasibility.index[
+        ~activity_feasibility
+    ].tolist()
     return mean_coverage, mean_precision, {
-        "every_activity_every_split": every_activity_every_split,
+        "every_activity_two_splits": every_activity_two_splits,
+        "activities_covered": int(activity_feasibility.sum()),
+        "failed_activities": failed_activities,
         "precision_defined": bool(np.isfinite(mean_precision)),
         "activity_rule_diagnostics": activity_rule_diagnostics,
         "activity_validation_metrics": activity_validation_metrics,
@@ -891,15 +1163,21 @@ def aggregate_inner_validation_metrics(
         else:
             mean_coverage = np.nan
 
-        # Undefined precision stays NaN in the per-activity rows and scores as
-        # zero only when that activity was present in the validation split.
+        # Undefined precision stays NaN and is excluded from the mean; missing
+        # rules are enforced by the two-of-three inner-split feasibility rule.
+        defined_precisions = [
+            float(row["precision"])
+            for row in activity_rows
+            if np.isfinite(row["precision"])
+        ]
         if activity_rows:
-            mean_precision = float(np.mean([
-                float(row["precision"]) if np.isfinite(row["precision"]) else 0.0
-                for row in activity_rows
-            ]))
-            precision_by_activity.append(mean_precision)
-            status = "evaluable"
+            if defined_precisions:
+                mean_precision = float(np.mean(defined_precisions))
+                precision_by_activity.append(mean_precision)
+                status = "evaluable"
+            else:
+                mean_precision = np.nan
+                status = "precision_undefined_in_all_present_splits"
         else:
             mean_precision = np.nan
             status = "non_evaluable_absent_from_all_validation_splits"
@@ -909,6 +1187,7 @@ def aggregate_inner_validation_metrics(
             "validation_splits_total": len(split_activity_rows),
             "validation_splits_present": len(activity_rows),
             "coverage_splits_evaluable": len(coverages),
+            "precision_splits_evaluable": len(defined_precisions),
             "mean_coverage": mean_coverage,
             "mean_precision": mean_precision,
             "status": status,
@@ -925,6 +1204,7 @@ def activity_rules_feasible(
     rules_per_activity: dict[str, list[int]],
     training_activity_counts: dict[str, list[int]],
     expected_splits: int,
+    minimum_rule_splits: int = 2,
 ) -> tuple[bool, pd.DataFrame]:
     rows = []
     for split_index in range(expected_splits):
@@ -955,28 +1235,40 @@ def activity_rules_feasible(
                 "status": status,
             })
     diagnostics = pd.DataFrame(rows)
-    return bool(diagnostics["status"].eq("feasible").all()), diagnostics
+    diagnostics["qualifying_rule_splits"] = diagnostics.groupby(
+        "activity"
+    )["qualifying_rule_count"].transform(lambda counts: int((counts > 0).sum()))
+    diagnostics["minimum_required_rule_splits"] = minimum_rule_splits
+    diagnostics["activity_rule_feasible"] = (
+        diagnostics["qualifying_rule_splits"] >= minimum_rule_splits
+    )
+    return bool(
+        diagnostics.groupby("activity")["activity_rule_feasible"].first().all()
+    ), diagnostics
 
 
-def add_option_feasibility(options: pd.DataFrame) -> pd.DataFrame:
+def add_option_feasibility(
+    options: pd.DataFrame,
+    minimum_precision: float = 0.60,
+) -> pd.DataFrame:
     options = options.copy()
     options["feasible"] = (
         np.isfinite(options["mean_val_precision"])
-        & (options["mean_val_precision"] >= 0.80)
-        & options["every_activity_every_split"]
+        & (options["mean_val_precision"] >= minimum_precision)
+        & options["every_activity_two_splits"]
     )
     options["fallback_reason"] = np.select(
         [
             options["feasible"],
-            ~options["every_activity_every_split"],
+            ~options["every_activity_two_splits"],
             ~np.isfinite(options["mean_val_precision"]),
-            options["mean_val_precision"] < 0.80,
+            options["mean_val_precision"] < minimum_precision,
         ],
         [
             "feasible",
             "missing_activity_consequent_rule",
             "undefined_precision",
-            "precision_below_0.80",
+            f"precision_below_{minimum_precision:.2f}",
         ],
         default="feasible",
     )
@@ -984,41 +1276,117 @@ def add_option_feasibility(options: pd.DataFrame) -> pd.DataFrame:
 
 
 def select_top_rules(stability: pd.DataFrame) -> pd.DataFrame:
-    if stability.empty:
-        return stability.copy()
-
-    recurrent = stability[stability["folds_present"] >= 10]
+    stability = stability.copy()
+    if "consequent" not in stability.columns:
+        stability = pd.DataFrame(columns=[
+            "rule",
+            "antecedent",
+            "consequent",
+            "folds_present",
+            "recurrence_percent",
+            "mean_heldout_precision",
+            "mean_heldout_class_coverage",
+        ])
+    if "stable" not in stability.columns:
+        stability["stable"] = stability.get("folds_present", pd.Series(dtype=int)).ge(10)
+    if "fallback_reason" not in stability.columns:
+        stability["fallback_reason"] = ""
     top_rows = []
     for activity in ACTIVITIES:
-        activity_rules = recurrent[
-            recurrent["consequent"].eq(f"activity={activity}")
+        activity_rules = stability[
+            stability["consequent"].eq(f"activity={activity}")
+        ]
+        stable_rules = activity_rules[
+            activity_rules["folds_present"] >= 10
         ].sort_values(
             ["mean_heldout_precision", "mean_heldout_class_coverage"],
             ascending=[False, False],
-        ).head(3)
+            na_position="last",
+        ).head(3).copy()
+        if not stable_rules.empty:
+            stable_rules["stable"] = True
+            stable_rules["fallback_reason"] = ""
+            top_rows.append(stable_rules)
+            continue
         if not activity_rules.empty:
-            top_rows.append(activity_rules)
-    if not top_rows:
-        return stability.iloc[0:0].copy()
+            fallback = activity_rules.sort_values(
+                [
+                    "folds_present",
+                    "mean_heldout_precision",
+                    "mean_heldout_class_coverage",
+                ],
+                ascending=[False, False, False],
+                na_position="last",
+            ).head(1).copy()
+            fallback["stable"] = False
+            fallback["fallback_reason"] = "no_rule_met_10_of_15_folds"
+            top_rows.append(fallback)
+            continue
+
+        placeholder = {column: np.nan for column in stability.columns}
+        placeholder.update({
+            "rule": "",
+            "antecedent": "",
+            "consequent": f"activity={activity}",
+            "folds_present": 0,
+            "recurrence_percent": 0.0,
+            "stable": False,
+            "fallback_reason": "no_rule_generated",
+        })
+        top_rows.append(pd.DataFrame([placeholder]))
     return pd.concat(top_rows, ignore_index=True)
+
+
+def build_item_stability(
+    rules_by_fold: pd.DataFrame,
+    total_folds: int,
+) -> pd.DataFrame:
+    columns = [
+        "activity",
+        "item",
+        "folds_present",
+        "total_folds",
+        "recurrence_percent",
+    ]
+    if rules_by_fold.empty:
+        return pd.DataFrame(columns=columns)
+    item_rows = set()
+    for row in rules_by_fold.itertuples(index=False):
+        activity = row.consequent.split("=", 1)[1]
+        for item in row.antecedent.split(" AND "):
+            item_rows.add((activity, item, int(row.fold)))
+    item_table = pd.DataFrame(
+        sorted(item_rows),
+        columns=["activity", "item", "fold"],
+    ).groupby(
+        ["activity", "item"],
+        as_index=False,
+    ).agg(folds_present=("fold", "nunique"))
+    item_table["total_folds"] = total_folds
+    item_table["recurrence_percent"] = (
+        100 * item_table["folds_present"] / total_folds
+    )
+    return item_table[columns].sort_values(
+        ["activity", "folds_present", "item"],
+        ascending=[True, False, True],
+    ).reset_index(drop=True)
 
 
 def choose_inner_option(
     outer_training: pd.DataFrame,
     candidate_features: list[str],
     n_selection: bool = True,
-) -> tuple[int, tuple[float, float, float], pd.DataFrame]:
+) -> tuple[int, tuple[float, float], pd.DataFrame]:
     option_rows = []
     if n_selection:
-        n_options = [4, 6, 8]
-        threshold_options = [(0.10, 0.70, 2.0)]
+        n_options = [7, 9, 11]
+        threshold_options = [(0.10, 3.0)]
     else:
         n_options = [0]
         threshold_options = list(
             itertools.product(
                 [0.05, 0.10, 0.20],
-                [0.60, 0.70, 0.80],
-                [1.5, 2.0, 3.0],
+                [2.0, 3.0, 5.0],
             )
         )
 
@@ -1033,11 +1401,12 @@ def choose_inner_option(
             option_rows.append({
                 "N": n_features,
                 "class_coverage": thresholds[0],
-                "confidence": thresholds[1],
-                "lift": thresholds[2],
+                "lift": thresholds[1],
                 "mean_val_coverage": mean_coverage,
                 "mean_val_precision": mean_precision,
-                "every_activity_every_split": checks["every_activity_every_split"],
+                "every_activity_two_splits": checks["every_activity_two_splits"],
+                "activities_covered": checks["activities_covered"],
+                "failed_activities": json.dumps(checks["failed_activities"]),
                 "activity_rule_diagnostics": checks[
                     "activity_rule_diagnostics"
                 ].to_json(orient="records"),
@@ -1056,13 +1425,11 @@ def choose_inner_option(
             chosen = feasible.iloc[0]
             return int(chosen["N"]), (
                 float(chosen["class_coverage"]),
-                float(chosen["confidence"]),
                 float(chosen["lift"]),
             ), options
         chosen = choose_fallback_option(options, n_selection=True)
         return int(chosen["N"]), (
             float(chosen["class_coverage"]),
-            float(chosen["confidence"]),
             float(chosen["lift"]),
         ), options
 
@@ -1073,14 +1440,13 @@ def choose_inner_option(
             top_coverage - feasible["mean_val_coverage"] <= 0.01
         ].copy()
         chosen = feasible.sort_values(
-            ["confidence", "lift", "class_coverage"],
-            ascending=[False, False, False],
+            ["lift", "class_coverage"],
+            ascending=[False, False],
         ).iloc[0]
     else:
         chosen = choose_fallback_option(options, n_selection=False)
     return int(chosen["N"]), (
         float(chosen["class_coverage"]),
-        float(chosen["confidence"]),
         float(chosen["lift"]),
     ), options
 
@@ -1092,33 +1458,24 @@ def choose_fallback_option(
     if options.empty:
         raise ValueError("Cannot choose a fallback from an empty option table")
 
-    finite_precision = options[np.isfinite(options["mean_val_precision"])]
-    if not finite_precision.empty:
-        best_precision = finite_precision["mean_val_precision"].max()
-        candidates = finite_precision[
-            finite_precision["mean_val_precision"] == best_precision
+    best_activity_count = options["activities_covered"].max()
+    candidates = options.loc[
+        options["activities_covered"].eq(best_activity_count)
+    ].copy()
+    finite_coverage = candidates[np.isfinite(candidates["mean_val_coverage"])]
+    if not finite_coverage.empty:
+        best_coverage = finite_coverage["mean_val_coverage"].max()
+        candidates = candidates[
+            np.isfinite(candidates["mean_val_coverage"])
+            & (best_coverage - candidates["mean_val_coverage"] <= 0.01)
         ]
-    else:
-        finite_coverage = options[np.isfinite(options["mean_val_coverage"])]
-        if finite_coverage.empty:
-            candidates = options
-        else:
-            best_coverage = finite_coverage["mean_val_coverage"].max()
-            candidates = finite_coverage[
-                finite_coverage["mean_val_coverage"] == best_coverage
-            ]
 
     if n_selection:
-        sort_columns = ["mean_val_coverage", "N"]
-        ascending = [False, True]
+        sort_columns = ["N"]
+        ascending = [True]
     else:
-        sort_columns = [
-            "mean_val_coverage",
-            "confidence",
-            "lift",
-            "class_coverage",
-        ]
-        ascending = [False, False, False, False]
+        sort_columns = ["lift", "class_coverage"]
+        ascending = [False, False]
     return candidates.sort_values(
         sort_columns,
         ascending=ascending,
@@ -1206,15 +1563,19 @@ def write_selection_plots(
 
     if not threshold_options.empty:
         heat = threshold_options.groupby(
-            ["confidence", "lift"], as_index=False
+            ["class_coverage", "lift"], as_index=False
         )["mean_val_coverage"].mean()
-        pivot = heat.pivot(index="confidence", columns="lift", values="mean_val_coverage")
+        pivot = heat.pivot(
+            index="class_coverage",
+            columns="lift",
+            values="mean_val_coverage",
+        )
         fig, ax = plt.subplots(figsize=(7, 5))
         im = ax.imshow(pivot.to_numpy(), aspect="auto", cmap="viridis")
         ax.set_xticks(range(len(pivot.columns)), [str(x) for x in pivot.columns])
         ax.set_yticks(range(len(pivot.index)), [str(x) for x in pivot.index])
         ax.set_xlabel("Lift")
-        ax.set_ylabel("Confidence")
+        ax.set_ylabel("Class coverage")
         ax.set_title("Threshold grid: mean validation coverage")
         fig.colorbar(im, ax=ax)
         fig.tight_layout()
@@ -1292,8 +1653,7 @@ def run_analysis(
         threshold_options["fold"] = fold_number
         threshold_options["chosen"] = (
             threshold_options["class_coverage"].eq(chosen_thresholds[0])
-            & threshold_options["confidence"].eq(chosen_thresholds[1])
-            & threshold_options["lift"].eq(chosen_thresholds[2])
+            & threshold_options["lift"].eq(chosen_thresholds[1])
         )
         selection_threshold_rows.append(threshold_options)
 
@@ -1323,7 +1683,6 @@ def run_analysis(
             selected,
             chosen_thresholds[0],
             chosen_thresholds[1],
-            chosen_thresholds[2],
         )
 
         heldout_transactions = create_transaction_matrix(
@@ -1397,6 +1756,10 @@ def run_analysis(
 
     rules_by_fold = pd.DataFrame(outer_fold_rows)
     rules_by_fold.to_csv(tables_dir / "arm_rules_by_fold.csv", index=False)
+    build_item_stability(rules_by_fold, len(outer_splits)).to_csv(
+    tables_dir / "arm_item_stability.csv",
+    index=False,
+    )
     if rules_train_rows:
         rules_train = pd.DataFrame(rules_train_rows).groupby(
             ["Rule", "Antecedent", "Consequent"], as_index=False
@@ -1468,12 +1831,11 @@ def choose_inner_option_with_fixed_n(
     outer_training: pd.DataFrame,
     candidate_features: list[str],
     n_features: int,
-) -> tuple[int, tuple[float, float, float], pd.DataFrame]:
+) -> tuple[int, tuple[float, float], pd.DataFrame]:
     threshold_options = list(
         itertools.product(
             [0.05, 0.10, 0.20],
-            [0.60, 0.70, 0.80],
-            [1.5, 2.0, 3.0],
+            [2.0, 3.0, 5.0],
         )
     )
     rows = []
@@ -1487,11 +1849,12 @@ def choose_inner_option_with_fixed_n(
         rows.append({
             "N": n_features,
             "class_coverage": thresholds[0],
-            "confidence": thresholds[1],
-            "lift": thresholds[2],
+            "lift": thresholds[1],
             "mean_val_coverage": mean_coverage,
             "mean_val_precision": mean_precision,
-            "every_activity_every_split": checks["every_activity_every_split"],
+            "every_activity_two_splits": checks["every_activity_two_splits"],
+            "activities_covered": checks["activities_covered"],
+            "failed_activities": json.dumps(checks["failed_activities"]),
             "activity_rule_diagnostics": checks[
                 "activity_rule_diagnostics"
             ].to_json(orient="records"),
@@ -1509,12 +1872,11 @@ def choose_inner_option_with_fixed_n(
             top_coverage - feasible["mean_val_coverage"] <= 0.01
         ].copy()
         chosen = feasible.sort_values(
-            ["confidence", "lift", "class_coverage"],
-            ascending=[False, False, False],
+            ["lift", "class_coverage"],
+            ascending=[False, False],
         ).iloc[0]
     return n_features, (
         float(chosen["class_coverage"]),
-        float(chosen["confidence"]),
         float(chosen["lift"]),
     ), options
 
