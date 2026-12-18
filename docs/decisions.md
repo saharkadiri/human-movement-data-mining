@@ -10,6 +10,7 @@ This file records the methodological decisions of the project: what was decided,
 | D7 | PCA dimensions to compare | 3–4 | Accepted | 2026-12-18 |
 | D14 | Keep only active windows (`features_v2`) | 3 | Accepted | 2026-12-16 |
 | D15 | One Logistic Regression for full-feature and PCA runs | 3 | Accepted | 2026-12-16 (updated 2026-12-17) |
+| D16 | Association rules with activity consequent | 4 | Accepted | 2026-12-17 |
 
 ---
 
@@ -114,3 +115,20 @@ same estimator parameters and four configurations.
 **Guard:** `tests/test_pca_pipeline.py::test_pca_and_full_feature_runs_use_identical_logistic_regression` checks that both estimators have the same type and parameters and share the C grid.
 
 **Rule for future work:** Random Forest on PCA features (P4-04) must reuse the unchanged full-feature RF grid.
+
+---
+
+## D16 — Association rules with activity consequent
+
+**Status:** Accepted.
+**Date:** 2026-12-17.
+
+**Problem:** the four-feature method used left/right thigh and foot acceleration-magnitude RMS features. Left/right thigh RMS are highly correlated (r = 0.984) and left/right foot RMS are also highly correlated (r = 0.942), so the previous rules largely described sensor symmetry rather than a diverse movement pattern. A global 5% support threshold also makes rare activities such as stairs and squats difficult to represent.
+
+**Decision:** replace the fixed four-feature pool with fold-local feature ranking and selection. Build a label-free 40–50-feature candidate pool spanning locations, sides, sensor types, and feature families. Rank candidates by training-participant Kruskal-Wallis epsilon-squared effect size across the seven activities and greedily select 4, 6, or 8 features, with rho, location, sensor-type, and family constraints.
+
+Mine FP-Growth transactions containing feature tertiles plus `activity=<label>`. Retain rules whose consequent is exactly one activity item. Replace global support filtering for activity rules with class coverage: rule support divided by the held-out or validation share of the consequent activity. Start from low global mining support (`0.005`) and apply confidence, lift, and class-coverage thresholds afterward.
+
+Select N and thresholds within participant-grouped inner validation. The N choice is 4, 6, or 8; thresholds are fixed first, then searched on the confidence × lift × class-coverage grid. The decision favors mean activity coverage while requiring mean precision of at least 0.80 and at least one rule for every activity in every inner split.
+
+**Consequences:** tertile cut points remain fold-relative, and the rules remain descriptive co-occurrence patterns rather than a classifier. The method will not use held-out participant labels for feature ranking or threshold selection.
