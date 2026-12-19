@@ -2,18 +2,26 @@
 
 ## Classification results
 
-`clf_final_full.csv` combines the existing participant-level full-feature
-results for Logistic Regression and Random Forest. It contains 15 LOPO folds
-per model (30 rows total). No classification experiment was rerun to produce
-this table.
+[`clf_final_full.csv`](clf_final_full.csv) combines the existing
+participant-level full-feature results for Logistic Regression and Random
+Forest. It contains 15 LOPO folds per model (30 rows total), with a leading
+`model` identifier. No LR or RF experiment was rerun to produce this table.
 
-The source tables are `clf_lr_full_participant_metrics.csv` and
-`clf_rf_full_participant_metrics.csv`; their run record is
-`results/logs/run_v2_models.txt`. The saved held-out predictions for each
-model cover 12,114 unique window IDs. Their participant IDs and true activity
-labels match the currently available `features_v2.csv` exactly. The results
-and current dataset contain 15 participants, so the requested 12-fold count
-does not match the actual project data.
+The source tables are [`clf_lr_full_participant_metrics.csv`](clf_lr_full_participant_metrics.csv)
+and [`clf_rf_full_participant_metrics.csv`](clf_rf_full_participant_metrics.csv);
+their run record is [`run_v2_models.txt`](../logs/run_v2_models.txt). The saved
+held-out predictions for each model cover 12,114 unique window IDs. Their
+participant IDs and true activity labels match the currently available
+[`features_v2.csv`](../../data/features/features_v2.csv) exactly. The results
+and current dataset contain 15 participants, so the earlier 12-fold
+expectation does not match the actual project data.
+
+The v2 dummy most-frequent baseline is recorded in
+[`clf_dummy_full_participant_metrics.csv`](clf_dummy_full_participant_metrics.csv),
+[`clf_dummy_full_pooled_metrics.csv`](clf_dummy_full_pooled_metrics.csv), and
+[`clf_dummy_full_predictions.csv`](clf_dummy_full_predictions.csv); its run
+log is [`run_v2_dummy.txt`](../logs/run_v2_dummy.txt). The previous v1 dummy
+outputs are preserved under [`v1_all_windows/`](v1_all_windows/).
 
 ## Dataset comparison
 
@@ -21,9 +29,9 @@ Available feature files:
 
 | File | Shape | SHA-256 |
 |---|---:|---|
-| `data/features/features_v1.csv` | 14,504 × 392 | `e50e97d3f0f0092cbcbe6a802e119767cf49e815130872d545fd22e846adc7d8` |
-| `data/processed/windowed_v2/features.csv` | 14,504 × 392 | `664f2fdead4a584df5bc1f0d820f52cf9cd254c6c88365b519562c3901d7626f` |
-| `data/features/features_v2.csv` | 12,114 × 395 | `ec85c5643c733722b5ffa06f6661e1eb4b17333586e8832ddd8a67d323217ab2` |
+| [`features_v1.csv`](../../data/features/features_v1.csv) | 14,504 × 392 | `e50e97d3f0f0092cbcbe6a802e119767cf49e815130872d545fd22e846adc7d8` |
+| [`features.csv`](../../data/processed/windowed_v2/features.csv) | 14,504 × 392 | `664f2fdead4a584df5bc1f0d820f52cf9cd254c6c88365b519562c3901d7626f` |
+| [`features_v2.csv`](../../data/features/features_v2.csv) | 12,114 × 395 | `ec85c5643c733722b5ffa06f6661e1eb4b17333586e8832ddd8a67d323217ab2` |
 
 The two local v1 CSVs have identical headers, row order, and window IDs. Their
 CSV bytes differ in exactly one field, adding three bytes to the processed
@@ -58,8 +66,16 @@ Pooled held-out results from the saved prediction tables:
 |---|---:|---:|---:|
 | LR | 0.898961 | 0.900599 | 0.896779 |
 | RF | 0.889016 | 0.871726 | 0.883462 |
+| Dummy most-frequent baseline (v2) | 0.059229 | 0.142857 | 0.058796 |
 
 Squats is the weakest class in both confusion matrices: LR F1 is 0.619699
 with 182 squat windows predicted as `lift_weight`; RF F1 is 0.535549 with 329
 such errors. Per-class F1 values are also in
-`per_class_f1_v1_vs_v2.csv`.
+[`per_class_f1_v1_vs_v2.csv`](per_class_f1_v1_vs_v2.csv). The reorganized
+hardest-activity outputs are [`clf_hardest_confusion_counts.csv`](clf_hardest_confusion_counts.csv),
+[`clf_hardest_per_class.csv`](clf_hardest_per_class.csv), and
+[`fig_clf_hardest_confusion.png`](../figures/fig_clf_hardest_confusion.png).
+
+Dataset content fingerprints, which normalize row and column order, round
+floating-point columns to 10 decimals, and are independent of CSV line endings,
+are documented in the repository [README](../../README.md).
