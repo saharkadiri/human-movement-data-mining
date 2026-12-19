@@ -8,6 +8,8 @@ This file records the methodological decisions of the project: what was decided,
 |---|---|---|---|---|
 | P2 | Data processing rules (windowing, flags, interpolation, sampling, channels) | 2 | Accepted (P2.3 partly refined by D14) | — |
 | D7 | PCA dimensions to compare | 3–4 | Accepted | 2026-12-18 |
+| D10 | Novelty detection design (unknown activity, LOPO, metrics) | 4 | Accepted | 2026-12-19 |
+| D11 | Novelty detector settings and threshold calibration | 4 | Accepted | 2026-12-19 |
 | D14 | Keep only active windows (`features_v2`) | 3 | Accepted | 2026-12-16 |
 | D15 | One Logistic Regression for full-feature and PCA runs | 3 | Accepted | 2026-12-16 (updated 2026-12-17) |
 | D16 | Association rules with activity consequent | 4 | Accepted (Revision 2: 2026-12-18) | 2026-12-17 |
@@ -54,6 +56,40 @@ Runtimes are not comparable across configurations: the reused LR k5/k10/k20 runs
 - The explained-variance curve is computed by fitting imputation, scaling and full PCA separately on each outer LOPO training partition, then summarising the fold-level curves.
 - Classifier runs use the outer LOPO and five-fold participant-grouped inner validation protocol described in the README.
 - Outer test results are reported per participant and are never used to choose a dimension.
+
+---
+ 
+## D10 — Novelty detection design
+ 
+**Status:** Accepted (reviewed in P4-08; to be confirmed at meeting P4-09).
+**Date:** 2026-12-19.
+ 
+**Decision:** full protocol in [novelty_protocol.md](novelty_protocol.md). In short:
+- Dataset `features_v2`; the 378 movement predictors only.
+- Each of the 7 activities is treated as unknown in turn; 15-fold leave-one-participant-out; 105 cases per detector configuration.
+- The unknown activity and the held-out participant are excluded from every training-side step (imputation, scaling, PCA, detector fit, threshold).
+- Known = 0, unknown = 1; scores oriented so that higher = more anomalous.
+- Metrics: AUROC from continuous scores; sensitivity and achieved test FPR at a threshold calibrated for 5% false alarms on training participants; calibration FPR; class supports.
+- Detectors and representations: Isolation Forest on full features and on PCA (95% variance); PCA reconstruction error with k = 5, 10, 20 and 95% variance.
+- Statistics: participant bootstrap intervals; paired Wilcoxon on per-participant AUROC between representations with Holm correction (P5-09), reported as exploratory.
+ 
+**Reason:** detect activities never seen in training, for people never seen in training, without leakage.
+ 
+---
+ 
+## D11 — Novelty detector settings and threshold calibration
+ 
+**Status:** Accepted (reviewed in P4-08; to be confirmed at meeting P4-09).
+**Date:** 2026-12-19.
+ 
+**Decision:**
+- **Isolation Forest:** median imputation; `n_estimators=200`, `max_samples=256`, `max_features=1.0`, `random_state=42`; score `-score_samples`. `contamination` is never the operating point.
+- **PCA reconstruction error:** median imputation, `StandardScaler`, `PCA(svd_solver="full")`; score = mean squared reconstruction error over the 378 scaled features.
+- **No tuning:** without unknown examples there is no honest tuning criterion.
+- **Threshold:** 5 participant-grouped inner folds give out-of-fold known-activity scores; each training participant has total weight 1; the threshold is the weighted 95th percentile; a window is flagged when its score is strictly above it. The threshold is applied unchanged to the held-out participant.
+- **Transfer check:** calibration FPR and achieved test FPR are reported per case and compared; the threshold is never adjusted with test data.
+ 
+**Reason:** fixed, documented settings keep both detectors comparable and reproducible, and the participant-balanced threshold matches the unseen-person objective.
 
 ---
 
