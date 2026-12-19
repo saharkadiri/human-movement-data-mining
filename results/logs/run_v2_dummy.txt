@@ -1,0 +1,6 @@
+dummy: 15 outer folds
+model_name  n_windows  n_participants                                                                        class_order  macro_f1  balanced_accuracy
+     dummy      12114              15 ["ball_toss", "cutting", "jump", "lift_weight", "normal_walk", "squats", "stairs"]  0.059229           0.142857
+results/tables/clf_dummy_full_participant_metrics.csv
+results/tables/clf_dummy_full_pooled_metrics.csv
+results/tables/clf_dummy_full_predictions.csv
