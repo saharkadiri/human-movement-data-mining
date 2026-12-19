@@ -209,6 +209,13 @@ The nested LOPO runs are long: about 35–60 minutes each for the models and for
 - `features_v1.csv`: `9130bc0c11eb72c5b1dc5bb8dac9e3bafb7e100fc2517e9f28d6ec0ae2aa301e`
 - `features_v2.csv`: `788f26ba78f188b0f7fe9746e75f184722bd91f08d1c1bb4b2329739c3aa66df`
 
+Content fingerprint (run `python scripts/dataset_fingerprint.py <file>`):
+
+- `features_v1.csv`: `137d3f71d2e8217b4c2360cdb3f2bd9247ac4d059e133fc9949dbe0fdaf3142f`
+- `features_v2.csv`: `8c9be0cb0847fc597e5563626be932b5f7d939f8bb0f834fcf8f8782777a2c6e`
+
+Byte-level SHA-256 can differ between machines because of CSV serialization, while the content fingerprint must match for semantically equivalent datasets processed with the same procedure.
+
 ---
 
 ## Key decisions
