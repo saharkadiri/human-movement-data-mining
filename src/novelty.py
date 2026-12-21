@@ -129,7 +129,6 @@ def pca_reconstruction_error_detector(k: float) -> Detector:
     def n_components(model: _PCAReconstructionModel) -> int:
         return int(model.pipeline.named_steps["pca"].n_components_)
 
-    k_label = f"var95" if k == 0.95 else f"k{k:g}"
     return Detector(
         "pca_reconstruction_error",
         fit,
