@@ -10,8 +10,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 
 import numpy as np
 import pandas as pd
@@ -19,6 +20,8 @@ from sklearn.ensemble import IsolationForest
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
 
 from scripts.dataset_fingerprint import fingerprint_dataframe
 from src.leakage_checks import (
@@ -43,6 +46,98 @@ IF_PARAMS = {
 }
 TARGET_FPR = 0.05
 Representation = Literal["full", "pca"]
+
+
+@dataclass(frozen=True)
+class Detector:
+    """A protocol detector with fitted-model and score operations."""
+
+    name: str
+    fit: Callable[[pd.DataFrame], Any]
+    score: Callable[[Any, pd.DataFrame], np.ndarray]
+    n_components: Callable[[Any], int | None] | None = None
+    preprocessing_description: str = ""
+    pca_k: float | int | None = None
+
+
+@dataclass
+class _IsolationForestModel:
+    transformer: Any
+    forest: IsolationForest
+
+
+def isolation_forest_detector(representation: Representation) -> Detector:
+    """Build the Isolation Forest detector for a representation."""
+
+    def fit(values: pd.DataFrame) -> _IsolationForestModel:
+        transformer = make_preprocessor(representation)
+        transformed = transformer.fit_transform(values)
+        forest = make_isolation_forest()
+        forest.fit(transformed)
+        return _IsolationForestModel(transformer, forest)
+
+    def score(model: _IsolationForestModel, values: pd.DataFrame) -> np.ndarray:
+        transformed = model.transformer.transform(values)
+        return anomaly_scores(model.forest, transformed)
+
+    def n_components(model: _IsolationForestModel) -> int | None:
+        if representation == "pca":
+            return int(model.transformer.named_steps["pca"].n_components_)
+        return None
+
+    return Detector(
+        "isolation_forest",
+        fit,
+        score,
+        n_components,
+        "median_imputation" if representation == "full"
+        else "median_imputation+standard_scaler+pca_95pct",
+    )
+
+
+@dataclass
+class _PCAReconstructionModel:
+    pipeline: Pipeline
+
+
+def pca_reconstruction_error_detector(k: float) -> Detector:
+    """Build PCA reconstruction-error detector for fixed k or variance fraction."""
+    if not (isinstance(k, (int, float)) and (k == 0.95 or (isinstance(k, int) and k > 0))):
+        raise ValueError("k must be a positive integer or 0.95")
+
+    def fit(values: pd.DataFrame) -> _PCAReconstructionModel:
+        pipeline = Pipeline([
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler()),
+            ("pca", PCA(
+                n_components=k,
+                svd_solver="full",
+                random_state=42,
+            )),
+        ])
+        pipeline.fit(values)
+        return _PCAReconstructionModel(pipeline)
+
+    def score(model: _PCAReconstructionModel, values: pd.DataFrame) -> np.ndarray:
+        scaled = model.pipeline.named_steps["scaler"].transform(
+            model.pipeline.named_steps["imputer"].transform(values)
+        )
+        pca = model.pipeline.named_steps["pca"]
+        reconstructed = pca.inverse_transform(pca.transform(scaled))
+        return np.mean((scaled - reconstructed) ** 2, axis=1)
+
+    def n_components(model: _PCAReconstructionModel) -> int:
+        return int(model.pipeline.named_steps["pca"].n_components_)
+
+    k_label = f"var95" if k == 0.95 else f"k{k:g}"
+    return Detector(
+        "pca_reconstruction_error",
+        fit,
+        score,
+        n_components,
+        "median_imputation+standard_scaler+pca",
+        pca_k=k,
+    )
 
 
 def make_isolation_forest() -> IsolationForest:
@@ -107,18 +202,13 @@ def _fit_and_score(
     score: pd.DataFrame,
     predictors: list[str],
     representation: Representation,
+    detector: Detector | None = None,
 ) -> tuple[np.ndarray, int | None]:
-    """Fit fresh preprocessing and forest, then score separate rows."""
-    transformer = make_preprocessor(representation)
-    X_train = transformer.fit_transform(train.loc[:, predictors])
-    X_score = transformer.transform(score.loc[:, predictors])
-    detector = make_isolation_forest()
-    detector.fit(X_train)
-    scores = anomaly_scores(detector, X_score)
-    n_components = (
-        int(transformer.named_steps["pca"].n_components_)
-        if representation == "pca" else None
-    )
+    """Fit a fresh detector and score separate rows."""
+    active_detector = detector or isolation_forest_detector(representation)
+    model = active_detector.fit(train.loc[:, predictors])
+    scores = active_detector.score(model, score.loc[:, predictors])
+    n_components = active_detector.n_components(model) if active_detector.n_components else None
     return scores, n_components
 
 
@@ -128,6 +218,7 @@ def evaluate_novelty_case(
     unknown_activity: str,
     representation: Representation,
     predictors: list[str] | None = None,
+    detector: Detector | None = None,
 ) -> dict[str, Any]:
     """Evaluate one participant/activity case with grouped cross-fit calibration."""
     if "participant_id" not in data or "activity_label" not in data:
@@ -159,7 +250,7 @@ def evaluate_novelty_case(
         if set(inner_train.participant_id) & set(inner_validation.participant_id):
             raise AssertionError("Inner fit and validation participant overlap")
         scores, n_components = _fit_and_score(
-            inner_train, inner_validation, predictors, representation,
+            inner_train, inner_validation, predictors, representation, detector,
         )
         calibration_scores.append(scores)
         calibration_participants.append(inner_validation.participant_id.to_numpy())
@@ -185,7 +276,7 @@ def evaluate_novelty_case(
         participant_balanced_threshold(pooled_scores, pooled_participants)
     )
     final_scores, final_components = _fit_and_score(
-        train_known, test, predictors, representation,
+        train_known, test, predictors, representation, detector,
     )
     is_unknown = test.activity_label.eq(unknown_activity).to_numpy()
     flagged_unknown = final_scores > threshold
@@ -197,18 +288,24 @@ def evaluate_novelty_case(
     )
     sensitivity = float(flagged_unknown[is_unknown].mean()) if unknown_support else float("nan")
     test_fpr = float(flagged_unknown[~is_unknown].mean()) if known_support else float("nan")
-    return {
-        "detector": "isolation_forest",
+    active_detector = detector or isolation_forest_detector(representation)
+    is_pca_error = active_detector.name == "pca_reconstruction_error"
+    row = {
+        "detector": active_detector.name,
         "representation": representation,
         "held_out_participant": held_out_participant,
         "unknown_activity": unknown_activity,
         "dataset": str(DEFAULT_FEATURES_PATH),
-        **IF_PARAMS,
-        "contamination": "default",
-        "preprocessing": (
-            "median_imputation" if representation == "full"
-            else "median_imputation+standard_scaler+pca_95pct"
+        **(
+            IF_PARAMS if not is_pca_error else {
+                "n_estimators": np.nan,
+                "max_samples": np.nan,
+                "max_features": np.nan,
+                "random_state": 42,
+            }
         ),
+        "contamination": "not_applicable" if is_pca_error else "default",
+        "preprocessing": active_detector.preprocessing_description,
         "pca_final_n_components": final_components,
         "pca_inner_n_components": json.dumps(inner_components),
         "pca_inner_fits": json.dumps(inner_fit_details, sort_keys=True),
@@ -216,7 +313,10 @@ def evaluate_novelty_case(
         "calibration_n_participants": int(pd.Series(pooled_participants).nunique()),
         "calibration_n_rows": len(pooled_scores),
         "threshold": threshold,
-        "score_orientation": "-score_samples (higher=more_anomalous)",
+        "score_orientation": (
+            "mean squared reconstruction error (higher=more_anomalous)"
+            if is_pca_error else "-score_samples (higher=more_anomalous)"
+        ),
         "calibration_weighted_fpr": calibration_weighted_fpr,
         "calibration_mean_participant_fpr": calibration_mean_participant_fpr,
         "auroc": auroc,
@@ -226,6 +326,9 @@ def evaluate_novelty_case(
         "n_unknown_test": unknown_support,
         "n_test": len(test),
     }
+    if is_pca_error:
+        row["pca_k"] = active_detector.pca_k
+    return row
 
 
 def run_isolation_forest(
@@ -355,12 +458,75 @@ def run_experiments(
     return output_paths
 
 
+def run_pca_reconstruction_error(
+    data: pd.DataFrame,
+    k_values: tuple[float, ...] = (5, 10, 20, 0.95),
+) -> pd.DataFrame:
+    """Run PCA reconstruction-error protocol cases for each k setting."""
+    predictors = get_predictor_columns(data)
+    rows: list[dict[str, Any]] = []
+    for k in k_values:
+        detector = pca_reconstruction_error_detector(k)
+        representation = "pca_kvar95" if k == 0.95 else f"pca_k{k:g}"
+        for train_indices, test_indices in outer_lopo_splits(data):
+            assert_outer_split(data, train_indices, test_indices)
+            held_out = data.iloc[test_indices].participant_id.iloc[0]
+            for activity in ACTIVITIES:
+                rows.append(evaluate_novelty_case(
+                    data,
+                    held_out,
+                    activity,
+                    representation,  # type: ignore[arg-type]
+                    predictors,
+                    detector,
+                ))
+    result = pd.DataFrame(rows)
+    if len(result) != len(k_values) * 15 * len(ACTIVITIES):
+        raise AssertionError("PCA reconstruction-error case coverage is incomplete")
+    if result.duplicated(["pca_k", "held_out_participant", "unknown_activity"]).any():
+        raise AssertionError("PCA reconstruction-error cases are duplicated")
+    return result
+
+
+def _dataset_metadata(data: pd.DataFrame, features_path: Path) -> dict[str, Any]:
+    fingerprint = fingerprint_dataframe(data).sha256
+    digest = hashlib.sha256()
+    with features_path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    predictors = get_predictor_columns(data)
+    return {
+        "dataset": str(features_path),
+        "dataset_sha256": digest.hexdigest(),
+        "dataset_content_fingerprint": fingerprint,
+        "dataset_rows": len(data),
+        "n_predictors": len(predictors),
+        "predictor_columns": json.dumps(predictors),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run P5-02/P5-03 Isolation Forest novelty detection")
+    parser = argparse.ArgumentParser(description="Run novelty-detection experiments")
     parser.add_argument("--features", type=Path, default=DEFAULT_FEATURES_PATH)
     parser.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS_DIR)
     parser.add_argument("--representation", choices=("all", "full", "pca"), default="all")
+    parser.add_argument(
+        "--detector",
+        choices=("isolation_forest", "pca_error"),
+        default="isolation_forest",
+    )
     args = parser.parse_args(argv)
+    if args.detector == "pca_error":
+        if not args.features.is_file():
+            raise FileNotFoundError(f"Feature dataset not found: {args.features}")
+        data = pd.read_csv(args.features)
+        table = run_pca_reconstruction_error(data)
+        table = table.assign(**_dataset_metadata(data, args.features))
+        args.results_dir.mkdir(parents=True, exist_ok=True)
+        path = args.results_dir / "novelty_pca_error.csv"
+        table.to_csv(path, index=False)
+        print(f"pca_error: {path}")
+        return 0
     representations: tuple[Representation, ...] = (
         ("full", "pca") if args.representation == "all" else (args.representation,)
     )  # type: ignore[assignment]

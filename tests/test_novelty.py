@@ -328,3 +328,98 @@ def test_experiment_outputs_include_dataset_fingerprint_and_predictor_schema(
     assert summary.dataset_content_fingerprint.eq(
         fingerprint_dataframe(data).sha256,
     ).all()
+
+
+@pytest.mark.parametrize(
+    ("representation", "participant", "activity"),
+    [
+        ("full", "BT01", "jump"),
+        ("full", "BT06", "squats"),
+        ("pca", "BT01", "jump"),
+        ("pca", "BT06", "squats"),
+    ],
+)
+def test_refactored_if_matches_saved_real_cases(
+    representation, participant, activity,
+):
+    features_path = novelty.DEFAULT_FEATURES_PATH
+    if not features_path.is_file():
+        pytest.skip("features_v2.csv not available")
+    data = pd.read_csv(features_path)
+    row = novelty.evaluate_novelty_case(
+        data, participant, activity, representation,
+    )
+    saved = pd.read_csv(f"results/tables/novelty_if_{representation}.csv")
+    expected = saved[
+        (saved.held_out_participant == participant)
+        & (saved.unknown_activity == activity)
+    ].iloc[0]
+    for column in (
+        "threshold",
+        "auroc",
+        "sensitivity_at_threshold",
+        "test_fpr_at_threshold",
+        "calibration_weighted_fpr",
+    ):
+        assert row[column] == pytest.approx(expected[column], abs=1e-12)
+
+
+def test_pca_reconstruction_error_orientation_and_exact_reconstruction():
+    rng = np.random.default_rng(42)
+    train = rng.normal(size=(100, 5))
+    train[:, 3:] = train[:, :2]
+    train_df = pd.DataFrame(train, columns=[f"x{i}" for i in range(5)])
+    detector = novelty.pca_reconstruction_error_detector(5)
+    model = detector.fit(train_df)
+    training_scores = detector.score(model, train_df)
+    far = train_df.iloc[[0]].copy()
+    far.iloc[0] = [10.0, 10.0, 10.0, 10.0, 10.0]
+    assert detector.score(model, far)[0] > training_scores.max()
+
+
+def test_pca_full_component_reconstruction_is_nearly_zero():
+    rng = np.random.default_rng(7)
+    values = rng.normal(size=(80, 6))
+    frame = pd.DataFrame(values, columns=[f"x{i}" for i in range(6)])
+    detector = novelty.pca_reconstruction_error_detector(6)
+    model = detector.fit(frame)
+    assert detector.n_components(model) == 6
+    assert np.max(detector.score(model, frame)) < 1e-10
+
+
+def test_pca_variance_fit_records_components():
+    rng = np.random.default_rng(11)
+    low_rank = rng.normal(size=(100, 3))
+    values = np.column_stack([low_rank, low_rank[:, :2], low_rank[:, 1:]])
+    frame = pd.DataFrame(values)
+    detector = novelty.pca_reconstruction_error_detector(0.95)
+    model = detector.fit(frame)
+    assert detector.n_components(model) < frame.shape[1]
+
+
+def test_pca_detector_keeps_unknown_activity_and_held_out_participant_out_of_fits():
+    data = _small_data(n_participants=6, activities=("a", "b"))
+    fitted_indices = []
+
+    def fit(values):
+        fitted_indices.append(values.index.to_numpy())
+        return object()
+
+    def score(model, values):
+        return np.asarray(values.iloc[:, 0], dtype=float)
+
+    detector = novelty.Detector(
+        "pca_reconstruction_error",
+        fit,
+        score,
+        lambda model: 2,
+        "median_imputation+standard_scaler+pca",
+        pca_k=2,
+    )
+    novelty.evaluate_novelty_case(
+        data, "P0", "b", "pca_k2", ["f1", "f2"], detector,
+    )
+    for indices in fitted_indices:
+        fitted = data.iloc[indices]
+        assert "P0" not in set(fitted.participant_id)
+        assert set(fitted.activity_label) == {"a"}
