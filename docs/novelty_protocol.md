@@ -332,7 +332,7 @@ For each case, detector and representation, include:
 - Dataset: features_v2.csv, identified by its content fingerprint (scripts/dataset_fingerprint.py, value in README.md); byte-level SHA-256 can differ between machines.
 - **Validation:** `tests/test_novelty.py` covers leakage boundaries, cross-fit coverage, PCA fit records, threshold calculation, score orientation, estimator settings, missing-class AUROC, and case/output summaries.
 - **Tests required before a full run:** verify that the unknown activity and held-out participant never reach a fit; verify score orientation; verify the weighted-quantile rule on a hand-made example; verify AUROC is undefined when a test class is missing. These checks are implemented in `tests/test_novelty.py`.
-- PCA reconstruction-error code and outputs remain assigned separately (P5-05, P5-06).
+- PCA reconstruction-error code is implemented in `src/novelty.py` and is runnable with `python -m src.novelty --detector pca_error` (P5-05); downstream P5-06/P5-07 analysis is assigned separately.
 
 ## 9. Reproducibility
 
