@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 import src.novelty as novelty
+from scripts.dataset_fingerprint import fingerprint_dataframe
 
 
 def _small_data(n_participants=6, activities=("a", "b")):
@@ -316,8 +317,14 @@ def test_experiment_outputs_include_dataset_fingerprint_and_predictor_schema(
     for name in ("full", "pca"):
         table = pd.read_csv(paths[name])
         assert table.dataset_sha256.str.fullmatch(r"[0-9a-f]{64}").all()
+        assert table.dataset_content_fingerprint.eq(
+            fingerprint_dataframe(data).sha256,
+        ).all()
         assert table.dataset_rows.eq(len(data)).all()
         assert table.n_predictors.eq(2).all()
         assert table.predictor_columns.map(lambda value: json.loads(value) == ["f1", "f2"]).all()
     summary = pd.read_csv(paths["summary"])
     assert summary.dataset_sha256.str.fullmatch(r"[0-9a-f]{64}").all()
+    assert summary.dataset_content_fingerprint.eq(
+        fingerprint_dataframe(data).sha256,
+    ).all()
