@@ -6,6 +6,12 @@ This report presents the Isolation Forest experiments for P5-02, P5-03, and P5-0
 
 The task is binary novelty detection: flag a window as known or unknown. The detector does not identify which excluded activity produced an unknown score.
 
+## Run summary
+
+The completed run evaluated all 105 held-out participant × excluded-activity cases for each representation. Mean AUROC was 0.5990 with full features and 0.6203 with PCA; mean sensitivity was 0.1266 and 0.2080, and mean held-out test FPR was 0.0465 and 0.0471, respectively. The results are descriptive; the 95% intervals use 2,000 participant bootstrap resamples with seed 42. PCA retained 89–103 components across final outer fits and 86–102 across inner calibration fits.
+
+Dataset: `features_v2.csv`; content fingerprint `8c9be0cb0847fc597e5563626be932b5f7d939f8bb0f834fcf8f8782777a2c6e`; byte-level SHA-256 `ec85c5643c733722b5ffa06f6661e1eb4b17333586e8832ddd8a67d323217ab2`; 12,114 rows and 378 predictors.
+
 ## 2. Experimental protocol
 
 The experiment follows the agreed [Novelty Detection Protocol](../docs/novelty_protocol.md), decisions D10 and D11 in [the decision log](../docs/decisions.md), and uses `data/features/features_v2.csv` (12,114 windows, 15 participants, seven activities, 378 predictors). Predictor selection uses `get_predictor_columns()` so participant, trial, activity, activity-flag, and other metadata columns are not model inputs.

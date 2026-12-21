@@ -20,6 +20,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.metrics import roc_auc_score
 from sklearn.pipeline import Pipeline
 
+from scripts.dataset_fingerprint import fingerprint_dataframe
 from src.leakage_checks import (
     assert_outer_split,
     get_predictor_columns,
@@ -319,6 +320,7 @@ def run_experiments(
         raise FileNotFoundError(f"Feature dataset not found: {features_path}")
     data = pd.read_csv(features_path)
     predictors = get_predictor_columns(data)
+    dataset_content_fingerprint = fingerprint_dataframe(data).sha256
     digest = hashlib.sha256()
     with features_path.open("rb") as source:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
@@ -332,6 +334,7 @@ def run_experiments(
         table = run_isolation_forest(data, representation)
         table["dataset"] = str(features_path)
         table["dataset_sha256"] = dataset_sha256
+        table["dataset_content_fingerprint"] = dataset_content_fingerprint
         table["dataset_rows"] = len(data)
         table["n_predictors"] = len(predictors)
         table["predictor_columns"] = json.dumps(predictors)
@@ -344,6 +347,7 @@ def run_experiments(
         summary = summarize_isolation_forest(pd.concat(all_results, ignore_index=True))
         summary["dataset"] = str(features_path)
         summary["dataset_sha256"] = dataset_sha256
+        summary["dataset_content_fingerprint"] = dataset_content_fingerprint
         summary["dataset_rows"] = len(data)
         summary["n_predictors"] = len(predictors)
         summary.to_csv(summary_path, index=False)
