@@ -201,6 +201,7 @@ export DATA_DIR=/path/to/dataset        # PowerShell: $env:DATA_DIR="C:\path\to\
 | Novelty PCA reconstruction error (P5-05) | `python -m src.novelty --detector pca_error`     | `results/tables/novelty_pca_error.csv`                                                     |
 | Novelty PCA reconstruction summary (P5-06) | `python -m src.novelty --summarize pca_error` | `results/tables/novelty_summary_pca.csv`                                                   |
 | Novelty comparison table and figure (P5-07) | `python -m src.novelty_figures`               | `results/tables/novelty_comparison.csv` and `results/figures/fig_novelty_comparison.png`    |
+| ARM rules stability (P5-10)             | `python -m src.rules_stability`                 | `results/tables/rules_stability.csv`                                                       |
 | Summaries and confusion matrices        | `notebooks/04_classification.ipynb`             | `results/figures/`                                                                         |
 | v1 vs v2 comparison                     | `python scripts/compare_v1_v2.py`               | `results/tables/sensitivity_v1_vs_v2.csv`                                                  |
 

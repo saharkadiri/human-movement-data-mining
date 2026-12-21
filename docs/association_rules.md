@@ -62,6 +62,18 @@ The selected `N` and thresholds are refitted on all 14 outer-training participan
 
 `arm_rule_stability.csv` summarizes per-rule fold recurrence (`folds_present`, `recurrence_percent`) and mean training/held-out metrics; `arm_item_stability.csv` summarizes per-activity item recurrence across folds. In `arm_top_rules.csv`, `stable` is defined as `folds_present >= 10`; stable rules are ranked by `mean_training_lift` then `mean_training_class_coverage` (never held-out metrics) using the same no-shared-item filter (up to 3 per activity), and held-out metrics are reported afterward. If no rule reaches 10 of 15 folds, the most recurrent fallback (`stable = False`, `fallback_reason = "no_rule_met_10_of_15_folds"`) or a placeholder (`"no_rule_generated"`) is written.
 
+## P5-10 rules stability
+
+`src/rules_stability.py` (`python -m src.rules_stability`) builds the final summary table `results/tables/rules_stability.csv` directly from `arm_top_rules.csv` and `arm_rules_by_fold.csv` without rerunning ARM mining:
+
+- **Selection rule:** takes the first rule with `stable == True` per activity in `arm_top_rules.csv` (ranked by training `lift`, never by held-out metrics), yielding one representative rule per activity (7 rules on `features_v2`). If an activity has no stable rule, it is skipped and reported in the log output.
+- **Recurrence categories (D16 cut-offs):**
+  - `highly recurrent`: `folds_present >= 14` (14 or 15 of 15 folds)
+  - `recurrent`: `10 <= folds_present <= 13` (10 to 13 of 15 folds)
+  - `not recurrent`: `folds_present < 10` (excluded from stable rules)
+- **Spread columns:** for each selected rule, `valid_heldout_<metric>_{mean,std,min,max}` summarize `heldout_precision`, `heldout_lift`, and `heldout_class_coverage` strictly across rows in `arm_rules_by_fold.csv` with `valid_heldout == True` (sample standard deviation with `ddof=1`; `NaN` when fewer than 2 valid folds exist). `n_valid_heldout_folds` records how many folds contributed to those spreads. The overall `mean_training_*` and `mean_heldout_*` columns are recomputed from `arm_rules_by_fold.csv` and asserted to match `arm_top_rules.csv` within `1e-9`.
+- **Interpretation:** plain-language rule explanations belong in the **P5-04 report** and are not generated or stored by `src/rules_stability.py` (drafted in [ARM_stability.md](./ARM_stability.md)). Rules describe **co-occurrence** on held-out participants, **not causal relationships**.
+
 ## Limitations
 
 - Quintile boundaries are fold-relative, not universal physical thresholds.
