@@ -397,6 +397,34 @@ def test_pca_variance_fit_records_components():
     assert detector.n_components(model) < frame.shape[1]
 
 
+def test_pca_output_row_columns_equal_if_columns_plus_pca_k():
+    data = _small_data(n_participants=6, activities=("a", "b"))
+    predictors = ["f1", "f2"]
+    if_row = novelty.evaluate_novelty_case(
+        data, "P0", "b", "full", predictors,
+    )
+    pca_row = novelty.evaluate_novelty_case(
+        data,
+        "P0",
+        "b",
+        "pca_k2",
+        predictors,
+        novelty.pca_reconstruction_error_detector(2),
+    )
+    assert set(pca_row) == set(if_row) | {"pca_k"}
+
+
+def test_pca_integer_k_and_invalid_k():
+    rng = np.random.default_rng(123)
+    frame = pd.DataFrame(rng.normal(size=(40, 12)))
+    detector = novelty.pca_reconstruction_error_detector(10)
+    model = detector.fit(frame)
+    assert detector.n_components(model) == 10
+    for invalid_k in (0, 0.5):
+        with pytest.raises(ValueError):
+            novelty.pca_reconstruction_error_detector(invalid_k)
+
+
 def test_pca_detector_keeps_unknown_activity_and_held_out_participant_out_of_fits():
     data = _small_data(n_participants=6, activities=("a", "b"))
     fitted_indices = []
