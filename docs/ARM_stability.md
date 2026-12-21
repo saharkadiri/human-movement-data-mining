@@ -9,7 +9,7 @@ The following existing files were inspected prior to implementation, without mod
 - `results/tables/arm_rule_stability.csv` — 702 aggregated rule rows across the 15 Leave-One-Participant-Out (LOPO) folds.
 - `results/tables/arm_rules_by_fold.csv` — 7,465 fold-level rule rows covering all 15 unique participants (`BT01`, `BT02`, `BT03`, `BT06`, `BT07`, `BT08`, `BT09`, `BT10`, `BT11`, `BT12`, `BT13`, `BT14`, `BT15`, `BT16`, `BT17`).
 
-**Consistency check:** All stored metrics in `arm_top_rules.csv` and `arm_rule_stability.csv` match the exact aggregations recomputed from `arm_rules_by_fold.csv` within a tolerance of `1e-12`. No inconsistencies were found between the source code and the CSV files.
+**Consistency check:** All stored metrics in `arm_top_rules.csv` and `arm_rule_stability.csv` match the exact aggregations recomputed from `arm_rules_by_fold.csv` within a tolerance of `1e-9` (the script asserts `1e-9` directly against `arm_top_rules.csv`). No inconsistencies were found between the source code and the CSV files.
 
 ## 2. Selection of the Seven Representative Rules
 
@@ -42,7 +42,7 @@ The final deliverable is:
 
 `results/tables/rules_stability.csv`
 
-It contains exactly **7 rows and 17 columns**, representing one selected rule per activity.
+It contains exactly **7 rows and 30 columns**, representing one selected rule per activity (run with `python -m src.rules_stability`; log saved to `results/logs/run_v2_rules_stability.txt`). Plain-language explanations are not generated or stored by the P5-10 module; they belong in the **P5-04 report** (drafted in Section 5.1 below).
 
 ## 4. Final CSV Columns
 
@@ -58,18 +58,19 @@ The output contains the following groups of columns.
 **Stability:**
 
 - `folds_present`
+- `n_valid_heldout_folds`
 - `recurrence_percent`
 - `stable`
 - `stability_status`
 
-**Training performance:**
+**Training performance (overall fold means, asserted equal to `arm_top_rules.csv` within `1e-9`):**
 
 - `mean_training_support`
 - `mean_training_confidence`
 - `mean_training_lift`
 - `mean_training_class_coverage`
 
-**Held-out performance:**
+**Held-out performance (overall fold means, asserted equal to `arm_top_rules.csv` within `1e-9`):**
 
 - `mean_heldout_support`
 - `mean_heldout_confidence`
@@ -77,67 +78,73 @@ The output contains the following groups of columns.
 - `mean_heldout_class_coverage`
 - `mean_heldout_precision`
 
-The `stability_status` column provides a descriptive interpretation of recurrence:
+**Held-out spread across `valid_heldout == True` folds only (sample SD with `ddof=1`; `NaN` if fewer than 2 valid folds):**
 
-- 14/15 or 15/15 folds: `Highly recurrent`
-- 10/15 to 13/15 folds: `Less recurrent`
+- `valid_heldout_precision_mean`, `valid_heldout_precision_std`, `valid_heldout_precision_min`, `valid_heldout_precision_max`
+- `valid_heldout_lift_mean`, `valid_heldout_lift_std`, `valid_heldout_lift_min`, `valid_heldout_lift_max`
+- `valid_heldout_class_coverage_mean`, `valid_heldout_class_coverage_std`, `valid_heldout_class_coverage_min`, `valid_heldout_class_coverage_max`
 
-These labels are descriptive and do not introduce a new statistical stability definition.
+The `stability_status` column is computed in code using the D16 recurrence cut-offs:
+
+- `folds_present >= 14` (14/15 or 15/15 folds): `highly recurrent`
+- `10 <= folds_present <= 13` (10/15 to 13/15 folds): `recurrent`
+- `folds_present < 10`: `not recurrent` (excluded from stable rules)
+
+If an activity has no stable rule in `arm_top_rules.csv`, `src/rules_stability.py` skips it and reports it in the CLI output and log. These labels are descriptive and do not introduce a new statistical stability definition.
 
 ## 5. Selected Rules and Performance
 
 The following table presents the seven selected association rules and their main training and held-out metrics.
 
-| Activity    | Selected rule                                                                                                             | Recurrence | Training lift | Held-out support | Held-out confidence | Held-out lift |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------- | ---------: | ------------: | ---------------: | ------------------: | ------------: |
-| stairs      | IF foot_imu_l_accel_x_dominant_frequency=high AND shank_imu_l_accel_x_dominant_frequency=low THEN activity=stairs         |       100% |         12.14 |         0.007789 |              0.4584 |         12.30 |
-| squats      | IF shank_imu_r_accel_x_dominant_frequency=very_low AND thigh_imu_l_accel_x_spectral_energy=very_high THEN activity=squats |       100% |          8.85 |         0.023907 |              0.5408 |         10.48 |
-| ball_toss   | IF foot_imu_l_accel_magnitude_rms=very_low AND thigh_imu_l_gyro_x_range=very_high THEN activity=ball_toss                 |     73.33% |         13.74 |         0.000097 |              0.5000 |          6.06 |
-| cutting     | IF foot_imu_l_accel_magnitude_rms=very_high AND thigh_imu_l_gyro_x_dominant_frequency=low THEN activity=cutting           |     93.33% |         11.28 |         0.013324 |              0.9272 |         11.56 |
-| jump        | IF foot_imu_l_accel_magnitude_rms=medium AND thigh_imu_l_accel_x_spectral_energy=very_high THEN activity=jump             |       100% |          4.04 |         0.034763 |              0.9811 |          4.10 |
-| normal_walk | IF foot_imu_l_accel_magnitude_rms=very_high AND thigh_imu_l_gyro_x_range=medium THEN activity=normal_walk                 |       100% |          3.52 |         0.042743 |              0.8468 |          3.34 |
-| lift_weight | IF foot_imu_l_accel_magnitude_rms=very_low AND thigh_imu_l_accel_x_spectral_energy=very_low THEN activity=lift_weight     |       100% |          3.47 |         0.042048 |              0.9378 |          3.65 |
+| Activity    | Selected rule                                                                                                             | `folds_present` (`valid`) | `stability_status` | Training lift | Held-out precision (mean ± SD; min–max) | Held-out lift (mean ± SD; min–max) |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------: | ------------------ | ------------: | --------------------------------------: | ---------------------------------: |
+| stairs      | IF foot_imu_l_accel_x_dominant_frequency=high AND shank_imu_l_accel_x_dominant_frequency=low THEN activity=stairs         |                   15 (15) | `highly recurrent` |         12.14 |        0.4584 ± 0.2330 (0.0625–0.8750) |  12.2973 ± 5.4418 (5.1143–23.8551) |
+| squats      | IF shank_imu_r_accel_x_dominant_frequency=very_low AND thigh_imu_l_accel_x_spectral_energy=very_high THEN activity=squats |                   15 (15) | `highly recurrent` |          8.85 |        0.5408 ± 0.1523 (0.2681–0.8158) |  10.4788 ± 3.1467 (4.3708–15.0141) |
+| ball_toss   | IF foot_imu_l_accel_magnitude_rms=very_low AND thigh_imu_l_gyro_x_range=very_high THEN activity=ball_toss                 |                    11 (2) | `recurrent`        |         13.74 |        0.5000 ± 0.7071 (0.0000–1.0000) |   6.0584 ± 8.5679 (0.0000–12.1169) |
+| cutting     | IF foot_imu_l_accel_magnitude_rms=very_high AND thigh_imu_l_gyro_x_dominant_frequency=low THEN activity=cutting           |                   14 (14) | `highly recurrent` |         11.28 |        0.9272 ± 0.1069 (0.6667–1.0000) |  11.5649 ± 3.5426 (6.1724–17.9423) |
+| jump        | IF foot_imu_l_accel_magnitude_rms=medium AND thigh_imu_l_accel_x_spectral_energy=very_high THEN activity=jump             |                   15 (15) | `highly recurrent` |          4.04 |        0.9811 ± 0.0355 (0.9048–1.0000) |    4.1030 ± 0.4230 (3.6227–5.0548) |
+| normal_walk | IF foot_imu_l_accel_magnitude_rms=very_high AND thigh_imu_l_gyro_x_range=medium THEN activity=normal_walk                 |                   15 (15) | `highly recurrent` |          3.52 |        0.8468 ± 0.1938 (0.3333–1.0000) |    3.3393 ± 0.7740 (1.3377–4.1740) |
+| lift_weight | IF foot_imu_l_accel_magnitude_rms=very_low AND thigh_imu_l_accel_x_spectral_energy=very_low THEN activity=lift_weight     |                   15 (13) | `highly recurrent` |          3.47 |        0.9378 ± 0.0654 (0.8197–1.0000) |    3.6454 ± 0.4523 (3.0625–4.5664) |
 
-**Note:** Held-out support and class coverage are averaged over all folds in which the rule was present. Held-out confidence, lift, and precision are averaged only over valid held-out evaluations. Therefore, the denominators are not necessarily the same for all metrics. This is explained in Section 7.
+**Note:** Overall `mean_heldout_support` and `mean_heldout_class_coverage` are averaged over all folds in which the rule was present (matching `arm_top_rules.csv`). All `valid_heldout_*_{mean,std,min,max}` spread columns are computed strictly over folds with `valid_heldout == True`. See Section 7 for denominator details.
 
-### 5.1 Interpretation of the Selected Rules
+### 5.1 Plain-Language Explanations of the Selected Rules
 
-Each rule describes a combination of discretized sensor features associated with a particular activity.
+Each sentence is derived from `docs/feature_dictionary.md` definitions, training-fitted quintile levels (`very_low` … `very_high`), and the rule's held-out mean precision. These explanations belong in the **P5-04 report** and are not generated or stored by `src/rules_stability.py`:
 
-- **Stairs:** A high dominant frequency in the left foot acceleration signal combined with a low dominant frequency in the left shank acceleration signal is associated with stair activity.
-- **Squats:** Very low dominant frequency in the right shank acceleration signal combined with very high spectral energy in the left thigh acceleration signal is associated with squats.
-- **Ball toss:** Very low left foot acceleration magnitude RMS combined with very high left thigh gyroscope range is associated with ball-toss activity.
-- **Cutting:** Very high left foot acceleration magnitude RMS combined with low dominant frequency in the left thigh gyroscope signal is associated with cutting.
-- **Jump:** Medium left foot acceleration magnitude RMS combined with very high left thigh acceleration spectral energy is associated with jumping.
-- **Normal walk:** Very high left foot acceleration magnitude RMS combined with medium left thigh gyroscope range is associated with normal walking.
-- **Lift weight:** Very low left foot acceleration magnitude RMS combined with very low left thigh acceleration spectral energy is associated with weight lifting.
+- **stairs:** Windows with a high left-foot X-axis acceleration dominant frequency and a low left-shank X-axis acceleration dominant frequency tend to co-occur with stairs (precision about 0.46 on held-out participants).
+- **squats:** Windows with a very low right-shank X-axis acceleration dominant frequency and very high left-thigh X-axis acceleration spectral energy tend to co-occur with squats (precision about 0.54 on held-out participants).
+- **ball_toss:** Windows with very low left-foot acceleration magnitude RMS and a very high left-thigh X-axis gyroscope range tend to co-occur with ball_toss (precision about 0.50 on held-out participants).
+- **cutting:** Windows with very high left-foot acceleration magnitude RMS and a low left-thigh X-axis gyroscope dominant frequency mostly co-occur with cutting (precision about 0.93 on held-out participants).
+- **jump:** Windows with moderate left-foot acceleration magnitude RMS and very high left-thigh X-axis acceleration spectral energy mostly co-occur with jump (precision about 0.98 on held-out participants).
+- **normal_walk:** Windows with very high left-foot acceleration magnitude RMS and a moderate left-thigh X-axis gyroscope range mostly co-occur with normal_walk (precision about 0.85 on held-out participants).
+- **lift_weight:** Windows with very low left-foot acceleration magnitude RMS and very low left-thigh X-axis acceleration spectral energy mostly co-occur with lift_weight (precision about 0.94 on held-out participants).
 
-These interpretations describe associations in the dataset. They do not establish causal relationships between sensor measurements and activities.
+These explanations describe **co-occurrence** on held-out participants. They do not establish causal relationships between sensor measurements and activities.
 
 ## 6. Validation Results
 
 All validation checks implemented in `src/rules_stability.py` passed.
 
-1. `results/tables/rules_stability.csv` exists and contains exactly 7 rows.
-2. Every required activity appears exactly once and in the specified order.
-3. Each selected rule matches the first corresponding row in `arm_top_rules.csv`.
-4. All copied stability, training, and held-out metric values match the source files within `1e-12`.
-5. Fold counts, recurrence percentages, and mean metrics match the fold-level evidence.
-6. Held-out aggregation denominators and invalid evaluations were verified per rule.
-7. The `ball_toss` limitation is explicitly documented.
-8. Existing ARM outputs and `src/association_rules.py` were preserved unchanged.
+1. `results/tables/rules_stability.csv` exists and contains exactly 7 rows and 30 columns (without `explanation`).
+2. Every required activity appears exactly once and in the specified order (any activity with no stable rule is skipped and logged).
+3. Each selected rule matches the first `stable == True` corresponding row in `arm_top_rules.csv` (never reordered by held-out metrics).
+4. All copied stability, training, and held-out mean values match `arm_top_rules.csv` within `1e-9`.
+5. Spread columns (`valid_heldout_*_{mean,std,min,max}`) are computed strictly from `valid_heldout == True` rows.
+6. Synthetic unit tests in `tests/test_rules_stability.py` pass (`9 passed`).
+7. Existing ARM outputs and `src/association_rules.py` were preserved unchanged.
 
 ### 6.1 Per-Rule Verification Summary
 
-| Activity    | Folds present | Recurrence | Stability status | Valid held-out | Invalid held-out | Absent from folds      | Support/coverage denominator | Confidence/lift/precision denominator |
-| ----------- | ------------: | ---------: | ---------------- | -------------: | ---------------: | ---------------------- | ---------------------------: | ------------------------------------: |
-| stairs      |         15/15 |    100.00% | Highly recurrent |             15 |                0 | None                   |                           15 |                                    15 |
-| squats      |         15/15 |    100.00% | Highly recurrent |             15 |                0 | None                   |                           15 |                                    15 |
-| ball_toss   |         11/15 |     73.33% | Less recurrent   |              2 |                9 | BT01, BT02, BT08, BT09 |                           11 |                                     2 |
-| cutting     |         14/15 |     93.33% | Highly recurrent |             14 |                0 | BT11                   |                           14 |                                    14 |
-| jump        |         15/15 |    100.00% | Highly recurrent |             15 |                0 | None                   |                           15 |                                    15 |
-| normal_walk |         15/15 |    100.00% | Highly recurrent |             15 |                0 | None                   |                           15 |                                    15 |
-| lift_weight |         15/15 |    100.00% | Highly recurrent |             13 |                2 | None                   |                           15 |                                    13 |
+| Activity    | Folds present | Recurrence | Stability status   | Valid held-out | Invalid held-out | Absent from folds      | Support/coverage denominator | Confidence/lift/precision denominator |
+| ----------- | ------------: | ---------: | ------------------ | -------------: | ---------------: | ---------------------- | ---------------------------: | ------------------------------------: |
+| stairs      |         15/15 |    100.00% | `highly recurrent` |             15 |                0 | None                   |                           15 |                                    15 |
+| squats      |         15/15 |    100.00% | `highly recurrent` |             15 |                0 | None                   |                           15 |                                    15 |
+| ball_toss   |         11/15 |     73.33% | `recurrent`        |              2 |                9 | BT01, BT02, BT08, BT09 |                           11 |                                     2 |
+| cutting     |         14/15 |     93.33% | `highly recurrent` |             14 |                0 | BT11                   |                           14 |                                    14 |
+| jump        |         15/15 |    100.00% | `highly recurrent` |             15 |                0 | None                   |                           15 |                                    15 |
+| normal_walk |         15/15 |    100.00% | `highly recurrent` |             15 |                0 | None                   |                           15 |                                    15 |
+| lift_weight |         15/15 |    100.00% | `highly recurrent` |             13 |                2 | None                   |                           15 |                                    13 |
 
 ## Valid held-out::The antecedent and consequent both occur, so the rule can be evaluated.
 
@@ -236,7 +243,7 @@ This is another example of why the aggregation denominator must be considered wh
 
 The P5-10 analysis evaluates the stability of selected association rules across 15 Leave-One-Participant-Out folds.
 
-Six of the seven selected rules are highly recurrent, appearing in at least 14 of the 15 folds. The selected `ball_toss` rule is less recurrent, appearing in 11 folds.
+Six of the seven selected rules are `highly recurrent`, appearing in at least 14 of the 15 folds. The selected `ball_toss` rule is `recurrent`, appearing in 11 folds.
 
 The results also show that recurrence alone does not guarantee strong generalization. The `ball_toss` rule illustrates this distinction: although it satisfies the recurrence threshold, its held-out support is extremely low, and its confidence and lift are based on only two valid evaluations.
 
