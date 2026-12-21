@@ -41,7 +41,7 @@ These all-activities rows average the seven activity cases within each participa
 
 For every k, `ball_toss` and `squats` had mean AUROC below 0.5 (and k=5 `stairs` also did); below-chance AUROC means the unknown windows tended to receive scores that were more normal than known-activity windows rather than more anomalous, not that every individual window reversed rank.
 
-The k setting changes results by activity: k=5 is highest for `jump`, k=20 is highest for `lift_weight` and `normal_walk`, and 95% variance is highest for `cutting`; no single k is highest everywhere.
+The k setting changes results by activity: k=5 is highest for `jump` and `squats`, k=20 is highest for `ball_toss`, `lift_weight`, and `normal_walk`, 95% variance is highest for `cutting` and `stairs`; no single k is highest everywhere.
 
 Overall all-activities sensitivity at the 5% threshold is 0.1266 for IF full, 0.2079 for IF PCA 95%, 0.2253 for PCA error k=5, 0.2316 for PCA error k=10, 0.2379 for PCA error k=20, and 0.2409 for PCA error 95%.
 
