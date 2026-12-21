@@ -326,13 +326,13 @@ For each case, detector and representation, include:
 
 ### 8.3 Code, outputs and tests
 
-- **Code:** Isolation Forest in `src/novelty.py` (P5-02, P5-03); PCA reconstruction error in the same module or a sibling module (P5-05, P5-06).
+- **Isolation Forest implementation:** `src/novelty.py` (P5-02, P5-03). Run both representations with `python -m src.novelty`; optionally select one with `--representation full` or `--representation pca`. The runner uses the default `data/features/features_v2.csv`, or accepts `--features PATH` and `--results-dir PATH`.
 - **Outputs:** `results/tables/novelty_if_full.csv`, `novelty_if_pca.csv`, `novelty_pca_error.csv`, and the summary tables `novelty_summary_if.csv` and `novelty_summary_pca.csv`.
-- **Tests required before the full run:**
-  - the unknown activity and the held-out participant never reach any fit;
-  - score orientation (an obvious outlier gets a higher score);
-  - the weighted-quantile rule on a small hand-made example;
-  - AUROC reported as undefined when a test fold lacks a class.
+- **Isolation Forest outputs:** `novelty_if_full.csv` and `novelty_if_pca.csv` contain one row per held-out participant × excluded activity case; `novelty_summary_if.csv` summarizes metrics by representation and excluded activity. The PCA output records the final fit's component count and the count/participant split for every inner calibration fit.
+- **Completed run (2026-12-20):** both representations contain 105/105 cases (15 participants × 7 activities), with no duplicate or missing cases. Mean case-level AUROC was 0.5990 for full features and 0.6203 for PCA; mean sensitivity was 0.1266 and 0.2080; mean test FPR was 0.0465 and 0.0471, respectively. These are descriptive averages across the repeated participant/activity cases, not inferential comparisons. The sensitivities are low, so they indicate limited detection at the calibrated threshold; the small AUROC difference does not establish that one representation is better. The summary includes 95% percentile intervals from 2,000 participant bootstrap resamples (seed 42) for each representation/activity group. The PCA final-fit count ranged from 89 to 103; inner calibration fits ranged from 86 to 102, as each fit selected its own 95%-variance dimension.
+- **Dataset record:** `features_v2.csv` (12,114 rows; 378 predictors); SHA-256 `ec85c5643c733722b5ffa06f6661e1eb4b17333586e8832ddd8a67d323217ab2`. Row-level IF outputs include the dataset path, fingerprint, row count, predictor count and predictor-column list.
+- **Validation:** `tests/test_novelty.py` covers leakage boundaries, cross-fit coverage, PCA fit records, threshold calculation, score orientation, estimator settings, missing-class AUROC, and case/output summaries.
+- PCA reconstruction-error code and outputs remain assigned separately (P5-05, P5-06).
 
 ## 9. Reproducibility
 
