@@ -198,6 +198,7 @@ export DATA_DIR=/path/to/dataset        # PowerShell: $env:DATA_DIR="C:\path\to\
 | Clustering stability (P4-05)            | `python -m src.clustering_stability`            | `results/tables/clustering_stability*` and `results/figures/clustering_stability_vs_k.png` |
 | Activity-consequent association rules   | `python -m src.association_rules`               | `results/tables/arm_*` and `results/figures/arm_*`                                         |
 | ARM rules stability (P5-10)             | `python -m src.rules_stability`                 | `results/tables/rules_stability.csv`                                                       |
+| Novelty Isolation Forest (P5-02/P5-03)  | `python -m src.novelty`                         | `results/tables/novelty_if_*.csv` and `novelty_summary_if.csv`                             |
 | Summaries and confusion matrices        | `notebooks/04_classification.ipynb`             | `results/figures/`                                                                         |
 | v1 vs v2 comparison                     | `python scripts/compare_v1_v2.py`               | `results/tables/sensitivity_v1_vs_v2.csv`                                                  |
 

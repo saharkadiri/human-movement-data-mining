@@ -326,13 +326,13 @@ For each case, detector and representation, include:
 
 ### 8.3 Code, outputs and tests
 
-- **Code:** Isolation Forest in `src/novelty.py` (P5-02, P5-03); PCA reconstruction error in the same module or a sibling module (P5-05, P5-06).
+- **Isolation Forest implementation:** `src/novelty.py` (P5-02, P5-03). Run both representations with `python -m src.novelty`; optionally select one with `--representation full` or `--representation pca`. The runner uses the default `data/features/features_v2.csv`, or accepts `--features PATH` and `--results-dir PATH`.
 - **Outputs:** `results/tables/novelty_if_full.csv`, `novelty_if_pca.csv`, `novelty_pca_error.csv`, and the summary tables `novelty_summary_if.csv` and `novelty_summary_pca.csv`.
-- **Tests required before the full run:**
-  - the unknown activity and the held-out participant never reach any fit;
-  - score orientation (an obvious outlier gets a higher score);
-  - the weighted-quantile rule on a small hand-made example;
-  - AUROC reported as undefined when a test fold lacks a class.
+- **Isolation Forest outputs:** `novelty_if_full.csv` and `novelty_if_pca.csv` contain one row per held-out participant × excluded activity case; `novelty_summary_if.csv` summarizes metrics by representation and excluded activity. The PCA output records the final fit's component count and the count/participant split for every inner calibration fit.
+- Dataset: features_v2.csv, identified by its content fingerprint (scripts/dataset_fingerprint.py, value in README.md); byte-level SHA-256 can differ between machines.
+- **Validation:** `tests/test_novelty.py` covers leakage boundaries, cross-fit coverage, PCA fit records, threshold calculation, score orientation, estimator settings, missing-class AUROC, and case/output summaries.
+- **Tests required before a full run:** verify that the unknown activity and held-out participant never reach a fit; verify score orientation; verify the weighted-quantile rule on a hand-made example; verify AUROC is undefined when a test class is missing. These checks are implemented in `tests/test_novelty.py`.
+- PCA reconstruction-error code and outputs remain assigned separately (P5-05, P5-06).
 
 ## 9. Reproducibility
 

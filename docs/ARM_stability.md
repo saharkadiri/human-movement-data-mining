@@ -98,13 +98,13 @@ The following table presents the seven selected association rules and their main
 
 | Activity    | Selected rule                                                                                                             | `folds_present` (`valid`) | `stability_status` | Training lift | Held-out precision (mean ± SD; min–max) | Held-out lift (mean ± SD; min–max) |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------: | ------------------ | ------------: | --------------------------------------: | ---------------------------------: |
-| stairs      | IF foot_imu_l_accel_x_dominant_frequency=high AND shank_imu_l_accel_x_dominant_frequency=low THEN activity=stairs         |                   15 (15) | `highly recurrent` |         12.14 |        0.4584 ± 0.2330 (0.0625–0.8750) |  12.2973 ± 5.4418 (5.1143–23.8551) |
-| squats      | IF shank_imu_r_accel_x_dominant_frequency=very_low AND thigh_imu_l_accel_x_spectral_energy=very_high THEN activity=squats |                   15 (15) | `highly recurrent` |          8.85 |        0.5408 ± 0.1523 (0.2681–0.8158) |  10.4788 ± 3.1467 (4.3708–15.0141) |
-| ball_toss   | IF foot_imu_l_accel_magnitude_rms=very_low AND thigh_imu_l_gyro_x_range=very_high THEN activity=ball_toss                 |                    11 (2) | `recurrent`        |         13.74 |        0.5000 ± 0.7071 (0.0000–1.0000) |   6.0584 ± 8.5679 (0.0000–12.1169) |
-| cutting     | IF foot_imu_l_accel_magnitude_rms=very_high AND thigh_imu_l_gyro_x_dominant_frequency=low THEN activity=cutting           |                   14 (14) | `highly recurrent` |         11.28 |        0.9272 ± 0.1069 (0.6667–1.0000) |  11.5649 ± 3.5426 (6.1724–17.9423) |
-| jump        | IF foot_imu_l_accel_magnitude_rms=medium AND thigh_imu_l_accel_x_spectral_energy=very_high THEN activity=jump             |                   15 (15) | `highly recurrent` |          4.04 |        0.9811 ± 0.0355 (0.9048–1.0000) |    4.1030 ± 0.4230 (3.6227–5.0548) |
-| normal_walk | IF foot_imu_l_accel_magnitude_rms=very_high AND thigh_imu_l_gyro_x_range=medium THEN activity=normal_walk                 |                   15 (15) | `highly recurrent` |          3.52 |        0.8468 ± 0.1938 (0.3333–1.0000) |    3.3393 ± 0.7740 (1.3377–4.1740) |
-| lift_weight | IF foot_imu_l_accel_magnitude_rms=very_low AND thigh_imu_l_accel_x_spectral_energy=very_low THEN activity=lift_weight     |                   15 (13) | `highly recurrent` |          3.47 |        0.9378 ± 0.0654 (0.8197–1.0000) |    3.6454 ± 0.4523 (3.0625–4.5664) |
+| stairs      | IF foot_imu_l_accel_x_dominant_frequency=high AND shank_imu_l_accel_x_dominant_frequency=low THEN activity=stairs         |                   15 (15) | `highly recurrent` |         12.14 |         0.4584 ± 0.2330 (0.0625–0.8750) |  12.2973 ± 5.4418 (5.1143–23.8551) |
+| squats      | IF shank_imu_r_accel_x_dominant_frequency=very_low AND thigh_imu_l_accel_x_spectral_energy=very_high THEN activity=squats |                   15 (15) | `highly recurrent` |          8.85 |         0.5408 ± 0.1523 (0.2681–0.8158) |  10.4788 ± 3.1467 (4.3708–15.0141) |
+| ball_toss   | IF foot_imu_l_accel_magnitude_rms=very_low AND thigh_imu_l_gyro_x_range=very_high THEN activity=ball_toss                 |                    11 (2) | `recurrent`        |         13.74 |         0.5000 ± 0.7071 (0.0000–1.0000) |   6.0584 ± 8.5679 (0.0000–12.1169) |
+| cutting     | IF foot_imu_l_accel_magnitude_rms=very_high AND thigh_imu_l_gyro_x_dominant_frequency=low THEN activity=cutting           |                   14 (14) | `highly recurrent` |         11.28 |         0.9272 ± 0.1069 (0.6667–1.0000) |  11.5649 ± 3.5426 (6.1724–17.9423) |
+| jump        | IF foot_imu_l_accel_magnitude_rms=medium AND thigh_imu_l_accel_x_spectral_energy=very_high THEN activity=jump             |                   15 (15) | `highly recurrent` |          4.04 |         0.9811 ± 0.0355 (0.9048–1.0000) |    4.1030 ± 0.4230 (3.6227–5.0548) |
+| normal_walk | IF foot_imu_l_accel_magnitude_rms=very_high AND thigh_imu_l_gyro_x_range=medium THEN activity=normal_walk                 |                   15 (15) | `highly recurrent` |          3.52 |         0.8468 ± 0.1938 (0.3333–1.0000) |    3.3393 ± 0.7740 (1.3377–4.1740) |
+| lift_weight | IF foot_imu_l_accel_magnitude_rms=very_low AND thigh_imu_l_accel_x_spectral_energy=very_low THEN activity=lift_weight     |                   15 (13) | `highly recurrent` |          3.47 |         0.9378 ± 0.0654 (0.8197–1.0000) |    3.6454 ± 0.4523 (3.0625–4.5664) |
 
 **Note:** Overall `mean_heldout_support` and `mean_heldout_class_coverage` are averaged over all folds in which the rule was present (matching `arm_top_rules.csv`). All `valid_heldout_*_{mean,std,min,max}` spread columns are computed strictly over folds with `valid_heldout == True`. See Section 7 for denominator details.
 
@@ -114,7 +114,7 @@ Each sentence is derived from `docs/feature_dictionary.md` definitions, training
 
 - **stairs:** Windows with a high left-foot X-axis acceleration dominant frequency and a low left-shank X-axis acceleration dominant frequency tend to co-occur with stairs (precision about 0.46 on held-out participants).
 - **squats:** Windows with a very low right-shank X-axis acceleration dominant frequency and very high left-thigh X-axis acceleration spectral energy tend to co-occur with squats (precision about 0.54 on held-out participants).
-- **ball_toss:** Windows with very low left-foot acceleration magnitude RMS and a very high left-thigh X-axis gyroscope range tend to co-occur with ball_toss (precision about 0.50 on held-out participants).
+- **ball_toss:** Windows with very low left-foot acceleration magnitude RMS and a very high left-thigh X-axis gyroscope range tend to co-occur with ball_toss (precision about 0.50 on held-out participants, **based on only 2 valid held-out evaluations; see §8**).
 - **cutting:** Windows with very high left-foot acceleration magnitude RMS and a low left-thigh X-axis gyroscope dominant frequency mostly co-occur with cutting (precision about 0.93 on held-out participants).
 - **jump:** Windows with moderate left-foot acceleration magnitude RMS and very high left-thigh X-axis acceleration spectral energy mostly co-occur with jump (precision about 0.98 on held-out participants).
 - **normal_walk:** Windows with very high left-foot acceleration magnitude RMS and a moderate left-thigh X-axis gyroscope range mostly co-occur with normal_walk (precision about 0.85 on held-out participants).
@@ -146,11 +146,11 @@ All validation checks implemented in `src/rules_stability.py` passed.
 | normal_walk |         15/15 |    100.00% | `highly recurrent` |             15 |                0 | None                   |                           15 |                                    15 |
 | lift_weight |         15/15 |    100.00% | `highly recurrent` |             13 |                2 | None                   |                           15 |                                    13 |
 
-## Valid held-out::The antecedent and consequent both occur, so the rule can be evaluated.
+**Evaluation status of a rule in a held-out fold:**
 
-## Invalid held-out::The rule exists, but its antecedent never occurs, so confidence, lift and precision cannot be meaningfully calculated.
-
-## Absent from folds :: Rule was not discovered during training of those folds , so there was no rule to evaluate on the held-out participant.
+- **Valid:** the rule's conditions occur at least once in the held-out participant's windows, and that participant has windows of the activity (not necessarily the same windows). Confidence, lift and precision can be computed.
+- **Invalid:** the rule was found in training, but its conditions never occur in the held-out participant's windows, or the participant has no windows of that activity. Confidence, lift and precision are undefined (NaN).
+- **Absent:** the rule was not found when mining that fold's training participants, so there is nothing to evaluate.
 
 ## 7. Held-Out Metric Aggregation Methodology and Denominators
 
