@@ -4,7 +4,7 @@
 
 ## Data and predictors
 
-The notebook loads `data/features/features_v1.csv`, which currently contains 14,504 windows and 392 columns. It uses the project's `get_predictor_columns` helper to select 378 numeric movement features while excluding identifiers, timestamps, activity labels, and annotation columns. The data's real activity field is named `activity_label`.
+The notebook loads `data/features/features_v2.csv`, which currently contains 12,114 active windows. It uses the project's `get_predictor_columns` helper to select 378 numeric movement features while excluding identifiers, timestamps, activity labels, and annotation columns. The data's real activity field is named `activity_label`.
 
 The participant ID, trial ID, and activity label remain metadata; none are included in the K-means feature matrix. In particular, activity labels are not used to fit clusters or choose K.
 
@@ -28,7 +28,7 @@ This separation prevents validation-participant data from affecting imputation, 
 
 The notebook aggregates the training-fold Silhouette scores for each K and plots their means with fold standard-deviation error bars. This global table and plot are descriptive only. The notebook does **not** choose one global K: each fold selects its own K from its own training-fold scores, without using held-out features or labels.
 
-For the current results, the global mean Silhouette is highest for K=4 (about 0.2256), followed by K=5 (about 0.2223). K=4 is selected in 14 folds; K=5 is selected for held-out participant BT11. Silhouette describes cluster cohesion and separation. It does not show that K is optimal for activity recognition.
+For the current results, the global mean Silhouette is highest for K=4 (0.2435), followed by K=6 (0.2005) and K=5 (0.1953). K=4 is selected in all 15 folds (training Silhouette range `0.2383`–`0.2543`), matching D17's stability analysis (`src/clustering_stability.py`), which also selects `k = 4`. Silhouette describes cluster cohesion and separation. It does not show that K is optimal for activity recognition.
 
 ## External comparison with activity labels
 
@@ -42,7 +42,7 @@ Only after each fold selects K and predicts the held-out cluster IDs does the no
 
 Cluster IDs are arbitrary and are not activity predictions. IDs from different LOPO folds are not aligned, because each fold has a separately fitted K-means model. Therefore, the contingency file preserves the held-out participant dimension rather than combining same-numbered clusters across folds.
 
-Current external results are ARI `0.3553 ± 0.0598` and NMI `0.4879 ± 0.0556` across participant folds. These describe agreement between two partitions; they are not classification accuracy.
+Current external results are ARI `0.355 ± 0.032` and NMI `0.493 ± 0.021` across participant folds. These describe agreement between two partitions; they are not classification accuracy.
 
 ## Outputs
 
