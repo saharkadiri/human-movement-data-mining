@@ -1,6 +1,3 @@
-$ .\.venv\Scripts\python.exe -m src.novelty --summarize pca_error
-pca_error summary: results\tables\novelty_summary_pca.csv
-
 $ .\.venv\Scripts\python.exe -m src.novelty_figures
 novelty_comparison.csv
 fig_novelty_comparison.png

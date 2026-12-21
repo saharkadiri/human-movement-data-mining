@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -528,3 +529,49 @@ def test_refactored_isolation_forest_summary_matches_saved_csv():
     }
     saved_core = saved[[c for c in saved.columns if c not in metadata]]
     pd.testing.assert_frame_equal(computed.reset_index(drop=True), saved_core.reset_index(drop=True))
+
+
+def test_generated_report_tables_match_pca_summary_rounded():
+    from src.novelty_figures import PCA_REPRESENTATIONS, build_report_tables
+
+    summary = pd.read_csv("results/tables/novelty_summary_pca.csv")
+    by_activity, all_activities = build_report_tables(summary)
+    decimal_pattern = r"\b\d+\.\d{4}\b"
+
+    for table_text, include_all in (
+        (by_activity, False),
+        (all_activities, True),
+    ):
+        actual = re.findall(decimal_pattern, table_text)
+        expected = []
+        if include_all:
+            rows_with_keys = [
+                (
+                    summary[
+                        summary.representation.eq(representation)
+                        & summary.unknown_activity.eq("all_activities")
+                    ].iloc[0],
+                )
+                for representation, _ in PCA_REPRESENTATIONS
+            ]
+        else:
+            activities = [
+                "ball_toss", "cutting", "jump", "lift_weight",
+                "normal_walk", "squats", "stairs",
+            ]
+            rows_with_keys = [
+                (
+                    summary[
+                        summary.representation.eq(representation)
+                        & summary.unknown_activity.eq(activity)
+                    ].iloc[0],
+                )
+                for activity in activities
+                for representation, _ in PCA_REPRESENTATIONS
+            ]
+        for (row,) in rows_with_keys:
+            for metric in ("auroc", "sensitivity_at_threshold"):
+                for suffix in ("mean", "ci95_low", "ci95_high"):
+                    column = f"{metric}_{suffix}"
+                    expected.append(f"{float(row[column]):.4f}")
+        assert actual == expected
