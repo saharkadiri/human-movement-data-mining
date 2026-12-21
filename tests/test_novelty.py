@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -451,3 +452,79 @@ def test_pca_detector_keeps_unknown_activity_and_held_out_participant_out_of_fit
         fitted = data.iloc[indices]
         assert "P0" not in set(fitted.participant_id)
         assert set(fitted.activity_label) == {"a"}
+
+
+def test_summarize_novelty_small_table_known_means_and_counts():
+    table = pd.DataFrame({
+        "representation": ["x", "x", "x", "x"],
+        "unknown_activity": ["a", "a", "b", "b"],
+        "held_out_participant": ["P1", "P2", "P1", "P2"],
+        "auroc": [0.2, 0.4, 0.6, 0.8],
+        "sensitivity_at_threshold": [0.1, 0.3, 0.5, 0.7],
+        "test_fpr_at_threshold": [0.05, 0.05, 0.05, 0.05],
+        "calibration_weighted_fpr": [0.05, 0.05, 0.05, 0.05],
+        "calibration_mean_participant_fpr": [0.05, 0.05, 0.05, 0.05],
+    })
+    summary = novelty.summarize_novelty(table)
+    a = summary[summary.unknown_activity == "a"].iloc[0]
+    b = summary[summary.unknown_activity == "b"].iloc[0]
+    assert a.n_cases == 2
+    assert a.auroc_mean == pytest.approx(0.3)
+    assert b.n_cases == 2
+    assert b.auroc_mean == pytest.approx(0.7)
+
+
+def test_all_activities_averages_within_participant():
+    table = pd.DataFrame({
+        "detector": ["d"] * 4,
+        "representation": ["x"] * 4,
+        "held_out_participant": ["P1", "P1", "P2", "P2"],
+        "unknown_activity": ["a", "b", "a", "b"],
+        "auroc": [1.0, 0.0, 0.4, 0.6],
+        "sensitivity_at_threshold": [1.0, 0.0, 0.4, 0.6],
+        "test_fpr_at_threshold": [0.05] * 4,
+        "calibration_weighted_fpr": [0.05] * 4,
+        "calibration_mean_participant_fpr": [0.05] * 4,
+    })
+    summary = novelty.summarize_all_activities(table, n_bootstrap=20)
+    row = summary.iloc[0]
+    assert row.n_cases == 2
+    assert row.auroc_mean == pytest.approx(0.5)
+
+
+def test_all_activities_ci_bounds_and_seed_reproducibility():
+    rng = np.random.default_rng(123)
+    table = pd.DataFrame({
+        "detector": ["d"] * 30,
+        "representation": ["x"] * 30,
+        "held_out_participant": [f"P{i // 2}" for i in range(30)],
+        "unknown_activity": ["a", "b", "c"] * 10,
+        "auroc": rng.uniform(0.2, 0.8, 30),
+        "sensitivity_at_threshold": rng.uniform(0.0, 0.5, 30),
+        "test_fpr_at_threshold": rng.uniform(0.03, 0.07, 30),
+        "calibration_weighted_fpr": [0.05] * 30,
+        "calibration_mean_participant_fpr": [0.05] * 30,
+    })
+    first = novelty.summarize_all_activities(table)
+    second = novelty.summarize_all_activities(table)
+    pd.testing.assert_frame_equal(first, second)
+    row = first.iloc[0]
+    assert row.auroc_ci95_low <= row.auroc_mean <= row.auroc_ci95_high
+
+
+def test_refactored_isolation_forest_summary_matches_saved_csv():
+    path = Path("results/tables/novelty_summary_if.csv")
+    if not path.is_file():
+        pytest.skip("novelty_summary_if.csv not available")
+    raw = pd.concat([
+        pd.read_csv("results/tables/novelty_if_full.csv"),
+        pd.read_csv("results/tables/novelty_if_pca.csv"),
+    ], ignore_index=True)
+    computed = novelty.summarize_novelty(raw)
+    saved = pd.read_csv(path)
+    metadata = {
+        "dataset", "dataset_sha256", "dataset_content_fingerprint",
+        "dataset_rows", "n_predictors",
+    }
+    saved_core = saved[[c for c in saved.columns if c not in metadata]]
+    pd.testing.assert_frame_equal(computed.reset_index(drop=True), saved_core.reset_index(drop=True))
