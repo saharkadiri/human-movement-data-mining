@@ -1,0 +1,323 @@
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+import src.novelty as novelty
+
+
+def _small_data(n_participants=6, activities=("a", "b")):
+    rows = []
+    for participant in range(n_participants):
+        for activity_i, activity in enumerate(activities):
+            for window in range(2):
+                rows.append({
+                    "participant_id": f"P{participant}",
+                    "trial_id": f"T{participant}-{activity}",
+                    "activity_label": activity,
+                    "window_id": f"W{participant}-{activity}-{window}",
+                    "f1": float(participant + activity_i + window),
+                    "f2": float(participant * 2 - activity_i + window),
+                })
+    return pd.DataFrame(rows)
+
+
+def test_threshold_is_weighted_by_participant_and_strict_at_ties():
+    # P1 has nine of ten scores at zero; P2 has one score at one.
+    scores = np.array([0.0] * 9 + [1.0])
+    participants = np.array(["P1"] * 9 + ["P2"])
+    threshold, weighted_fpr, mean_fpr = novelty.participant_balanced_threshold(
+        scores, participants, target_fpr=0.5,
+    )
+    assert threshold == 0.0
+    assert weighted_fpr == pytest.approx(0.5)
+    assert mean_fpr == pytest.approx(0.5)
+    assert not (np.array([threshold]) > threshold).item()
+
+
+def test_threshold_uses_smallest_observed_score_reaching_weighted_quantile():
+    scores = np.array([1.0, 2.0, 3.0, 4.0])
+    groups = np.array(["A", "A", "B", "B"])
+    threshold, weighted_fpr, _ = novelty.participant_balanced_threshold(
+        scores, groups, target_fpr=0.25,
+    )
+    assert threshold == 3.0
+    assert weighted_fpr == pytest.approx(0.25)
+
+
+def test_threshold_is_at_or_below_five_percent_with_unequal_counts_and_ties():
+    scores = np.array([0.0] * 19 + [1.0])
+    participants = np.array([f"P{i}" for i in range(19)] + ["P19"])
+    threshold, weighted_fpr, mean_fpr = novelty.participant_balanced_threshold(
+        scores, participants,
+    )
+    assert threshold == 0.0
+    assert weighted_fpr == pytest.approx(0.05)
+    assert mean_fpr == pytest.approx(0.05)
+
+
+def test_threshold_for_identical_scores_flags_no_calibration_rows():
+    scores = np.full(20, 2.5)
+    participants = np.array(["P1"] * 15 + ["P2"] * 5)
+    threshold, weighted_fpr, mean_fpr = novelty.participant_balanced_threshold(
+        scores, participants,
+    )
+    assert threshold == 2.5
+    assert weighted_fpr == 0.0
+    assert mean_fpr == 0.0
+
+
+def test_threshold_uses_observed_value_when_percentile_lies_between_scores():
+    scores = np.array([0.0, 1.0, 2.0, 3.0])
+    participants = np.array(["A", "A", "B", "B"])
+    threshold, weighted_fpr, _ = novelty.participant_balanced_threshold(
+        scores, participants, target_fpr=0.1,
+    )
+    assert threshold == 3.0
+    assert threshold in scores
+    assert weighted_fpr == 0.0
+
+
+def test_isolation_forest_has_protocol_parameters_and_default_contamination():
+    estimator = novelty.make_isolation_forest()
+    assert estimator.get_params()["n_estimators"] == 200
+    assert estimator.get_params()["max_samples"] == 256
+    assert estimator.get_params()["max_features"] == 1.0
+    assert estimator.get_params()["random_state"] == 42
+    assert estimator.get_params()["contamination"] == "auto"
+
+
+def test_anomaly_scores_reverse_score_samples():
+    class Detector:
+        def score_samples(self, values):
+            return -np.asarray(values)[:, 0]
+
+    values = np.array([[1.0], [8.0]])
+    scores = novelty.anomaly_scores(Detector(), values)
+    assert scores[1] > scores[0]
+    assert np.array_equal(scores, np.array([1.0, 8.0]))
+
+
+@pytest.mark.parametrize("representation", ["full", "pca"])
+def test_case_keeps_unknown_activity_out_of_all_fits_and_test_participant_out(
+    monkeypatch, representation,
+):
+    data = _small_data()
+    fitted_indices = []
+    transformers = []
+
+    class Passthrough:
+        named_steps = {"pca": type("PCA", (), {"n_components_": 2})()}
+
+        def __init__(self):
+            self.fit_indices = None
+            self.score_indices = None
+            transformers.append(self)
+
+        def fit_transform(self, values):
+            self.fit_indices = values.index.to_numpy()
+            fitted_indices.append(self.fit_indices)
+            return values.to_numpy()
+
+        def transform(self, values):
+            self.score_indices = values.index.to_numpy()
+            return values.to_numpy()
+
+    class FakeForest:
+        def fit(self, values):
+            self.values = np.asarray(values)
+            return self
+
+        def score_samples(self, values):
+            return -np.asarray(values)[:, 0]
+
+    monkeypatch.setattr(novelty, "make_preprocessor", lambda rep: Passthrough())
+    monkeypatch.setattr(novelty, "make_isolation_forest", FakeForest)
+    result = novelty.evaluate_novelty_case(
+        data, "P0", "b", representation,
+    )
+    assert len(fitted_indices) == 6
+    fit_data = [data.iloc[index] for index in fitted_indices]
+    for fitted_rows in fit_data:
+        assert "P0" not in set(fitted_rows.participant_id)
+        assert set(fitted_rows.activity_label) == {"a"}
+    for transformer in transformers[:5]:
+        fit_participants = set(data.iloc[transformer.fit_indices].participant_id)
+        validation_participants = set(data.iloc[transformer.score_indices].participant_id)
+        assert fit_participants.isdisjoint(validation_participants)
+    final_transformer = transformers[-1]
+    assert "P0" not in set(data.iloc[final_transformer.fit_indices].participant_id)
+    assert set(data.iloc[final_transformer.score_indices].participant_id) == {"P0"}
+    assert result["n_known_test"] == 2
+    assert result["n_unknown_test"] == 2
+    assert result["representation"] == representation
+
+
+def test_all_known_calibration_rows_are_scored_once_and_inner_groups_are_separate(
+    monkeypatch,
+):
+    data = _small_data()
+    score_seen = []
+
+    class Passthrough:
+        def fit_transform(self, values):
+            return values.to_numpy()
+
+        def transform(self, values):
+            score_seen.extend(values.index.tolist())
+            return values.to_numpy()
+
+    class FakeForest:
+        def fit(self, values):
+            return self
+
+        def score_samples(self, values):
+            return -np.asarray(values)[:, 0]
+
+    monkeypatch.setattr(novelty, "make_preprocessor", lambda rep: Passthrough())
+    monkeypatch.setattr(novelty, "make_isolation_forest", FakeForest)
+    result = novelty.evaluate_novelty_case(data, "P0", "b", "full")
+    expected_n = len(data[(data.participant_id != "P0") & (data.activity_label == "a")])
+    # The first five transform calls are calibration; the final transform scores test.
+    assert len(score_seen) == expected_n + int((data.participant_id == "P0").sum())
+    assert result["calibration_n_rows"] == expected_n
+
+
+def test_pca_fit_count_is_recorded_for_each_inner_fold_and_final(monkeypatch):
+    data = _small_data()
+    fit_number = {"n": 0}
+
+    class Transformer:
+        named_steps = {"pca": type("PCA", (), {"n_components_": 3})()}
+
+        def fit_transform(self, values):
+            fit_number["n"] += 1
+            return values.to_numpy()
+
+        def transform(self, values):
+            return values.to_numpy()
+
+    class FakeForest:
+        def fit(self, values):
+            return self
+
+        def score_samples(self, values):
+            return -np.asarray(values)[:, 0]
+
+    monkeypatch.setattr(novelty, "make_preprocessor", lambda rep: Transformer())
+    monkeypatch.setattr(novelty, "make_isolation_forest", FakeForest)
+    row = novelty.evaluate_novelty_case(data, "P0", "b", "pca")
+    assert fit_number["n"] == 6
+    assert row["pca_final_n_components"] == 3
+    assert row["pca_inner_n_components"] == "[3, 3, 3, 3, 3]"
+
+
+def test_auroc_is_nan_when_test_class_is_absent(monkeypatch):
+    data = _small_data(activities=("a",))
+
+    class Passthrough:
+        def fit_transform(self, values):
+            return values.to_numpy()
+
+        def transform(self, values):
+            return values.to_numpy()
+
+    class FakeForest:
+        def fit(self, values):
+            return self
+
+        def score_samples(self, values):
+            return -np.asarray(values)[:, 0]
+
+    monkeypatch.setattr(novelty, "make_preprocessor", lambda rep: Passthrough())
+    monkeypatch.setattr(novelty, "make_isolation_forest", FakeForest)
+    result = novelty.evaluate_novelty_case(data, "P0", "b", "full")
+    assert np.isnan(result["auroc"])
+    assert result["n_unknown_test"] == 0
+    assert result["n_known_test"] == 2
+
+
+def test_runner_retains_every_requested_case_and_summary_groups(monkeypatch):
+    data = _small_data(n_participants=6, activities=("a", "b"))
+    calls = []
+
+    def fake_case(data, participant, activity, representation, predictors):
+        calls.append((participant, activity, representation))
+        return {
+            "representation": representation,
+            "held_out_participant": participant,
+            "unknown_activity": activity,
+            "auroc": 0.5,
+            "sensitivity_at_threshold": 0.1,
+            "test_fpr_at_threshold": 0.05,
+            "calibration_weighted_fpr": 0.05,
+            "calibration_mean_participant_fpr": 0.05,
+        }
+
+    monkeypatch.setattr(novelty, "evaluate_novelty_case", fake_case)
+    results = novelty.run_isolation_forest(data, "full", activities=("a", "b"))
+    assert len(results) == 12
+    assert not results.duplicated(["held_out_participant", "unknown_activity"]).any()
+    summary = novelty.summarize_isolation_forest(results)
+    assert set(summary.unknown_activity) == {"a", "b"}
+    assert summary.n_cases.eq(6).all()
+    assert summary.bootstrap_resamples.eq(2_000).all()
+    assert summary.bootstrap_seed.eq(42).all()
+    assert summary.auroc_ci95_low.le(summary.auroc_ci95_high).all()
+    assert summary.auroc_n.eq(6).all()
+    repeated_summary = novelty.summarize_isolation_forest(results)
+    pd.testing.assert_frame_equal(summary, repeated_summary)
+
+
+def test_runner_covers_all_105_protocol_cases_with_15_by_7_data(monkeypatch):
+    data = _small_data(n_participants=15, activities=novelty.ACTIVITIES)
+
+    def fake_case(data, participant, activity, representation, predictors):
+        return {
+            "representation": representation,
+            "held_out_participant": participant,
+            "unknown_activity": activity,
+            "auroc": 0.5,
+            "sensitivity_at_threshold": 0.1,
+            "test_fpr_at_threshold": 0.05,
+            "calibration_weighted_fpr": 0.05,
+            "calibration_mean_participant_fpr": 0.05,
+        }
+
+    monkeypatch.setattr(novelty, "evaluate_novelty_case", fake_case)
+    result = novelty.run_isolation_forest(data, "pca")
+    assert len(result) == 105
+    assert result.held_out_participant.nunique() == 15
+    assert result.unknown_activity.nunique() == 7
+
+
+def test_experiment_outputs_include_dataset_fingerprint_and_predictor_schema(
+    tmp_path, monkeypatch,
+):
+    data = _small_data()
+    feature_path = tmp_path / "features.csv"
+    data.to_csv(feature_path, index=False)
+
+    def fake_run(data, representation):
+        return pd.DataFrame([{
+            "representation": representation,
+            "held_out_participant": "P0",
+            "unknown_activity": "a",
+            "auroc": 0.5,
+            "sensitivity_at_threshold": 0.1,
+            "test_fpr_at_threshold": 0.05,
+            "calibration_weighted_fpr": 0.05,
+            "calibration_mean_participant_fpr": 0.05,
+        }])
+
+    monkeypatch.setattr(novelty, "run_isolation_forest", fake_run)
+    paths = novelty.run_experiments(feature_path, tmp_path / "tables")
+    for name in ("full", "pca"):
+        table = pd.read_csv(paths[name])
+        assert table.dataset_sha256.str.fullmatch(r"[0-9a-f]{64}").all()
+        assert table.dataset_rows.eq(len(data)).all()
+        assert table.n_predictors.eq(2).all()
+        assert table.predictor_columns.map(lambda value: json.loads(value) == ["f1", "f2"]).all()
+    summary = pd.read_csv(paths["summary"])
+    assert summary.dataset_sha256.str.fullmatch(r"[0-9a-f]{64}").all()
