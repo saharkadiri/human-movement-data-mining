@@ -1,6 +1,6 @@
 # Phase 3 clustering results
 
-This note describes the files produced by [`notebooks/06_clustering.ipynb`](../notebooks/06_clustering.ipynb) from `data/features/features_v1.csv`. The reported values below are from the current 14,504-row feature dataset and the notebook's 15-fold participant-level LOPO evaluation. Each fold selects its own K using its training Silhouette scores. Re-run the notebook to regenerate the output files.
+This note describes the files produced by [`notebooks/06_clustering.ipynb`](../notebooks/06_clustering.ipynb) from `data/features/features_v2.csv`. The reported values below are from the current 12,114-row active-window feature dataset and the notebook's 15-fold participant-level LOPO evaluation. Each fold selects its own K using its training Silhouette scores. Re-run the notebook to regenerate the output files.
 
 The latest run reports three undefined right-foot acceleration correlations in one window. The X, Y, and Z axes are each constant there, so the Pearson correlations are undefined; these are not missing sensor readings. The values remain unchanged in the source CSV and are median-imputed using only each fold's training participants before scaling and clustering.
 
@@ -23,17 +23,17 @@ Current mean Silhouette scores:
 
 | K | Mean Silhouette |
 | ---: | ---: |
-| 4 | 0.225567 |
-| 5 | 0.222286 |
-| 6 | 0.123308 |
-| 7 | 0.122756 |
-| 8 | 0.110010 |
-| 9 | 0.109427 |
-| 10 | 0.108313 |
-| 11 | 0.111647 |
-| 12 | 0.114289 |
+| 4 | 0.243531 |
+| 5 | 0.195345 |
+| 6 | 0.200461 |
+| 7 | 0.132860 |
+| 8 | 0.121238 |
+| 9 | 0.116011 |
+| 10 | 0.118471 |
+| 11 | 0.117628 |
+| 12 | 0.118237 |
 
-K=4 has the highest global mean score, with K=5 close behind. The fold-specific selections are listed in `clustering_selected_k_by_fold.csv`; K=4 was selected for 14 participants and K=5 for BT11. Silhouette scores are unsupervised partition diagnostics, not evidence of the best activity-recognition model.
+K=4 has the highest global mean score (0.243531), followed by K=6 (0.200461) and K=5 (0.195345). The fold-specific selections are listed in `clustering_selected_k_by_fold.csv`; K=4 was selected in all 15 folds (training Silhouette range 0.238292 to 0.254304). D17's stability analysis (`src/clustering_stability.py`) selects the same `k = 4`. Silhouette scores are unsupervised partition diagnostics, not evidence of the best activity-recognition model.
 
 ### Per-fold Silhouette scores and selected K
 
@@ -46,21 +46,21 @@ The first file records every tested K and its training Silhouette score/status f
 
 | Held-out participant | Selected K | Selected training Silhouette |
 | --- | ---: | ---: |
-| BT01 | 4 | 0.224160 |
-| BT02 | 4 | 0.223493 |
-| BT03 | 4 | 0.224144 |
-| BT06 | 4 | 0.221532 |
-| BT07 | 4 | 0.225007 |
-| BT08 | 4 | 0.225366 |
-| BT09 | 4 | 0.223296 |
-| BT10 | 4 | 0.225740 |
-| BT11 | 5 | 0.228260 |
-| BT12 | 4 | 0.225161 |
-| BT13 | 4 | 0.231136 |
-| BT14 | 4 | 0.228517 |
-| BT15 | 4 | 0.224528 |
-| BT16 | 4 | 0.224217 |
-| BT17 | 4 | 0.228942 |
+| BT01 | 4 | 0.254304 |
+| BT02 | 4 | 0.251168 |
+| BT03 | 4 | 0.243233 |
+| BT06 | 4 | 0.242855 |
+| BT07 | 4 | 0.238926 |
+| BT08 | 4 | 0.239159 |
+| BT09 | 4 | 0.247650 |
+| BT10 | 4 | 0.238292 |
+| BT11 | 4 | 0.249302 |
+| BT12 | 4 | 0.238986 |
+| BT13 | 4 | 0.239200 |
+| BT14 | 4 | 0.241011 |
+| BT15 | 4 | 0.242597 |
+| BT16 | 4 | 0.243121 |
+| BT17 | 4 | 0.243153 |
 
 ### Silhouette-versus-K figure
 
@@ -72,7 +72,7 @@ The x-axis is K and the y-axis is the mean training-fold Silhouette score. Error
 
 File: [`results/tables/clustering_vs_activity.csv`](../results/tables/clustering_vs_activity.csv)
 
-This long-form table contains held-out observations assigned using each fold's selected K (K=4 for most folds, K=5 for BT11). Each row gives the count of windows for one activity within one cluster for one held-out participant.
+This long-form table contains held-out observations assigned using each fold's selected K (K=4 in all 15 folds). Each row gives the count of windows for one activity within one cluster for one held-out participant.
 
 | Column | Meaning |
 | --- | --- |
@@ -81,7 +81,7 @@ This long-form table contains held-out observations assigned using each fold's s
 | `activity_label` | Real activity label, used only for this external comparison. |
 | `window_count` | Number of held-out windows for that participant/cluster/activity combination. |
 
-The file has 235 populated combinations across 15 held-out participants. Cluster IDs are local to independently fitted folds; do not sum rows across participants as if a given ID had a shared meaning across models. Multiple activities in one participant's cluster indicate that the unsupervised partition groups those activities together; the cluster is not renamed as an activity.
+The file has 217 populated combinations across 15 held-out participants. Cluster IDs are local to independently fitted folds; do not sum rows across participants as if a given ID had a shared meaning across models. Multiple activities in one participant's cluster indicate that the unsupervised partition groups those activities together; the cluster is not renamed as an activity.
 
 ### Readable per-participant contingency tables
 
@@ -112,8 +112,8 @@ This file summarizes the per-participant external scores. `mean` and `std` are c
 
 | `metric` | Mean | Standard deviation |
 | --- | ---: | ---: |
-| `adjusted_rand_index` | 0.355278 | 0.059816 |
-| `normalized_mutual_information` | 0.487908 | 0.055596 |
+| `adjusted_rand_index` | 0.355046 | 0.031725 |
+| `normalized_mutual_information` | 0.492871 | 0.020980 |
 
 ARI is near zero for agreement around chance and can be negative. NMI ranges from zero to one; higher values indicate more shared information. Both compare partitions and are invariant to permutations of cluster numbers. They do not turn cluster IDs into activity predictions.
 
