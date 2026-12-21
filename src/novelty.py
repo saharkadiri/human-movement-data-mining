@@ -357,13 +357,13 @@ def run_isolation_forest(
     return result
 
 
-def summarize_isolation_forest(
+def summarize_novelty(
     results: pd.DataFrame,
     *,
     n_bootstrap: int = 2_000,
     random_state: int = 42,
 ) -> pd.DataFrame:
-    """Summarize IF metrics and participant-bootstrap percentile intervals."""
+    """Summarize novelty metrics and participant-bootstrap percentile intervals."""
     if n_bootstrap < 1:
         raise ValueError("n_bootstrap must be positive")
     metrics = (
@@ -409,6 +409,69 @@ def summarize_isolation_forest(
         on=["representation", "unknown_activity"],
         how="left",
     )
+
+
+def summarize_isolation_forest(
+    results: pd.DataFrame,
+    *,
+    n_bootstrap: int = 2_000,
+    random_state: int = 42,
+) -> pd.DataFrame:
+    """Backward-compatible alias for the general novelty summary."""
+    return summarize_novelty(
+        results,
+        n_bootstrap=n_bootstrap,
+        random_state=random_state,
+    )
+
+
+def summarize_all_activities(
+    results: pd.DataFrame,
+    *,
+    n_bootstrap: int = 2_000,
+    random_state: int = 42,
+) -> pd.DataFrame:
+    """Summarize settings after averaging each participant across activities."""
+    metrics = (
+        "auroc", "sensitivity_at_threshold", "test_fpr_at_threshold",
+        "calibration_weighted_fpr", "calibration_mean_participant_fpr",
+    )
+    rows: list[dict[str, Any]] = []
+    rng = np.random.default_rng(random_state)
+    for (detector, representation), setting_rows in results.groupby(
+        ["detector", "representation"], dropna=False
+    ):
+        participant_means = (
+            setting_rows.groupby("held_out_participant")[list(metrics)].mean()
+        )
+        row: dict[str, Any] = {
+            "detector": detector,
+            "representation": representation,
+            "unknown_activity": "all_activities",
+            "n_cases": len(participant_means),
+            "bootstrap_resamples": n_bootstrap,
+            "bootstrap_seed": random_state,
+        }
+        if "pca_k" in setting_rows:
+            row["pca_k"] = setting_rows["pca_k"].dropna().iloc[0]
+        for metric in metrics:
+            values = participant_means[metric].dropna().to_numpy(dtype=float)
+            row[f"{metric}_mean"] = float(values.mean()) if len(values) else float("nan")
+            row[f"{metric}_std"] = float(values.std(ddof=1)) if len(values) > 1 else 0.0
+            row[f"{metric}_median"] = float(np.median(values)) if len(values) else float("nan")
+            row[f"{metric}_n"] = len(values)
+            if len(values):
+                sample_indices = rng.integers(
+                    0, len(values), size=(n_bootstrap, len(values)),
+                )
+                bootstrap_means = values[sample_indices].mean(axis=1)
+                low, high = np.percentile(bootstrap_means, [2.5, 97.5])
+            else:
+                low = high = float("nan")
+            row[f"{metric}_ci95_low"] = float(low)
+            row[f"{metric}_ci95_high"] = float(high)
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def run_experiments(
@@ -504,6 +567,42 @@ def _dataset_metadata(data: pd.DataFrame, features_path: Path) -> dict[str, Any]
     }
 
 
+def write_pca_error_summary(
+    features_path: Path = DEFAULT_FEATURES_PATH,
+    results_dir: Path = DEFAULT_RESULTS_DIR,
+) -> Path:
+    """Write the PCA reconstruction-error activity and all-activity summaries."""
+    table_path = results_dir / "novelty_pca_error.csv"
+    if not table_path.is_file():
+        raise FileNotFoundError(f"PCA novelty table not found: {table_path}")
+    results = pd.read_csv(table_path)
+    activity_summary = summarize_novelty(results)
+    activity_summary["pca_k"] = activity_summary["representation"].map({
+        "pca_k5": 5,
+        "pca_k10": 10,
+        "pca_k20": 20,
+        "pca_kvar95": 0.95,
+    })
+    activity_summary["detector"] = "pca_reconstruction_error"
+    all_summary = summarize_all_activities(results)
+    all_summary["pca_k"] = all_summary["representation"].map({
+        "pca_k5": 5,
+        "pca_k10": 10,
+        "pca_k20": 20,
+        "pca_kvar95": 0.95,
+    })
+    all_summary["detector"] = "pca_reconstruction_error"
+    summary = pd.concat([activity_summary, all_summary], ignore_index=True)
+    if not features_path.is_file():
+        raise FileNotFoundError(f"Feature dataset not found: {features_path}")
+    data = pd.read_csv(features_path)
+    metadata = _dataset_metadata(data, features_path)
+    summary = summary.assign(**metadata)
+    output = results_dir / "novelty_summary_pca.csv"
+    summary.to_csv(output, index=False)
+    return output
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run novelty-detection experiments")
     parser.add_argument("--features", type=Path, default=DEFAULT_FEATURES_PATH)
@@ -514,7 +613,12 @@ def main(argv: list[str] | None = None) -> int:
         choices=("isolation_forest", "pca_error"),
         default="isolation_forest",
     )
+    parser.add_argument("--summarize", choices=("pca_error",))
     args = parser.parse_args(argv)
+    if args.summarize == "pca_error":
+        path = write_pca_error_summary(args.features, args.results_dir)
+        print(f"pca_error summary: {path}")
+        return 0
     if args.detector == "pca_error":
         if not args.features.is_file():
             raise FileNotFoundError(f"Feature dataset not found: {args.features}")
