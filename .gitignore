@@ -21,6 +21,8 @@ data/processed/*
 data/features/*
 !data/features/.gitkeep
 
+Phase3_Parsed
+
 # IDE and system files
 .vscode/
 .DS_Store
@@ -40,3 +42,8 @@ results/inspection_flags/flag_gaps.csv
 results/inspection_flags/trial_flag_block_counts.csv
 results/inspection_flags/trial_flag_metrics.csv
 results/inspection_flags/window_active_fractions.csv
+# Phase 3 large outputs (kept locally until the project ends)
+results/phase3_external/features_phase3_*.csv
+results/phase3_external/REPORT.md
+results/phase3_external/novelty/scores.csv
+results/phase3_external/**/*.joblib
