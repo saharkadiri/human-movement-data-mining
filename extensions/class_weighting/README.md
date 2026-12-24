@@ -1,8 +1,7 @@
 # Class weighting extension
 
 This extension evaluates random forest (RF) with `class_weight='balanced'`
-while leaving the other project settings unchanged. Everything else from the
-class-weight run is excluded.
+while leaving the other project settings unchanged. Only the RF outputs are kept here.
 
 ## Result
 
