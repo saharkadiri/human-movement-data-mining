@@ -41,19 +41,11 @@ results/inspection_flags/flag_blocks.csv
 
 # Similarity-analysis outputs currently under 5 MB are explicitly retained;
 # oversized regenerations should use exact oversized filenames here.
-results/phase3_external/similarity_analysis/*.csv
-!results/phase3_external/similarity_analysis/activity_similarity.csv
-!results/phase3_external/similarity_analysis/participant_similarity.csv
-!results/phase3_external/similarity_analysis/correlations.csv
 results/inspection_flags/flag_gaps.csv
 results/inspection_flags/trial_flag_block_counts.csv
 results/inspection_flags/trial_flag_metrics.csv
 results/inspection_flags/window_active_fractions.csv
 # Phase 3 large outputs (kept locally until the project ends)
-results/phase3_external/features_phase3_*.csv
-results/phase3_external/REPORT.md
-results/phase3_external/novelty/scores.csv
-results/phase3_external/**/*.joblib
 
 # Same external-validation outputs, final location
 results/external_validation/similarity_analysis/*.csv
