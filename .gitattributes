@@ -1,0 +1,4 @@
+# Preregistrations are identified by SHA-256: keep their exact bytes on every machine.
+D19_preregistration.md -text
+D20a_rules.md -text
+D20b_rules.md -text

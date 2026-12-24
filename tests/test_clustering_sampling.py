@@ -1,47 +1,10 @@
-"""Tests for the participant-balanced sampler defined in the clustering notebook."""
-
-import ast
-import json
-from pathlib import Path
+"""Tests for the participant-balanced sampler of the LOPO clustering script."""
 
 import numpy as np
 import pandas as pd
 import pytest
 
-
-def load_notebook_sampler():
-    notebook_path = (
-        Path(__file__).resolve().parents[1]
-        / "notebooks"
-        / "06_clustering.ipynb"
-    )
-    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
-
-    for cell in notebook["cells"]:
-        if cell["cell_type"] != "code":
-            continue
-        source = "".join(cell.get("source", []))
-        module = ast.parse(source, filename=str(notebook_path))
-        sampler_node = next(
-            (
-                node for node in module.body
-                if isinstance(node, ast.FunctionDef)
-                and node.name == "participant_balanced_sample_indices"
-            ),
-            None,
-        )
-        if sampler_node is None:
-            continue
-
-        namespace = {"np": np, "pd": pd}
-        sampler_module = ast.Module(body=[sampler_node], type_ignores=[])
-        exec(compile(sampler_module, str(notebook_path), "exec"), namespace)
-        return namespace["participant_balanced_sample_indices"]
-
-    raise AssertionError("Notebook does not define participant_balanced_sample_indices")
-
-
-participant_balanced_sample_indices = load_notebook_sampler()
+from scripts.run_clustering_lopo import participant_balanced_sample_indices
 
 
 def test_sample_contributions_are_approximately_equal():

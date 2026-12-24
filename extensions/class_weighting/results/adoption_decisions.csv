@@ -1,0 +1,2 @@
+model,decision,mean_macro_f1_unweighted,mean_macro_f1_weighted,macro_f1_difference,pooled_squats_f1_unweighted,pooled_squats_f1_weighted,pooled_squats_f1_difference
+rf,ADOPTED,0.8834616908502392,0.8974622765897062,0.014000585739467053,0.5355493998153278,0.591304347826087,0.0557549480107592

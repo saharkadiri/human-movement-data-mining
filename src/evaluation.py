@@ -352,7 +352,7 @@ def evaluate_classifier(
 
 def save_evaluation_results(
     results: EvaluationResults,
-    output_dir: str | Path = Path("results") / "tables",
+    output_dir: str | Path = Path("results") / "classification",
 ) -> dict[str, Path]:
     """Write reproducible fold metrics, pooled metrics, and row-level predictions."""
     directory = Path(output_dir).expanduser()
@@ -375,8 +375,8 @@ def save_evaluation_results(
 def regenerate_classification_outputs(
     feature_path: str | Path = DEFAULT_FEATURE_PATH,
     *,
-    tables_dir: str | Path = Path("results") / "tables",
-    figures_dir: str | Path = Path("results") / "figures",
+    tables_dir: str | Path = Path("results") / "classification",
+    figures_dir: str | Path = Path("results") / "classification",
     model_names: tuple[str, ...] = ("lr", "rf"),
 ) -> dict[str, pd.DataFrame]:
     """Rebuild participant/pooled metrics and confusion figures from saved predictions."""

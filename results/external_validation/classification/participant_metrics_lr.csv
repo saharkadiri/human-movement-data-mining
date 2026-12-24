@@ -1,0 +1,11 @@
+model,group,participant_id,labels_present,macro_f1,balanced_accuracy
+lr,NEW,BT18,ball_toss|cutting|jump|lift_weight|normal_walk|squats|stairs,0.7506375464023133,0.7732295485119485
+lr,NEW,BT19,ball_toss|cutting|jump|lift_weight|normal_walk|squats|stairs,0.8792523351535169,0.8694603814996259
+lr,NEW,BT20,ball_toss|cutting|jump|lift_weight|normal_walk|squats|stairs,0.8782320059170402,0.8776582648763099
+lr,NEW,BT21,ball_toss|cutting|jump|lift_weight|normal_walk|squats|stairs,0.8961187137861322,0.900306802970895
+lr,NEW,BT22,ball_toss|cutting|jump|lift_weight|normal_walk|squats|stairs,0.9324140309044581,0.9158069085757872
+lr,NEW,BT23,ball_toss|cutting|jump|lift_weight|normal_walk|squats|stairs,0.9358558948798984,0.913357545462022
+lr,NEW,BT24,ball_toss|cutting|jump|lift_weight|normal_walk|squats|stairs,0.8501166614217064,0.8539715324647545
+lr,RETURNING,BT01,ball_toss|cutting|jump|lift_weight|normal_walk|squats|stairs,0.9330653678388499,0.9168112531207769
+lr,RETURNING,BT02,ball_toss|cutting|jump|lift_weight|normal_walk|squats|stairs,0.960522208118146,0.9513305322128851
+lr,RETURNING,BT13,ball_toss|cutting|jump|lift_weight|normal_walk|squats|stairs,0.9796377731574332,0.9716483516483516

@@ -21,6 +21,8 @@ data/processed/*
 data/features/*
 !data/features/.gitkeep
 
+Phase3_Parsed
+
 # IDE and system files
 .vscode/
 .DS_Store
@@ -29,14 +31,12 @@ Thumbs.db
 # the personal notebook
 notebooks/00_sandbox_personal.ipynb
 
-# Superseded first flag investigation (kept locally, not tracked)
-results/investigation_active_flag/
-
-# Investigation intermediates retained locally but not tracked
-results/inspection_flags/cutting_vs_normal_walk_window_metrics.csv
-results/inspection_flags/dominant_frequency_segments.csv
-results/inspection_flags/flag_blocks.csv
-results/inspection_flags/flag_gaps.csv
-results/inspection_flags/trial_flag_block_counts.csv
-results/inspection_flags/trial_flag_metrics.csv
-results/inspection_flags/window_active_fractions.csv
+# External validation: large local outputs, and only the final similarity tables
+results/external_validation/similarity_analysis/*.csv
+!results/external_validation/similarity_analysis/activity_similarity.csv
+!results/external_validation/similarity_analysis/participant_similarity.csv
+!results/external_validation/similarity_analysis/correlations.csv
+results/external_validation/features_phase3_*.csv
+results/external_validation/REPORT.md
+results/external_validation/novelty/scores.csv
+results/external_validation/**/*.joblib
