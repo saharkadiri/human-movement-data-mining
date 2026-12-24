@@ -22,6 +22,9 @@ from src.pca_pipeline import (
 )
 
 
+# Full-feature results are read from the classification folder.
+DEFAULT_FULL_RESULTS_DIR = Path("results") / "classification"
+
 ACTIVITIES = [
     "ball_toss", "cutting", "jump", "lift_weight",
     "normal_walk", "squats", "stairs",
@@ -74,6 +77,7 @@ def run_sweep(
     force: bool = False,
     table_only: bool = False,
     log_path: Path | None = None,
+    full_results_dir: Path | None = None,
 ) -> dict[str, Any]:
     results_dir = Path(results_dir)
     results_dir.mkdir(parents=True, exist_ok=True)
@@ -109,7 +113,7 @@ def run_sweep(
                 f"runtime_seconds={runtime:.3f}"
             )
 
-    build_sweep_tables(results_dir, runtime_by_config)
+    build_sweep_tables(results_dir, runtime_by_config, full_results_dir)
     return {"runtime_by_config": runtime_by_config}
 
 
@@ -122,7 +126,17 @@ def _read_required(path: Path) -> pd.DataFrame:
 def build_sweep_tables(
     results_dir: Path = DEFAULT_RESULTS_DIR,
     runtime_by_config: dict[tuple[str, str], float | None] | None = None,
+    full_results_dir: Path | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    results_dir = Path(results_dir)
+    if full_results_dir is None:
+        # A custom results folder is self-contained; the default layout is split.
+        full_results_dir = (
+            DEFAULT_FULL_RESULTS_DIR
+            if results_dir == DEFAULT_RESULTS_DIR
+            else results_dir
+        )
+    full_results_dir = Path(full_results_dir)
     runtime_by_config = dict(runtime_by_config or {})
     if not runtime_by_config:
         log_path = results_dir.parent / "logs" / "run_v2_pca_sweep.txt"
@@ -148,10 +162,10 @@ def build_sweep_tables(
 
     for model in ("lr", "rf"):
         full = _read_required(
-            results_dir / f"clf_{model}_full_participant_metrics.csv"
+            full_results_dir / f"clf_{model}_full_participant_metrics.csv"
         )
         full_predictions = _read_required(
-            results_dir / f"clf_{model}_full_predictions.csv"
+            full_results_dir / f"clf_{model}_full_predictions.csv"
         )
         for _, row in full.iterrows():
             fold_predictions = full_predictions[
@@ -295,6 +309,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run P4-04 PCA sweep")
     parser.add_argument("--features", type=Path, default=DEFAULT_FEATURES_PATH)
     parser.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS_DIR)
+    parser.add_argument(
+        "--full-results-dir", type=Path, default=None,
+        help="Folder with the full-feature clf_* tables",
+    )
     parser.add_argument("--n-jobs", type=int, default=5)
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--table-only", action="store_true")
@@ -305,6 +323,7 @@ def main(argv: list[str] | None = None) -> int:
         args.n_jobs,
         args.force,
         args.table_only,
+        full_results_dir=args.full_results_dir,
     )
     return 0
 

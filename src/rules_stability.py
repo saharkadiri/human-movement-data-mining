@@ -1,8 +1,8 @@
 """P5-10: Reproducible ARM rule stability deliverable.
 
-Reads ``results/tables/arm_top_rules.csv`` and
-``results/tables/arm_rules_by_fold.csv`` and writes
-``results/tables/rules_stability.csv``.
+Reads ``results/association_rules/arm_top_rules.csv`` and
+``results/association_rules/arm_rules_by_fold.csv`` and writes
+``results/association_rules/rules_stability.csv``.
 
 Selection preserves the existing rule ordering in ``arm_top_rules.csv``
 (first stable rule per activity, ranked by training lift; never by held-out
@@ -30,9 +30,9 @@ import pandas as pd
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_TOP_RULES_PATH = PROJECT_ROOT / "results" / "tables" / "arm_top_rules.csv"
-DEFAULT_BY_FOLD_PATH = PROJECT_ROOT / "results" / "tables" / "arm_rules_by_fold.csv"
-DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "results" / "tables" / "rules_stability.csv"
+DEFAULT_TOP_RULES_PATH = PROJECT_ROOT / "results" / "association_rules" / "arm_top_rules.csv"
+DEFAULT_BY_FOLD_PATH = PROJECT_ROOT / "results" / "association_rules" / "arm_rules_by_fold.csv"
+DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "results" / "association_rules" / "rules_stability.csv"
 
 EXPECTED_TOTAL_FOLDS = 15
 STABLE_FOLD_THRESHOLD = 10

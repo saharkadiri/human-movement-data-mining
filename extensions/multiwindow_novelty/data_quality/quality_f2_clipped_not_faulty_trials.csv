@@ -1,0 +1,56 @@
+participant,trial_id,activity,channels,max_saturation,speed_tag
+BT01,normal_walk_1_1-8_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.2556860784803799,1-8
+BT01,normal_walk_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z, shank_imu_l_gyro_z, shank_imu_r_gyro_z",0.32291927018245437,2-5
+BT01,normal_walk_3_1-8_off,normal_walk,foot_imu_l_gyro_z,0.2616845788552862,1-8
+BT01,normal_walk_3_2-5_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.3039240189952512,2-5
+BT02,normal_walk_1_1_1-8_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.24243939015246188,1-8
+BT02,normal_walk_1_1_2-0_on,normal_walk,shank_imu_r_gyro_z,0.20669832541864533,2-0
+BT02,normal_walk_1_3_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z, shank_imu_l_gyro_z, shank_imu_r_gyro_z",0.27743064233941517,2-5
+BT02,normal_walk_1_4_2-5_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.25943514121469635,2-5
+BT03,normal_walk_1_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.3224193951512122,2-5
+BT03,normal_walk_1_2_2-5_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.29517620594851285,2-5
+BT06,normal_walk_1_1_1-8_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.32941764558860287,1-8
+BT06,normal_walk_1_1_2-0_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.2514371407148213,2-0
+BT06,normal_walk_1_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z, shank_imu_l_gyro_z, shank_imu_r_gyro_z",0.3234191452136966,2-5
+BT06,normal_walk_1_2_1-8_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.2831792051987003,1-8
+BT06,normal_walk_1_2_2-5_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.32491877030742317,2-5
+BT07,normal_walk_1_1_1-2_on,normal_walk,foot_imu_l_gyro_z,0.21994501374656336,1-2
+BT07,normal_walk_1_1_1-8_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.31492126968257933,1-8
+BT07,normal_walk_1_1_2-0_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.2316920769807548,2-0
+BT07,normal_walk_1_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z, shank_imu_l_gyro_z, shank_imu_r_gyro_z",0.31317170707323166,2-5
+BT07,normal_walk_1_2_1-8_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.3124218945263684,1-8
+BT07,normal_walk_1_2_2-0_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.2366908272931767,2-0
+BT07,normal_walk_1_2_2-5_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.36440889777555613,2-5
+BT08,normal_walk_1_1_1-8_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.2969257685578605,1-8
+BT08,normal_walk_1_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z, shank_imu_r_gyro_z",0.3256685828542864,2-5
+BT08,normal_walk_1_2_2-5_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.32941764558860287,2-5
+BT09,normal_walk_1_1_1-8_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.2659335166208448,1-8
+BT09,normal_walk_1_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z, shank_imu_l_gyro_z",0.3044238940264934,2-5
+BT09,normal_walk_1_2_1-8_off,normal_walk,foot_imu_r_gyro_z,0.2234441389652587,1-8
+BT09,normal_walk_1_2_2-5_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.37165708572856787,2-5
+BT10,normal_walk_1_1_1-8_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.2669332666833292,1-8
+BT10,normal_walk_1_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z, shank_imu_r_gyro_z",0.2471882029492627,2-5
+BT10,normal_walk_1_2_1-8_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.25493626593351665,1-8
+BT10,normal_walk_1_2_2-5_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.23844038990252436,2-5
+BT11,normal_walk_1_1_1-8_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.2621844538865284,1-8
+BT11,normal_walk_1_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z, shank_imu_l_gyro_z",0.30492376905773555,2-5
+BT11,normal_walk_1_2_1-8_off,normal_walk,foot_imu_r_gyro_z,0.2546863284178955,1-8
+BT11,normal_walk_1_2_2-5_off,normal_walk,foot_imu_r_gyro_z,0.31467133216695825,2-5
+BT12,normal_walk_1_2_1-8_off,normal_walk,foot_imu_r_gyro_z,0.22144463884028992,1-8
+BT12,normal_walk_1_2_2-0_off,normal_walk,foot_imu_r_gyro_z,0.213696575856036,2-0
+BT12,normal_walk_1_2_2-5_off,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.32916770807298174,2-5
+BT12,normal_walk_2_1_1-8_on,normal_walk,foot_imu_r_gyro_z,0.2646838290427393,1-8
+BT12,normal_walk_2_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.30992251937015747,2-5
+BT13,normal_walk_1_1_1-8_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.2969257685578605,1-8
+BT13,normal_walk_1_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.30542364408897776,2-5
+BT14,normal_walk_1_1_1-8_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.24918770307423144,1-8
+BT14,normal_walk_3_1_2-0_on,normal_walk,foot_imu_r_gyro_z,0.23894026493376655,2-0
+BT14,normal_walk_3_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.3526618345413647,2-5
+BT14,stairs_1_1_10_down_on,stairs,foot_imu_l_gyro_z,0.20136518771331058,not encoded
+BT15,normal_walk_1_1_1-8_on,normal_walk,foot_imu_l_gyro_z,0.2554361409647588,1-8
+BT15,normal_walk_1_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z, shank_imu_l_gyro_z",0.29592601849537614,2-5
+BT16,normal_walk_2_1_1-8_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.23544113971507125,1-8
+BT16,normal_walk_2_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.29042739315171207,2-5
+BT17,normal_walk_1_1_1-8_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.29067733066733314,1-8
+BT17,normal_walk_1_1_2-0_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.24443889027743065,2-0
+BT17,normal_walk_1_1_2-5_on,normal_walk,"foot_imu_l_gyro_z, foot_imu_r_gyro_z",0.4061484628842789,2-5

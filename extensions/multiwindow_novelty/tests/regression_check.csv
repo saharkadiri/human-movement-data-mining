@@ -1,0 +1,13 @@
+participant,activity,setting,metric,recomputed,saved,abs_delta,pass_atol_1e_9
+BT01,jump,if_full,auroc,0.9615085350379468,0.9615085350379468,0.0,True
+BT01,jump,if_full,threshold,0.540546194746544,0.540546194746544,0.0,True
+BT01,jump,if_full,sensitivity_at_threshold,0.746031746031746,0.746031746031746,0.0,True
+BT06,squats,if_full,auroc,0.2517665740373164,0.2517665740373164,0.0,True
+BT06,squats,if_full,threshold,0.5225832953998909,0.5225832953998909,0.0,True
+BT06,squats,if_full,sensitivity_at_threshold,0.0,0.0,0.0,True
+BT01,jump,pca_error_95,auroc,0.8616258469199646,0.8616258469199646,0.0,True
+BT01,jump,pca_error_95,threshold,0.17271688391360396,0.17271688391360407,1.1102230246251565e-16,True
+BT01,jump,pca_error_95,sensitivity_at_threshold,0.9325396825396826,0.9325396825396826,0.0,True
+BT06,squats,pca_error_95,auroc,0.2759031361651449,0.2759031361651449,0.0,True
+BT06,squats,pca_error_95,threshold,0.14089715160537988,0.14089715160537983,5.551115123125783e-17,True
+BT06,squats,pca_error_95,sensitivity_at_threshold,0.0,0.0,0.0,True

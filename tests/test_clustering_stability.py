@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import ast
-import json
 from pathlib import Path
 
 import numpy as np
@@ -56,37 +54,15 @@ def _synthetic_15_participant_dataset(
     return pd.DataFrame(rows)
 
 
-def test_participant_balanced_sampler_matches_clustering_notebook():
-    notebook_path = (
-        Path(__file__).resolve().parents[1] / "notebooks" / "06_clustering.ipynb"
+def test_participant_balanced_sampler_matches_lopo_script():
+    from scripts.run_clustering_lopo import (
+        participant_balanced_sample_indices as script_sampler,
     )
-    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
-    notebook_sampler = None
-    for cell in notebook["cells"]:
-        if cell["cell_type"] != "code":
-            continue
-        source = "".join(cell.get("source", []))
-        module = ast.parse(source, filename=str(notebook_path))
-        node = next(
-            (
-                item
-                for item in module.body
-                if isinstance(item, ast.FunctionDef)
-                and item.name == "participant_balanced_sample_indices"
-            ),
-            None,
-        )
-        if node is not None:
-            namespace = {"np": np, "pd": pd}
-            exec(compile(ast.Module(body=[node], type_ignores=[]), str(notebook_path), "exec"), namespace)
-            notebook_sampler = namespace["participant_balanced_sample_indices"]
-            break
 
-    assert notebook_sampler is not None
     participants = np.repeat([f"P{i:02d}" for i in range(1, 15)], 15)
     np.testing.assert_array_equal(
         participant_balanced_sample_indices(participants, 100, seed=42),
-        notebook_sampler(participants, 100, seed=42),
+        script_sampler(participants, 100, seed=42),
     )
 
 

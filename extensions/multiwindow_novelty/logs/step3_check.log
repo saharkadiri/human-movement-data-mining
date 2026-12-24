@@ -1,0 +1,16 @@
+step3 check started
+python executable: C:\Users\BAH\OneDrive\Desktop\Human movements project\Project\human-movement-data-mining\.venv\Scripts\python.exe
+python version: 3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]
+numpy=2.5.5
+pandas=3.1.2
+scikit-learn=1.9.1
+scipy=1.18.1
+joblib=1.6.0
+n_jobs=6
+starting BT01__jump
+finished BT01__jump
+starting BT06__squats
+finished BT06__squats
+comparison complete
+rows=48 failures=0
+ALL VALUES PASSED

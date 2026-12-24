@@ -39,8 +39,8 @@ N_RESAMPLING_DRAWS = 30
 RESAMPLE_PARTICIPANTS = 12
 MIN_RESAMPLING_ARI_P05 = 0.60
 DEFAULT_FEATURES_PATH = Path("data") / "features" / "features_v2.csv"
-DEFAULT_TABLES_DIR = Path("results") / "tables"
-DEFAULT_FIGURES_DIR = Path("results") / "figures"
+DEFAULT_TABLES_DIR = Path("results") / "clustering"
+DEFAULT_FIGURES_DIR = Path("results") / "clustering"
 
 
 @dataclass(frozen=True)
@@ -69,7 +69,7 @@ def participant_balanced_sample_indices(
     max_sample_size: int,
     seed: int,
 ) -> np.ndarray:
-    """Match notebooks/06_clustering.ipynb participant-balanced Silhouette sampling."""
+    """Match scripts/run_clustering_lopo.py participant-balanced Silhouette sampling."""
     participant_ids = np.asarray(participant_ids)
     if participant_ids.ndim != 1 or participant_ids.size == 0:
         raise ValueError(
@@ -170,7 +170,7 @@ def fit_kmeans(
     n_init: int = N_INIT,
     seed: int = DEFAULT_SEED,
 ) -> KMeans:
-    """Fit KMeans with the exact settings of notebooks/06_clustering.ipynb."""
+    """Fit KMeans with the exact settings of scripts/run_clustering_lopo.py."""
     model = KMeans(
         n_clusters=n_clusters,
         init="k-means++",
