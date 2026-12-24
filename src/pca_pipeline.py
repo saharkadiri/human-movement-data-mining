@@ -37,8 +37,8 @@ from src.splitting import outer_lopo_splits
 PCA_COMPONENT_GRID = (5, 10, 20)
 LOGISTIC_REGRESSION_C_GRID = LR_C_GRID  # shared with models.py
 DEFAULT_FEATURES_PATH = Path("data") / "features" / "features_v2.csv"
-DEFAULT_VARIANCE_FIGURE = Path("results") / "figures" / "fig_pca_variance.png"
-DEFAULT_RESULTS_DIR = Path("results") / "tables"
+DEFAULT_VARIANCE_FIGURE = Path("results") / "pca" / "fig_pca_variance.png"
+DEFAULT_RESULTS_DIR = Path("results") / "pca"
 
 
 def _validate_component_count(n_components: int | float | None) -> None:

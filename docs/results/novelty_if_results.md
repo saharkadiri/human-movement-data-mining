@@ -14,7 +14,7 @@ Dataset: `features_v2.csv`; content fingerprint `8c9be0cb0847fc597e5563626be932b
 
 ## 2. Experimental protocol
 
-The experiment follows the agreed [Novelty Detection Protocol](../docs/novelty_protocol.md), decisions D10 and D11 in [the decision log](../docs/decisions.md), and uses `data/features/features_v2.csv` (12,114 windows, 15 participants, seven activities, 378 predictors). Predictor selection uses `get_predictor_columns()` so participant, trial, activity, activity-flag, and other metadata columns are not model inputs.
+The experiment follows the agreed [Novelty Detection Protocol](../protocol/novelty_protocol.md), decisions D10 and D11 in [the decision log](../decisions.md), and uses `data/features/features_v2.csv` (12,114 windows, 15 participants, seven activities, 378 predictors). Predictor selection uses `get_predictor_columns()` so participant, trial, activity, activity-flag, and other metadata columns are not model inputs.
 
 Each of the seven activities—`ball_toss`, `cutting`, `jump`, `lift_weight`, `normal_walk`, `squats`, and `stairs`—is excluded in turn. For each excluded activity, all windows of that activity are removed from all training-side operations. Leave-One-Participant-Out evaluation holds out each participant once, giving 15 × 7 = 105 participant/activity cases per representation. The held-out participant's known and excluded-activity windows form the test set.
 

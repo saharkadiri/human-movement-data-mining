@@ -6,7 +6,7 @@ This method mines descriptive feature-and-activity co-occurrence rules under par
 
 ## Candidate pool
 
-The pool is built label-free from the 378 predictors in `features_v2` and covers thigh, shank, and foot locations; left and right sensors; accelerometer and gyroscope measurements; and mean, standard deviation, range, RMS, dominant-frequency, spectral-energy, and spectral-entropy families. Magnitude features are preferred to per-axis features when equivalent. Up to 50 balanced candidate features are retained and written to `results/tables/arm_candidate_features.csv`.
+The pool is built label-free from the 378 predictors in `features_v2` and covers thigh, shank, and foot locations; left and right sensors; accelerometer and gyroscope measurements; and mean, standard deviation, range, RMS, dominant-frequency, spectral-energy, and spectral-entropy families. Magnitude features are preferred to per-axis features when equivalent. Up to 50 balanced candidate features are retained and written to `results/association_rules/arm_candidate_features.csv`.
 
 ## Per-fold eligibility and two-stage feature selection
 
@@ -64,7 +64,7 @@ The selected `N` and thresholds are refitted on all 14 outer-training participan
 
 ## P5-10 rules stability
 
-`src/rules_stability.py` (`python -m src.rules_stability`) builds the final summary table `results/tables/rules_stability.csv` directly from `arm_top_rules.csv` and `arm_rules_by_fold.csv` without rerunning ARM mining:
+`src/rules_stability.py` (`python -m src.rules_stability`) builds the final summary table `results/association_rules/rules_stability.csv` directly from `arm_top_rules.csv` and `arm_rules_by_fold.csv` without rerunning ARM mining:
 
 - **Selection rule:** takes the first rule with `stable == True` per activity in `arm_top_rules.csv` (ranked by training `lift`, never by held-out metrics), yielding one representative rule per activity (7 rules on `features_v2`). If an activity has no stable rule, it is skipped and reported in the log output.
 - **Recurrence categories (D16 cut-offs):**
@@ -84,7 +84,7 @@ The selected `N` and thresholds are refitted on all 14 outer-training participan
 
 ## Outputs
 
-The CLI writes candidate features, rankings, diagnostic tables, `N`/threshold selections, fold rules (`training_class_coverage` and `heldout_class_coverage`), rule/item stability, activity coverage (`heldout_coverage`, `heldout_precision`, `heldout_set_lift`), top rules, and plots under `results/tables/` and `results/figures/`:
+The CLI writes candidate features, rankings, diagnostic tables, `N`/threshold selections, fold rules (`training_class_coverage` and `heldout_class_coverage`), rule/item stability, activity coverage (`heldout_coverage`, `heldout_precision`, `heldout_set_lift`), top rules, and plots under `results/association_rules/`:
 
 ```powershell
 python -m src.association_rules --diagnose

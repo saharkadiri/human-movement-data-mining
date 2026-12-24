@@ -1,6 +1,6 @@
 # Classification Statistical Analysis Report
 
-*Source tables:* `results/tables/clf_final_full.csv` (Full baseline, 378 predictors) and `results/tables/clf_pca_sweep.csv` (`representation == "pca_v95"`). Across the 15 Leave-One-Participant-Out (LOPO) folds, PCA 95% retained `96` components in 4 fold(s), `97` components in 11 fold(s).
+*Source tables:* `results/classification/clf_final_full.csv` (Full baseline, 378 predictors) and `results/pca/clf_pca_sweep.csv` (`representation == "pca_v95"`). Across the 15 Leave-One-Participant-Out (LOPO) folds, PCA 95% retained `96` components in 4 fold(s), `97` components in 11 fold(s).
 
 ## Section 1 — Wilcoxon Signed-Rank Test
 

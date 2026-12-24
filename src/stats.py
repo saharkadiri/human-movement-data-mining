@@ -6,9 +6,9 @@ Logistic Regression (``lr``) and Random Forest (``rf``).
 
 Outputs
 -------
-- ``results/tables/stats_clf.csv``
-- ``results/tables/stats_clf_summary.csv``
-- ``docs/classification_statistical_analysis.md``
+- ``results/statistics/stats_clf.csv``
+- ``results/statistics/stats_clf_summary.csv``
+- ``docs/results/classification_statistical_analysis.md``
 
 Usage
 -----
@@ -29,11 +29,11 @@ from scipy import stats
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_FULL_PATH = PROJECT_ROOT / "results" / "tables" / "clf_final_full.csv"
-DEFAULT_PCA_PATH = PROJECT_ROOT / "results" / "tables" / "clf_pca_sweep.csv"
-DEFAULT_PARTICIPANT_OUTPUT = PROJECT_ROOT / "results" / "tables" / "stats_clf.csv"
-DEFAULT_SUMMARY_OUTPUT = PROJECT_ROOT / "results" / "tables" / "stats_clf_summary.csv"
-DEFAULT_REPORT_OUTPUT = PROJECT_ROOT / "docs" / "classification_statistical_analysis.md"
+DEFAULT_FULL_PATH = PROJECT_ROOT / "results" / "classification" / "clf_final_full.csv"
+DEFAULT_PCA_PATH = PROJECT_ROOT / "results" / "pca" / "clf_pca_sweep.csv"
+DEFAULT_PARTICIPANT_OUTPUT = PROJECT_ROOT / "results" / "statistics" / "stats_clf.csv"
+DEFAULT_SUMMARY_OUTPUT = PROJECT_ROOT / "results" / "statistics" / "stats_clf_summary.csv"
+DEFAULT_REPORT_OUTPUT = PROJECT_ROOT / "docs" / "results" / "classification_statistical_analysis.md"
 
 EXPECTED_MODELS: tuple[str, ...] = ("lr", "rf")
 EXPECTED_FULL_REPRESENTATION = "full"
@@ -708,7 +708,7 @@ def generate_report(
 
     return f"""# Classification Statistical Analysis Report
 
-*Source tables:* `results/tables/clf_final_full.csv` (Full baseline, 378 predictors) and `results/tables/clf_pca_sweep.csv` (`representation == "pca_v95"`). Across the {n_participants} Leave-One-Participant-Out (LOPO) folds, PCA 95% retained {k_dist_text}.
+*Source tables:* `results/classification/clf_final_full.csv` (Full baseline, 378 predictors) and `results/pca/clf_pca_sweep.csv` (`representation == "pca_v95"`). Across the {n_participants} Leave-One-Participant-Out (LOPO) folds, PCA 95% retained {k_dist_text}.
 
 ## Section 1 — Wilcoxon Signed-Rank Test
 

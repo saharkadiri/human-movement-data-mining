@@ -67,7 +67,7 @@ Runtimes are not comparable across configurations: the reused LR k5/k10/k20 runs
 **Status:** Accepted (reviewed in P4-08; to be confirmed at meeting P4-09).
 **Date:** 2026-12-19.
 
-**Decision:** full protocol in [novelty_protocol.md](novelty_protocol.md). In short:
+**Decision:** full protocol in [novelty_protocol.md](protocol/novelty_protocol.md). In short:
 
 - Dataset `features_v2`; the 378 movement predictors only.
 - Each of the 7 activities is treated as unknown in turn; 15-fold leave-one-participant-out; 105 cases per detector configuration.
@@ -132,8 +132,8 @@ Runtimes are not comparable across configurations: the reused LR k5/k10/k20 runs
 
 - `features_v2.csv` keeps every `features_v1.csv` column and feature value, adds three flag-fraction metadata columns (never used as predictors), and removes only rows below the threshold.
 - `src.active_filter` rebuilds the fractions from raw recordings, checks a one-to-one match for all 14,504 feature windows, checks that each side's fraction `> 0.5` matches its majority flag, and refuses to remove all windows of a participant.
-- It writes participant, activity and participant/activity reports to `results/tables/`.
-- `features_v1` results are kept as a sensitivity analysis (`results/tables/v1_all_windows/`).
+- It writes participant, activity and participant/activity reports to `results/data_quality/`.
+- `features_v1` results are kept as a sensitivity analysis (`results/sensitivity/v1_all_windows/`).
 
 ---
 
@@ -211,7 +211,7 @@ Scanning all 1- and 2-feature antecedents over the 50-feature candidate pool (`a
 
 ### Revision 2 (2026-12-18)
 
-**Audit findings on the Revision 1 run (see [`docs/arm_methodological_audit.md`](./arm_methodological_audit.md)):**
+**Audit findings on the Revision 1 run (see [`docs/arm_methodological_audit.md`](arm_methodological_audit.md)):**
 
 1. **Infeasible validation precision gate across all 15 folds (`0/45` `N` rows, `0/135` threshold rows):** unthresholded confidence + `lift >= 2.0` admitted minority rules down to `0.074` confidence (41.0% of outer rules had `< 0.20`), `lift = 5.0` was mathematically impossible for `lift_weight` (max lift `3.824`), `normal_walk` (`3.935`), and `jump` (`4.117`), and the fallback maximized coverage without precision, defaulting every fold to the lowest-precision `lift = 2.0` option (`mean_val_precision = 0.197–0.208`).
 2. **Unbounded per-activity `OR`-union collapsed held-out precision:** OR-ing 56–75 rules per activity pushed `predicted_windows` to `61%–86%` of windows per activity (`5.34` activities firing per window in Fold 1), collapsing held-out precision to `0.044` (`stairs`), `0.071` (`squats`), `0.102` (`ball_toss`), and `0.110` (`cutting`).
@@ -249,14 +249,14 @@ Scanning all 1- and 2-feature antecedents over the 50-feature candidate pool (`a
 
 **Pre-stated selection rule:** pick the `k` with the largest `silhouette_mean` among `k` whose `resampling_ari_p05 >= 0.60`; if none satisfy `>= 0.60`, fall back to the `k` with the highest `resampling_ari_median` with an explanatory note.
 
-**Result (`1449.2 s`):** `k = 4` was selected (`silhouette_mean = 0.2435 ± 0.0049`, `seed_ari_mean = 1.0000`, `resampling_ari_mean = 0.9614`, `resampling_ari_p05 = 0.9393 >= 0.60`; eligible `k`: `4, 5, 7, 9, 10`, whereas `k = 6, 8, 11, 12` fell below `0.60` at the 5th percentile). Outputs are written to `results/tables/clustering_stability.csv`, `results/tables/clustering_stability_choice.csv`, and `results/figures/clustering_stability_vs_k.png`.
+**Result (`1449.2 s`):** `k = 4` was selected (`silhouette_mean = 0.2435 ± 0.0049`, `seed_ari_mean = 1.0000`, `resampling_ari_mean = 0.9614`, `resampling_ari_p05 = 0.9393 >= 0.60`; eligible `k`: `4, 5, 7, 9, 10`, whereas `k = 6, 8, 11, 12` fell below `0.60` at the 5th percentile). Outputs are written to `results/clustering/clustering_stability.csv`, `results/clustering/clustering_stability_choice.csv`, and `results/clustering/clustering_stability_vs_k.png`.
 
 ## D18 — P5-09 novelty statistical analysis
 
 **Status:** Accepted.
 **Date:** 2026-12-21.
 
-**Objective:** Compare the predefined novelty-detector representations using paired participant-level results from the P4-07/P4-08 novelty protocol. All statistical results are written to the single deliverable `results/tables/stats_novelty.csv`.
+**Objective:** Compare the predefined novelty-detector representations using paired participant-level results from the P4-07/P4-08 novelty protocol. All statistical results are written to the single deliverable `results/statistics/stats_novelty.csv`.
 
 ### Primary analysis — protocol-required per-activity AUROC
 
@@ -303,6 +303,6 @@ The overall participant averages are a secondary exploratory summary and do not 
 
 ### Output
 
-Write all 67 test rows (49 primary + 18 secondary) to `results/tables/stats_novelty.csv`. Use one row per test and include the analysis family, comparison, metric, unknown activity (or an overall marker for the secondary analysis), participant count, non-zero pair count, mean paired difference, bootstrap confidence-interval bounds, Wilcoxon statistic, rank-biserial effect size, raw p-value, and Holm-adjusted p-value. Descriptive per-activity sensitivity values may be included in this same CSV if the output schema supports them clearly, but they must not be represented as hypothesis tests.
+Write all 67 test rows (49 primary + 18 secondary) to `results/statistics/stats_novelty.csv`. Use one row per test and include the analysis family, comparison, metric, unknown activity (or an overall marker for the secondary analysis), participant count, non-zero pair count, mean paired difference, bootstrap confidence-interval bounds, Wilcoxon statistic, rank-biserial effect size, raw p-value, and Holm-adjusted p-value. Descriptive per-activity sensitivity values may be included in this same CSV if the output schema supports them clearly, but they must not be represented as hypothesis tests.
 
 **Reason:** The primary family implements the P4-07/P4-08 protocol requirement. The secondary family adds an explicitly labelled overall comparison of AUROC and sensitivity, including cross-detector comparisons, while keeping its multiplicity correction separate. Participant-level pairing and resampling preserve the unseen-participant evaluation unit and avoid treating windows as independent observations.

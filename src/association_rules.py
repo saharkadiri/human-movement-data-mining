@@ -2373,11 +2373,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--tables-dir",
-        default="results/tables",
+        default="results/association_rules",
     )
     parser.add_argument(
         "--figures-dir",
-        default="results/figures",
+        default="results/association_rules",
     )
     parser.add_argument(
         "--seed",

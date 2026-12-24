@@ -1,9 +1,9 @@
 """P5-09: Statistical analysis of novelty detection results (decision D18).
 
 Uses raw participant-level paired observations from:
-- ``results/tables/novelty_if_full.csv``
-- ``results/tables/novelty_if_pca.csv``
-- ``results/tables/novelty_pca_error.csv``
+- ``results/novelty/novelty_if_full.csv``
+- ``results/novelty/novelty_if_pca.csv``
+- ``results/novelty/novelty_pca_error.csv``
 
 Reuses statistical primitives from ``src/stats.py`` without modifying them:
 - ``compute_wilcoxon_test``
@@ -12,7 +12,7 @@ Reuses statistical primitives from ``src/stats.py`` without modifying them:
 - ``holm_correction``
 
 Writes a single deterministic output table:
-- ``results/tables/stats_novelty.csv`` (49 primary + 18 secondary = 67 rows)
+- ``results/statistics/stats_novelty.csv`` (49 primary + 18 secondary = 67 rows)
 
 Usage (from repository root)::
 
@@ -36,10 +36,10 @@ from src.stats import (
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_IF_FULL_PATH = PROJECT_ROOT / "results" / "tables" / "novelty_if_full.csv"
-DEFAULT_IF_PCA_PATH = PROJECT_ROOT / "results" / "tables" / "novelty_if_pca.csv"
-DEFAULT_PCA_ERROR_PATH = PROJECT_ROOT / "results" / "tables" / "novelty_pca_error.csv"
-DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "results" / "tables" / "stats_novelty.csv"
+DEFAULT_IF_FULL_PATH = PROJECT_ROOT / "results" / "novelty" / "novelty_if_full.csv"
+DEFAULT_IF_PCA_PATH = PROJECT_ROOT / "results" / "novelty" / "novelty_if_pca.csv"
+DEFAULT_PCA_ERROR_PATH = PROJECT_ROOT / "results" / "novelty" / "novelty_pca_error.csv"
+DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "results" / "statistics" / "stats_novelty.csv"
 
 EXPECTED_ACTIVITIES: tuple[str, ...] = (
     "ball_toss",

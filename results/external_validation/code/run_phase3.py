@@ -7,7 +7,7 @@ import pandas as pd
 
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
-OUT=ROOT/'results/phase3_external'; (OUT/'logs').mkdir(parents=True,exist_ok=True)
+OUT=ROOT/'results/external_validation'; (OUT/'logs').mkdir(parents=True,exist_ok=True)
 from src.io import discover_participants,discover_trials,load_recording
 from src.preprocessing import preprocess_imu,select_real_imu_channels
 from src.windowing import window_recording

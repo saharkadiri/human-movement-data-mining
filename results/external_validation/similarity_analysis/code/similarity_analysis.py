@@ -22,8 +22,8 @@ from src.leakage_checks import get_predictor_columns
 OUT = Path(__file__).resolve().parents[1]
 FIGURES = OUT / "figures"
 KNOWN_DATA = ROOT / "data" / "features" / "features_v2.csv"
-PHASE3_DATA = ROOT / "results" / "phase3_external" / "features_phase3_active.csv"
-REPORT = ROOT / "results" / "phase3_external" / "REPORT.md"
+PHASE3_DATA = ROOT / "results" / "external_validation" / "features_phase3_active.csv"
+NOVELTY_SUMMARY = ROOT / "results" / "external_validation" / "novelty" / "summary.csv"
 NEW_PARTICIPANTS = {f"BT{i}" for i in range(18, 25)}
 KNOWN_ACTIVITIES = {
     "ball_toss",
@@ -37,27 +37,7 @@ KNOWN_ACTIVITIES = {
 
 
 def parse_novelty_summaries() -> pd.DataFrame:
-    text = REPORT.read_text(encoding="utf-8")
-    header = "| setting | group | activity | n_participants | auroc_mean"
-    start = text.find(header)
-    if start < 0:
-        raise RuntimeError("Novelty summary table not found")
-    lines = text[start:].splitlines()
-    rows = []
-    headers = None
-    for line in lines:
-        if not line.startswith("|"):
-            if rows:
-                break
-            continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if headers is None:
-            headers = cells
-        elif set(cells) == {"---"} or all(set(c) <= {"-", " "} for c in cells):
-            continue
-        else:
-            rows.append(cells)
-    summary = pd.DataFrame(rows, columns=headers)
+    summary = pd.read_csv(NOVELTY_SUMMARY)
     summary = summary[
         (summary["group"] == "NEW")
         & (summary["activity"] != "all new activities")

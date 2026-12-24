@@ -5,9 +5,9 @@
 The following existing files were inspected prior to implementation, without modifying them or rerunning ARM mining:
 
 - `src/association_rules.py` — specifically `calculate_rule_metrics()`, `select_top_rules()`, `heldout_rule_metrics()`, and the aggregation logic in `run_analysis()`.
-- `results/tables/arm_top_rules.csv` — 19 pre-selected rules across the 7 activities.
-- `results/tables/arm_rule_stability.csv` — 702 aggregated rule rows across the 15 Leave-One-Participant-Out (LOPO) folds.
-- `results/tables/arm_rules_by_fold.csv` — 7,465 fold-level rule rows covering all 15 unique participants (`BT01`, `BT02`, `BT03`, `BT06`, `BT07`, `BT08`, `BT09`, `BT10`, `BT11`, `BT12`, `BT13`, `BT14`, `BT15`, `BT16`, `BT17`).
+- `results/association_rules/arm_top_rules.csv` — 19 pre-selected rules across the 7 activities.
+- `results/association_rules/arm_rule_stability.csv` — 702 aggregated rule rows across the 15 Leave-One-Participant-Out (LOPO) folds.
+- `results/association_rules/arm_rules_by_fold.csv` — 7,465 fold-level rule rows covering all 15 unique participants (`BT01`, `BT02`, `BT03`, `BT06`, `BT07`, `BT08`, `BT09`, `BT10`, `BT11`, `BT12`, `BT13`, `BT14`, `BT15`, `BT16`, `BT17`).
 
 **Consistency check:** All stored metrics in `arm_top_rules.csv` and `arm_rule_stability.csv` match the exact aggregations recomputed from `arm_rules_by_fold.csv` within a tolerance of `1e-9` (the script asserts `1e-9` directly against `arm_top_rules.csv`). No inconsistencies were found between the source code and the CSV files.
 
@@ -40,7 +40,7 @@ This is a criteria-based selection, not proof that the selected rules are statis
 
 The final deliverable is:
 
-`results/tables/rules_stability.csv`
+`results/association_rules/rules_stability.csv`
 
 It contains exactly **7 rows and 30 columns**, representing one selected rule per activity (run with `python -m src.rules_stability`; log saved to `results/logs/run_v2_rules_stability.txt`). Plain-language explanations are not generated or stored by the P5-10 module; they belong in the **P5-04 report** (drafted in Section 5.1 below).
 
@@ -110,7 +110,7 @@ The following table presents the seven selected association rules and their main
 
 ### 5.1 Plain-Language Explanations of the Selected Rules
 
-Each sentence is derived from `docs/feature_dictionary.md` definitions, training-fitted quintile levels (`very_low` … `very_high`), and the rule's held-out mean precision. These explanations belong in the **P5-04 report** and are not generated or stored by `src/rules_stability.py`:
+Each sentence is derived from `docs/protocol/feature_dictionary.md` definitions, training-fitted quintile levels (`very_low` … `very_high`), and the rule's held-out mean precision. These explanations belong in the **P5-04 report** and are not generated or stored by `src/rules_stability.py`:
 
 - **stairs:** Windows with a high left-foot X-axis acceleration dominant frequency and a low left-shank X-axis acceleration dominant frequency tend to co-occur with stairs (precision about 0.46 on held-out participants).
 - **squats:** Windows with a very low right-shank X-axis acceleration dominant frequency and very high left-thigh X-axis acceleration spectral energy tend to co-occur with squats (precision about 0.54 on held-out participants).
@@ -126,7 +126,7 @@ These explanations describe **co-occurrence** on held-out participants. They do 
 
 All validation checks implemented in `src/rules_stability.py` passed.
 
-1. `results/tables/rules_stability.csv` exists and contains exactly 7 rows and 30 columns (without `explanation`).
+1. `results/association_rules/rules_stability.csv` exists and contains exactly 7 rows and 30 columns (without `explanation`).
 2. Every required activity appears exactly once and in the specified order (any activity with no stable rule is skipped and logged).
 3. Each selected rule matches the first `stable == True` corresponding row in `arm_top_rules.csv` (never reordered by held-out metrics).
 4. All copied stability, training, and held-out mean values match `arm_top_rules.csv` within `1e-9`.

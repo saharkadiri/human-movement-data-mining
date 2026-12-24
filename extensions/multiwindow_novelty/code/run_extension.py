@@ -40,7 +40,7 @@ def main():
  global PRED
  t0=time.time();data=pd.read_csv(REPO/'data/features/features_v2.csv',encoding='utf-8');pred=get_predictor_columns(data);PRED=pred;reg=[]
  for pid,act,rep,setting,file in [('BT01','jump','full','if_full','novelty_if_full.csv'),('BT06','squats','full','if_full','novelty_if_full.csv'),('BT01','jump','pca','pca_error_95','novelty_pca_error.csv'),('BT06','squats','pca','pca_error_95','novelty_pca_error.csv')]:
-  g=evaluate_novelty_case(data,pid,act,rep,pred,pca_reconstruction_error_detector(.95) if setting=='pca_error_95' else None);r=pd.read_csv(REPO/'results/tables/'+file);r=r[(r.held_out_participant==pid)&(r.unknown_activity==act)];
+  g=evaluate_novelty_case(data,pid,act,rep,pred,pca_reconstruction_error_detector(.95) if setting=='pca_error_95' else None);r=pd.read_csv(REPO/'results/novelty/'+file);r=r[(r.held_out_participant==pid)&(r.unknown_activity==act)];
   if setting=='pca_error_95':r=r[r.pca_k.astype(float)==.95]
   r=r.iloc[0]
   for met in ['auroc','threshold','sensitivity_at_threshold']:

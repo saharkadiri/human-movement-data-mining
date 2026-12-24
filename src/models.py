@@ -65,7 +65,7 @@ def run_experiment(
     model_name: str,
     *,
     feature_path: str = str(DEFAULT_FEATURE_PATH),
-    output_dir: str = "results/tables",
+    output_dir: str = "results/classification",
 ):
     """Run one complete nested-LOPO model and persist its result tables."""
     spec = get_model_spec(model_name)
@@ -108,7 +108,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--output-dir",
-        default="results/tables",
+        default="results/classification",
         help="Directory for predictions and evaluation tables.",
     )
     args = parser.parse_args()

@@ -21,7 +21,7 @@ The v2 dummy most-frequent baseline is recorded in
 [`clf_dummy_full_pooled_metrics.csv`](clf_dummy_full_pooled_metrics.csv), and
 [`clf_dummy_full_predictions.csv`](clf_dummy_full_predictions.csv); its run
 log is [`run_v2_dummy.txt`](../logs/run_v2_dummy.txt). The previous v1 dummy
-outputs are preserved under [`v1_all_windows/`](v1_all_windows/).
+outputs are preserved under [`v1_all_windows/`](../sensitivity/v1_all_windows/).
 
 ## Dataset comparison
 
@@ -71,10 +71,10 @@ Pooled held-out results from the saved prediction tables:
 Squats is the weakest class in both confusion matrices: LR F1 is 0.619699
 with 182 squat windows predicted as `lift_weight`; RF F1 is 0.535549 with 329
 such errors. Per-class F1 values are also in
-[`per_class_f1_v1_vs_v2.csv`](per_class_f1_v1_vs_v2.csv). The reorganized
+[`per_class_f1_v1_vs_v2.csv`](../sensitivity/per_class_f1_v1_vs_v2.csv). The reorganized
 hardest-activity outputs are [`clf_hardest_confusion_counts.csv`](clf_hardest_confusion_counts.csv),
 [`clf_hardest_per_class.csv`](clf_hardest_per_class.csv), and
-[`fig_clf_hardest_confusion.png`](../figures/fig_clf_hardest_confusion.png).
+[`fig_clf_hardest_confusion.png`](fig_clf_hardest_confusion.png).
 
 Dataset content fingerprints, which normalize row and column order, round
 floating-point columns to 10 decimals, and are independent of CSV line endings,

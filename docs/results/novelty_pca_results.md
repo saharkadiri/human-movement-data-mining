@@ -2,7 +2,7 @@
 
 ## 1. Run summary
 
-The PCA reconstruction-error novelty run used [novelty_pca_error.csv](../results/tables/novelty_pca_error.csv) and evaluated 420 held-out participant × unknown-activity cases: 105 cases for each of k=5, k=10, k=20, and 95% variance. The shared protocol uses leave-one-participant-out evaluation, participant-grouped 5-fold calibration, and the same known/unknown test labels as Isolation Forest. Figures and intervals are descriptive; formal comparisons are reserved for P5-09.
+The PCA reconstruction-error novelty run used [novelty_pca_error.csv](../../results/novelty/novelty_pca_error.csv) and evaluated 420 held-out participant × unknown-activity cases: 105 cases for each of k=5, k=10, k=20, and 95% variance. The shared protocol uses leave-one-participant-out evaluation, participant-grouped 5-fold calibration, and the same known/unknown test labels as Isolation Forest. Figures and intervals are descriptive; formal comparisons are reserved for P5-09.
 
 Dataset: `data/features/features_v2.csv`; 378 predictors and 12,114 rows; content fingerprint `8c9be0cb0847fc597e5563626be932b5f7d939f8bb0f834fcf8f8782777a2c6e`. The summary uses 2,000 participant bootstrap resamples with seed 42.
 
@@ -35,7 +35,7 @@ Cells show mean [95% participant-bootstrap interval].
 
 These all-activities rows average the seven activity cases within each participant before summarizing across the 15 participants.
 
-![Novelty detection comparison](../results/figures/fig_novelty_comparison.png)
+![Novelty detection comparison](../../results/novelty/fig_novelty_comparison.png)
 
 ## 4. Interpretation
 
