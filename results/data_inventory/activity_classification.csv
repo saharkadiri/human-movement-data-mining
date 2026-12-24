@@ -1,0 +1,27 @@
+activity,movement_category,classification_rationale
+ball_toss,Manipulative / upper-body,Ball tossing involves a throwing task with whole-body coordination.
+curb_down,Dynamic stepping,Stepping down from a curb is a discrete lowering task.
+curb_up,Dynamic stepping,Stepping up onto a curb is a discrete elevation task.
+cutting,Directional / change-of-direction,Cutting combines forward locomotion with a rapid direction change.
+dynamic_walk,Cyclic locomotion / gait,Dynamic walking includes variant gait patterns such as kicks and toe/heel walking.
+incline_walk,Cyclic locomotion / gait,Walking on incline or decline surfaces is repeated locomotion on a changed surface.
+jump,Dynamic / jumping,Jump variants are short explosive whole-body movements.
+lift_weight,Functional / load handling,"Weight lifting combines reaching, lowering, and raising with a hand load."
+lunges,Functional / lower-body,Lunges are repeated weight-transfer and lower-body stepping movements.
+meander,Cyclic locomotion / gait,Meandering is continuous walking with a changing path.
+normal_walk,Cyclic locomotion / gait,Normal walking is repeated periodic gait at specified speeds.
+obstacle_walk,Cyclic locomotion / gait,Obstacle walking is continuous gait with object negotiation.
+poses,Static / pose,Poses are stationary or low-movement configurations.
+push,Functional / force task,Pushing involves a sustained or force-directed whole-body task.
+side_shuffle,Cyclic locomotion / lateral movement,Side shuffling is repeated lateral gait.
+sit_to_stand,Functional / transition,Sit-to-stand is a discrete seated-to-standing transition.
+squats,Functional / lower-body,Squats are repeated lowering and rising movements.
+stairs,Dynamic stepping,Stair trials repeatedly ascend or descend steps.
+start_stop,Transitional locomotion,Start-stop combines gait initiation and termination.
+step_ups,Dynamic stepping,Step-up trials are repeated discrete elevation movements.
+tire_run,Cyclic locomotion / gait,Tire running is repeated running gait around or through obstacles.
+tug_of_war,Functional / force task,Tug-of-war is a sustained pulling task involving whole-body force.
+turn_and_step,Directional / transition,Turn-and-step combines rotation with a subsequent step.
+twister,Dynamic / balance,Twister involves changed limb placements and balance transitions.
+walk_backward,Cyclic locomotion / gait,Backward walking is repeated locomotion in the reverse direction.
+weighted_walk,Cyclic locomotion / loaded gait,Weighted walking combines periodic gait with an external load.
