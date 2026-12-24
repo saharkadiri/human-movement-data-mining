@@ -1,0 +1,8 @@
+actual,ball_toss,cutting,jump,lift_weight,normal_walk,squats,stairs
+ball_toss,79,0,0,2,0,0,0
+cutting,0,194,0,0,1,0,0
+jump,0,0,436,1,0,1,0
+lift_weight,0,0,0,282,0,1,0
+normal_walk,0,0,0,0,399,0,0
+squats,2,0,0,22,0,48,0
+stairs,0,0,0,1,0,0,76
