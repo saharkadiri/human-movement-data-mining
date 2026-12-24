@@ -49,14 +49,24 @@ recorded run's 12 comparisons passed the registered 1e-9 tolerance.
 ## BT01 corrected F2 data-quality check
 
 The corrected F2 BT01 check uses 88 matched feature windows. The corrected
-before/after and clipped-not-faulty evidence is in `data_quality/`.
+before/after evidence is in `data_quality/`.
 
 ## Sensor-range limitation
 
-Clipping and sensor-range exceedance are classified conservatively:
-clipped-not-faulty trials are retained in the sensor-range table and are not
-automatically interpreted as sensor faults. This limitation prevents causal
-claims about clipping as a detector of faulty sensors.
+Besides the BT01 fault, the quality scan lists 55 trials where a gyroscope
+channel reads 399 deg/s or more for over 20% of samples
+(`data_quality/quality_f2_clipped_not_faulty_trials.csv`). They are not sensor
+faults, and most were not flagged for clipping:
+
+- **10 trials** were flagged for a shank channel. Shank gyroscopes are limited to
+  +/-400 deg/s, so their peaks are clipped. All 10 are fast walking trials
+  (2.0 or 2.5 m/s).
+- **45 trials** were flagged only because of foot channels. Foot gyroscopes
+  record up to about 1,147 deg/s, so these trials show fast movement, not a
+  sensor limit.
+
+All trials in this table were kept in the analysis. All 45 foot-only trials
+also have some shank clipping, below the 20% threshold: see [docs/data_quality.md](../../docs/data_quality.md).
 
 Two standard alternatives (maximum softmax probability and Mahalanobis distance)
 were also compared and did not outperform PCA reconstruction error.

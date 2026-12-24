@@ -23,7 +23,12 @@ Paths are resolved from the location of the scripts.
 - `code/`: cleaned m=1/m=5 run and analysis code for the four adopted settings.
 - `results/`: adopted m=1/m=5 scores, summaries, and metrics.
 - `tests/`: family A tests and regression checks.
-- `data_quality/`: corrected BT01 88-window and sensor-range evidence.
+- `data_quality/`: corrected BT01 88-window evidence and the gyroscope scan.
+  Despite its name, most trials in `quality_f2_clipped_not_faulty_trials.csv` were
+  not flagged for clipping, and its `max_saturation` column is the share of samples at
+  399 deg/s or more. Of its 55 trials, 10 were flagged for a clipped shank channel
+  (limit +/-400 deg/s). The other 45 were flagged only because of foot channels,
+  which record up to about 1,147 deg/s: this is fast movement, not a sensor limit.
 - `figures/`: adopted m=1 versus m=5 figure.
 - `logs/`: main-run logs.
 - `REPORT.md`: adopted-extension report.

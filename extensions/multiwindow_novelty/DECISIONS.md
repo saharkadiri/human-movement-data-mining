@@ -11,3 +11,8 @@
 - MSP and Mahalanobis comparisons were recorded in the source run only and are
   excluded from this reorganized extension.
 - The corrected F2 BT01 check uses 88 matched feature windows.
+- Correction (2026-12-24, text only): the scan counted |value| >= 399 deg/s on every
+  gyroscope channel, including foot channels, which are not limited to 400 deg/s. Of the
+  55 "clipped-not-faulty" trials, only 10 were flagged for a shank channel (real
+  clipping); 45 were flagged only for foot channels (fast movement). No CSV, rule or
+  result changed.
