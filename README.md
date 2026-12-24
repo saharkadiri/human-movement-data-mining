@@ -30,8 +30,15 @@ Every step is evaluated **participant-independently**: the person used for testi
 
 We use the Georgia Tech EPIC Lab exoskeleton dataset (_Dataset for Task-Agnostic Exoskeleton Control via Biological Joint Moment Estimation_). Only the **36 real IMU channels** are used as signals: thigh, shank and foot × left and right × accelerometer and gyroscope × x, y and z. Simulated signals, joint angles, moments, torques and insoles are excluded. Participant, trial and activity identifiers are never used as predictors.
 
+**Source**
+
+- **Paper:** Molinaro, D. D., Scherpereel, K. L., Schonhaut, E. B., Evangelopoulos, G., Shepherd, M. K., & Young, A. J. "Task-agnostic exoskeleton control via biological joint moment estimation." _Nature_ 635, 337-344 (2024). [doi:10.1038/s41586-024-08157-7](https://doi.org/10.1038/s41586-024-08157-7)
+- **Dataset:** "Dataset for Task-Agnostic Exoskeleton Control via Biological Joint Moment Estimation", [Georgia Tech repository](https://repository.gatech.edu/entities/publication/a9341fbd-33c4-43e8-878d-a44cf9e99c75) (2024).
+
+**Data used here**
+
 - **Participants:** 15 for training and evaluation (Phases 1 and 2 of the dataset). The dataset's Phase 3 is used once, as an external test: 7 new people and 3 returning ones.
-- **No EMG:** the dataset files contain no muscle-activity (EMG) signals.
+- **No EMG:** the files used in this project contain no muscle-activity (EMG) signals.
 - **Recordings:** 947 participant/trial recordings at 200 Hz (976 raw trials, of which 29 are shorter than 2 s). Known data problems are listed in [docs/data_quality.md](docs/data_quality.md).
 - **Windows:** 2-second windows (400 samples) with 50% overlap.
 
@@ -101,20 +108,22 @@ Details: [docs/protocol/evaluation_protocol.md](docs/protocol/evaluation_protoco
 | **External test** (7 new people) | Logistic Regression / Random Forest | macro-F1 **0.875** / **0.845** |
 | **Clustering** | K-means, k = 4 | stable groups, partial match with activities (ARI 0.355) |
 | **Association rules** | up to 3 rules per activity | precision on unseen people from 0.27 (stairs) to 0.90 (jump) |
-| **Novelty** (7 activities, LOPO) | PCA error, k = 20 | mean AUROC **0.651**, sensitivity 0.238 |
+| **Novelty** (7 activities, LOPO) | PCA error, k = 20 \* | mean AUROC **0.651**, sensitivity 0.238 |
 | | Isolation Forest, all features | mean AUROC 0.599, sensitivity 0.127 |
-| **External novelty** (19 new activities, 7 new people) | PCA error, 95% variance | mean AUROC 0.550, close to chance |
+| **External novelty** (19 new activities, 7 new people) | PCA error, 95% variance \* | mean AUROC 0.550, close to chance |
 | **Extension:** class-weighted RF (LOPO) | balanced weights | macro-F1 0.883 → 0.897, squats F1 0.536 → 0.591 |
 | **Extension:** 5-window novelty (LOPO) | PCA error, 95% variance | AUROC 0.632 → 0.641, sensitivity 0.241 → 0.266 |
 
 Macro-F1 values are means over participants.
+
+\* Both PCA error settings appear for a reason. k = 20 has the best mean AUROC in the LOPO evaluation. 95% variance was chosen in advance for the comparison with Isolation Forest ([D18](docs/decisions.md)) and for the multi-window tests ([D20b](extensions/multiwindow_novelty/D20b_rules.md)). The external test ran all six novelty settings, as preregistered ([D19](results/external_validation/D19_preregistration.md)); the table shows 95% variance, which also had the highest mean AUROC there.
 
 ### Main findings
 
 - **The classifiers work on people they have never seen**, with only a small loss on the external test.
 - **Squats is the hardest activity** (F1 about 0.54 to 0.62). It is mostly confused with lift_weight: picking a bag up from the floor looks like a squat to leg sensors.
 - **PCA costs accuracy:** even with 95% of the variance, both models score below the full feature set.
-- **Unknown activities are detected only when they differ clearly from the known ones.** Jump is easy (AUROC above 0.95), while ball_toss and squats are below chance. The external test shows the same pattern. The two preregistered hypotheses about movement intensity were not supported.
+- **Unknown activities are detected only when they differ clearly from the known ones.** Jump is easy (AUROC above 0.95), while ball_toss and squats are below chance. The external test shows the same pattern. The two preregistered hypotheses about movement intensity were not supported. A [post-hoc analysis](results/external_validation/similarity_analysis/README.md) (done after seeing the results) showed that detection is largely explained by how close a new activity is to the known activities (Spearman rho = 0.99 for PCA reconstruction error with 95% variance, 19 Phase 3 activities). Walking variants that lie closer to the training data than the known activities themselves, such as weighted_walk and obstacle_walk, are not detected, while clearly different movements (step-ups, lunges, tug of war) are.
 
 ### All classification results
 
@@ -284,6 +293,16 @@ All methodological decisions are recorded in [docs/decisions.md](docs/decisions.
 - `features_v2` measures movements while they happen. Idle and transition moments, which a real system would also see, are excluded; `features_v1` results are kept to show their effect.
 - The external test has only 7 new people, recorded by the same laboratory with the same sensors.
 - One participant (BT01) has a faulty gyroscope signal in cutting and stairs; these windows are kept in the main results.
+- During fast walking (1.8 to 2.5 m/s), shank gyroscopes exceed their +/-400 deg/s range, so peak shank rotation speeds are clipped ([docs/data_quality.md](docs/data_quality.md)).
+
+---
+
+## Future work
+
+- Deep learning on the raw signals.
+- Using the joint-angle signals available in the dataset.
+- Testing the two extensions on the Phase 3 participants.
+- More participants, other laboratories and other sensor setups.
 
 ---
 
