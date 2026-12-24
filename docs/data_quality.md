@@ -18,7 +18,19 @@ In all of BT01's cutting and stairs trials, the z axis of the right-shank gyrosc
 
 ## Gyroscope range during fast walking
 
-The gyroscopes saturate at +/-400 deg/s. In 55 other trials, at least one channel is at the limit for more than 20% of samples: 54 normal_walk trials, mostly with speed codes 1-8 to 2-5, and one stairs trial ([table](../extensions/multiwindow_novelty/data_quality/quality_f2_clipped_not_faulty_trials.csv)). This is a sensor-range limit, not treated as a sensor fault.
+**Shank: clipped.** The shank gyroscopes cannot record more than +/-400 deg/s. In normal_walk, the z axis reaches this limit in all 15 participants during fast walking, so the peak rotation speeds are cut off:
+
+| Walking speed | Samples at exactly 400 deg/s (per shank sensor) |
+| ------------- | ----------------------------------------------: |
+| 1.8 m/s | about 8-9% |
+| 2.0 m/s | about 10% |
+| 2.5 m/s | about 16% |
+
+All 75 walking trials at these three speeds have at least one clipped shank channel. In 10 of them, a shank channel reads 399 deg/s or more for over 20% of samples.
+
+**Foot: not clipped at 400 deg/s.** The foot gyroscopes have a wider range, with a maximum of about 1,147 deg/s. They often read above 400 deg/s in fast walking, which is real fast movement. Only 12 of the 976 raw trials reach the foot limit, and only for a few samples.
+
+**The saved table of 55 trials.** The [quality scan table](../extensions/multiwindow_novelty/data_quality/quality_f2_clipped_not_faulty_trials.csv) lists trials where a gyroscope channel reads 399 deg/s or more for over 20% of samples. The scan applied this threshold to the foot channels too. Only 10 trials were flagged for a shank channel, which is real clipping. The other 45 were flagged only because of foot channels, which shows fast movement, not a sensor limit. All 45 also have some shank clipping, below the 20% threshold.
 
 ## Overlap between the training data and the dataset's Phase 3
 
