@@ -12,7 +12,7 @@ and [`clf_rf_full_participant_metrics.csv`](clf_rf_full_participant_metrics.csv)
 their run record is [`run_v2_models.txt`](../logs/run_v2_models.txt). The saved
 held-out predictions for each model cover 12,114 unique window IDs. Their
 participant IDs and true activity labels match the currently available
-[`features_v2.csv`](../../data/features/features_v2.csv) exactly. The results
+`features_v2.csv` exactly. The results
 and current dataset contain 15 participants, so the earlier 12-fold
 expectation does not match the actual project data.
 
@@ -29,9 +29,9 @@ Available feature files:
 
 | File | Shape | SHA-256 |
 |---|---:|---|
-| [`features_v1.csv`](../../data/features/features_v1.csv) | 14,504 × 392 | `e50e97d3f0f0092cbcbe6a802e119767cf49e815130872d545fd22e846adc7d8` |
-| [`features.csv`](../../data/processed/windowed_v2/features.csv) | 14,504 × 392 | `664f2fdead4a584df5bc1f0d820f52cf9cd254c6c88365b519562c3901d7626f` |
-| [`features_v2.csv`](../../data/features/features_v2.csv) | 12,114 × 395 | `ec85c5643c733722b5ffa06f6661e1eb4b17333586e8832ddd8a67d323217ab2` |
+| `features_v1.csv` | 14,504 × 392 | `e50e97d3f0f0092cbcbe6a802e119767cf49e815130872d545fd22e846adc7d8` |
+| `features.csv` | 14,504 × 392 | `664f2fdead4a584df5bc1f0d820f52cf9cd254c6c88365b519562c3901d7626f` |
+| `features_v2.csv` | 12,114 × 395 | `ec85c5643c733722b5ffa06f6661e1eb4b17333586e8832ddd8a67d323217ab2` |
 
 The two local v1 CSVs have identical headers, row order, and window IDs. Their
 CSV bytes differ in exactly one field, adding three bytes to the processed

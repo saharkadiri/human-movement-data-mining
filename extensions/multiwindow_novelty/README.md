@@ -15,8 +15,7 @@ python code/analyze_extension.py
 python code/report_extension.py
 ```
 
-The scripts should be given the repository as their working context and use
-paths relative to this folder, not `results/novelty_extension/`.
+Paths are resolved from the location of the scripts.
 
 ## File map
 
@@ -29,4 +28,7 @@ paths relative to this folder, not `results/novelty_extension/`.
 - `logs/`: main-run logs.
 - `REPORT.md`: adopted-extension report.
 - `DECISIONS.md`: run and reorganization decisions.
-- `INVENTORY.md`: KEEP/DROP source inventory.
+
+`code/correct_quality_sensitivity.py` documents the BT01 check but cannot be rerun:
+its full input tables were not kept. Per-window scores and out-of-fold calibration
+scores are ignored by Git because of their size; `code/run_extension.py` recreates them.

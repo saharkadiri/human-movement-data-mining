@@ -1,5 +1,0 @@
-Rebuilt windows: 14504 of 14504 features_v1 rows
-Raw either fraction > 0.5 vs current v1 kept decision: 100.000000%
-Independent per-leg majority vote vs current v1 kept decision: 100.000000%
-Direct fraction-rule mismatches: 0
-Window size: 400 samples; step: 200 samples; sampling frequency: 200 Hz

@@ -7,9 +7,13 @@ a centred moving mean.
 
 ## Pre-registered adoption rule
 
-The adopted rule was R-a: m=5 adoption requires both a mean AUROC improvement
-and a mean sensitivity improvement over m=1. IF full and PCA error 95% were
-adopted; IF PCA95 and PCA error k20 remain reported scored settings.
+Rule R-a (`D20b_rules.md`) adopts m=5 for a detector if, compared with m=1:
+
+- the all-activity mean AUROC does not decrease,
+- the mean sensitivity increases, and
+- the mean false-alarm rate on known test windows is at most 0.055.
+
+IF full and PCA error 95% are checked separately. If both pass, m=5 applies to all six existing settings.
 
 ## m=1 vs m=5
 
@@ -33,10 +37,9 @@ correction. See `tests/registered_tests.csv`.
 
 ## Adoption decisions
 
-- IF full: adopted.
-- PCA error 95%: adopted.
-- IF PCA95: reported; not adopted under the recorded R-a decisions.
-- PCA error k20: reported; not adopted under the recorded R-a decisions.
+- IF full: all three conditions met.
+- PCA error 95%: all three conditions met.
+- Both pass, so the rule extends m=5 to all six settings. IF PCA95 and PCA error k20 are reported above; PCA error k5 and k10 have no saved m=5 results.
 
 ## Regression check
 

@@ -12,9 +12,12 @@ participants; an external Phase 3 test is future work.
 
 ## Pre-registered rule
 
-The preregistered adoption rule required both macro-F1 and pooled squats F1
-not to decrease and at least one to improve. RF met the improvement conditions
-and was adopted.
+The preregistered rule (`D20a_rules.md`) adopts balanced weights if the mean
+per-participant macro-F1 is not lower by more than 0.005 and pooled squats F1
+improves by at least 0.05. RF met both conditions (+0.0140 and +0.0558) and was
+adopted. Balanced Logistic Regression was tested under the same rule and not adopted
+(macro-F1 0.897 before and after, pooled squats F1 0.620 to 0.610); the Holm family
+covers both models.
 
 ## RF before/after
 

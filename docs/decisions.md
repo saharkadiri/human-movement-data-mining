@@ -15,6 +15,9 @@ This file records the methodological decisions of the project: what was decided,
 | D16 | Association rules with activity consequent                                  | 4     | Accepted (Revision 2: 2026-12-18)     | 2026-12-17                      |
 | D17 | Clustering k from silhouette and participant-resampling stability           | 4     | Accepted                              | 2026-12-18                      |
 | D18 | P5-09 novelty statistical analysis                                          | 5     | Accepted                              | 2026-12-21                      |
+| D19 | External validation on the dataset's Phase 3 ([preregistration](../results/external_validation/D19_preregistration.md)) | 5 | Preregistered, completed | 2026-12-22 |
+| D20a | Balanced class weights for LR and RF ([preregistration](../extensions/class_weighting/D20a_rules.md)) | 5 | Preregistered; RF adopted, LR not adopted | 2026-12-23 |
+| D20b | Multi-window novelty scores, m = 5 ([preregistration](../extensions/multiwindow_novelty/D20b_rules.md)) | 5 | Preregistered; m = 5 adopted | 2026-12-23 |
 
 ---
 
@@ -116,7 +119,16 @@ Runtimes are not comparable across configurations: the reused LR k5/k10/k20 runs
 - **Cutting (team decision):** the labeled movement is the flagged turn only. Unflagged jogging windows stay excluded because their signals resemble `normal_walk`.
 - The earlier majority-vote `features_v2` was discarded before any model used it.
 
-**Evidence:** flag inspection and figures are in `results/inspection_flags/`. Windows kept at the chosen threshold:
+**Evidence:** all 14,504 windows were rebuilt from the raw recordings, with no mismatch against the stored majority flags.
+
+- 1,201 of 2,467 cutting windows (48.7%) have no flagged sample; the median active fraction for cutting is 0.03.
+- A strict majority rule (> 0.5) would keep only 32.4% of ball_toss and 26.3% of cutting windows; the 0.25 threshold keeps 64.8% and 39.6%.
+- normal_walk and stairs are fully active, so the filter does not change them.
+- The files we have do not document what the raw flag physically marks. This is a limitation.
+
+Figure: [active-fraction histograms](../results/figures/data_quality/active_fraction_histograms_by_activity.png). Counts: [`active_filter_by_activity.csv`](../results/data_quality/active_filter_by_activity.csv).
+
+Windows kept at the chosen threshold:
 
 | Activity    | Kept    |
 | ----------- | ------- |
@@ -211,11 +223,13 @@ Scanning all 1- and 2-feature antecedents over the 50-feature candidate pool (`a
 
 ### Revision 2 (2026-12-18)
 
-**Audit findings on the Revision 1 run (see [`docs/arm_methodological_audit.md`](arm_methodological_audit.md)):**
+**Audit findings on the Revision 1 run (condensed from the 2026-12-18 audit):**
 
 1. **Infeasible validation precision gate across all 15 folds (`0/45` `N` rows, `0/135` threshold rows):** unthresholded confidence + `lift >= 2.0` admitted minority rules down to `0.074` confidence (41.0% of outer rules had `< 0.20`), `lift = 5.0` was mathematically impossible for `lift_weight` (max lift `3.824`), `normal_walk` (`3.935`), and `jump` (`4.117`), and the fallback maximized coverage without precision, defaulting every fold to the lowest-precision `lift = 2.0` option (`mean_val_precision = 0.197–0.208`).
 2. **Unbounded per-activity `OR`-union collapsed held-out precision:** OR-ing 56–75 rules per activity pushed `predicted_windows` to `61%–86%` of windows per activity (`5.34` activities firing per window in Fold 1), collapsing held-out precision to `0.044` (`stairs`), `0.071` (`squats`), `0.102` (`ball_toss`), and `0.110` (`cutting`).
 3. **Diagnostic & schema issues:** comparing schemes solely on `lift >= 3.0` missed the confidence ceiling of tertiles (`<= 0.542` on minority classes vs `0.525–0.962` for quintiles); `arm_rules_by_fold.csv` overwrote `training_class_coverage` with held-out `class_coverage`; and `arm_top_rules.csv` ranked by held-out metrics and allowed redundant overlapping-item rules.
+4. **No conflict resolution between activities:** in fold 1, every window triggered 3 to 7 activities (mean 5.34), so at least 81.3% of activity-window predictions had to be false positives.
+5. **Two meanings of precision:** `arm_top_rules.csv` reports the precision of single rules, while `arm_activity_coverage.csv` reports the precision of an activity's rule set. They must not be compared directly.
 
 **Changes decided (keeping descriptive one-vs-rest evaluation and avoiding classifier conversion):**
 
