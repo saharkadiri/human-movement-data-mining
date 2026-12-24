@@ -166,12 +166,15 @@ Both have adoption rules written in advance and use the training participants on
 ```text
 ├── data/                          # not in Git: raw/, processed/, features/
 ├── docs/
+│   ├── data_inventory.md          # first step: the 26 activities and the choice of 7
+│   ├── data_inventory_decisions.md # inventory decisions (I1-I13)
 │   ├── decisions.md               # every methodological decision
 │   ├── data_quality.md            # known data problems
 │   ├── protocol/                  # evaluation, leakage, novelty, data access, features
 │   └── results/                   # detailed result notes per analysis
 ├── notebooks/                     # 01 to 12, listed below
 ├── results/
+│   ├── data_inventory/            # activity tables and list of kept trials
 │   ├── classification/            # full-feature models (LOPO)
 │   ├── pca/                       # explained variance and PCA sweep
 │   ├── clustering/
@@ -186,7 +189,7 @@ Both have adoption rules written in advance and use the training participants on
 ├── extensions/
 │   ├── class_weighting/
 │   └── multiwindow_novelty/
-├── scripts/                       # window building, LOPO clustering, v1/v2 comparison, checksums
+├── scripts/                       # dataset inventory, window building, LOPO clustering, v1/v2 comparison, checksums
 ├── src/                           # all reusable code
 └── tests/                         # 261 tests
 ```
@@ -239,6 +242,7 @@ python -m nbconvert --to notebook --execute --inplace notebooks/08_novelty.ipynb
 
 | Step | Command | Output |
 | ---- | ------- | ------ |
+| Dataset inventory (optional; `DATA_DIR` = original dataset folder, with `Phase 1 and 2/`) | `python scripts/investigate_dataset.py` | `results/data_inventory/` (except `folders_to_keep.csv`) |
 | Windowing | `python scripts/build_windows.py --force` | `data/processed/windowed_v2/` |
 | Features | `src.features.extract_windowed_feature_dataset` | `data/features/features_v1.csv` |
 | Active-window filter (needs `data/raw`) | `python -m src.active_filter` | `data/features/features_v2.csv`, `results/data_quality/` |

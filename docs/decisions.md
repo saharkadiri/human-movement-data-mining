@@ -19,6 +19,8 @@ This file records the methodological decisions of the project: what was decided,
 | D20a | Balanced class weights for LR and RF ([preregistration](../extensions/class_weighting/D20a_rules.md)) | 5 | Preregistered; RF adopted, LR not adopted | 2026-12-23 |
 | D20b | Multi-window novelty scores, m = 5 ([preregistration](../extensions/multiwindow_novelty/D20b_rules.md)) | 5 | Preregistered; m = 5 adopted | 2026-12-23 |
 
+[Inventory decisions (I1-I13)](data_inventory_decisions.md): the dataset inventory and the choice of the 7 activities, made before the decisions above.
+
 ---
 
 ## P2 — Data processing rules (Phase 2)

@@ -1,0 +1,8 @@
+activity,movement_category,participant_coverage,usable_trials,average_duration_seconds,segmentation_status,selection_justification
+stairs,Dynamic stepping,15,254,3.323740157480315,Partial,"Selected from measured data: 15 participants, 254 usable exo.csv trials, 3.324 s average duration, segmentation=Partial, quality=Good."
+lift_weight,Functional / load handling,15,200,17.5075,Yes,"Selected from measured data: 15 participants, 200 usable exo.csv trials, 17.508 s average duration, segmentation=Yes, quality=Good."
+jump,Dynamic / jumping,15,174,19.396551724137932,Yes,"Selected from measured data: 15 participants, 174 usable exo.csv trials, 19.397 s average duration, segmentation=Yes, quality=Flagged."
+normal_walk,Cyclic locomotion / gait,15,162,20.0,Partial,"Selected from measured data: 15 participants, 162 usable exo.csv trials, 20.000 s average duration, segmentation=Partial, quality=Good."
+ball_toss,Manipulative / upper-body,15,75,18.346666666666668,Yes,"Selected from measured data: 15 participants, 75 usable exo.csv trials, 18.347 s average duration, segmentation=Yes, quality=Good."
+squats,Functional / lower-body,15,50,14.7,Yes,"Selected from measured data: 15 participants, 50 usable exo.csv trials, 14.700 s average duration, segmentation=Yes, quality=Good."
+cutting,Directional / change-of-direction,15,60,42.11666666666667,Yes,"Selected from measured data: 15 participants, 60 usable exo.csv trials, 42.117 s average duration, segmentation=Yes, quality=Good."

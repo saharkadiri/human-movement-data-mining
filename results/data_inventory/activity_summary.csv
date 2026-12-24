@@ -1,0 +1,27 @@
+activity,movement_category,participant_coverage,total_trials,usable_trials,average_duration_seconds,minimum_duration_seconds,maximum_duration_seconds,segmentation_status,data_quality
+stairs,Dynamic stepping,15,254,254,3.323740157480315,1.0749999999999957,9.00500000000001,Partial,Good
+lift_weight,Functional / load handling,15,200,200,17.5075,10.0,26.0,Yes,Good
+jump,Dynamic / jumping,15,175,174,19.396551724137932,5.0,61.0,Yes,Flagged
+normal_walk,Cyclic locomotion / gait,15,162,162,20.0,20.0,20.0,Partial,Good
+incline_walk,Cyclic locomotion / gait,15,110,110,19.990909090909092,19.0,20.0,Partial,Good
+dynamic_walk,Cyclic locomotion / gait,15,79,79,19.873417721518987,10.0,20.0,Partial,Good
+walk_backward,Cyclic locomotion / gait,15,78,78,20.0,20.0,20.0,Partial,Good
+sit_to_stand,Functional / transition,15,75,75,70.76,51.0,135.0,Yes,Flagged
+lunges,Functional / lower-body,15,75,75,42.26266666666666,3.0,134.0,Yes,Flagged
+ball_toss,Manipulative / upper-body,15,75,75,18.346666666666668,15.0,26.0,Yes,Good
+cutting,Directional / change-of-direction,15,60,60,42.11666666666667,30.0,74.0,Yes,Good
+squats,Functional / lower-body,15,50,50,14.7,11.0,19.0,Yes,Good
+turn_and_step,Directional / transition,15,30,30,36.8,26.0,61.0,Yes,Good
+step_ups,Dynamic stepping,15,30,30,27.183333333333334,19.0,40.0,Yes,Flagged
+curb_up,Dynamic stepping,15,25,25,115.08,51.0,155.0,Yes,Good
+tug_of_war,Functional / force task,15,25,25,30.5746,16.0,65.99,Partial,Flagged
+weighted_walk,Cyclic locomotion / loaded gait,15,25,25,20.0,20.0,20.0,Partial,Good
+start_stop,Transitional locomotion,15,15,15,159.92566666666667,114.0,216.0,Yes,Flagged
+poses,Static / pose,15,15,15,111.36733333333333,88.74,147.0,Partial,Flagged
+obstacle_walk,Cyclic locomotion / gait,15,15,15,92.42066666666666,49.0,154.0,Partial,Flagged
+twister,Dynamic / balance,15,15,15,71.841,64.0,80.675,Partial,Flagged
+push,Functional / force task,15,15,15,47.648,27.0,63.475,Partial,Flagged
+meander,Cyclic locomotion / gait,15,15,15,42.833333333333336,26.5,69.94,Partial,Flagged
+curb_down,Dynamic stepping,14,24,24,99.875,67.0,129.0,Yes,Flagged
+tire_run,Cyclic locomotion / gait,14,14,14,56.67214285714285,42.0,69.785,Yes,Flagged
+side_shuffle,Cyclic locomotion / lateral movement,13,13,13,21.271153846153844,10.0,30.0,Yes,Flagged
