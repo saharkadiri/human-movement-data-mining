@@ -186,9 +186,6 @@ def main() -> None:
         activity_main[f"AUROC {setting}"] = activity_main["activity"].map(
             auroc_pivot[setting]
         )
-        participant_main[f"AUROC {setting}"] = participant_main["activity"].map(
-            auroc_pivot[setting]
-        )
 
     activity_main.to_csv(OUT / "activity_similarity.csv", index=False)
     participant_main.to_csv(OUT / "participant_similarity.csv", index=False)
@@ -263,6 +260,8 @@ def write_readme(activity: pd.DataFrame, auroc: pd.DataFrame) -> None:
         "# Post-hoc Phase 3 similarity analysis",
         "",
         "**POST-HOC:** This analysis was not preregistered and explains Phase 3 novelty results.",
+        "",
+        "participant_similarity.csv gives distances only; AUROC is per activity.",
         "",
         "## Method",
         "Median imputation and StandardScaler were fitted on 15 known training participants",

@@ -2,6 +2,8 @@
 
 **POST-HOC:** This analysis was not preregistered and explains Phase 3 novelty results.
 
+participant_similarity.csv gives distances only; AUROC is per activity.
+
 ## Method
 Median imputation and StandardScaler were fitted on 15 known training participants
 and applied to all data. For each new-activity Phase 3 window, k=1 nearest known
