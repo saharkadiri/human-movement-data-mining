@@ -1,0 +1,7 @@
+comparison,activity,auroc_a,auroc_b,interpretation
+IF full vs PCA error 95%,ball_toss,0.27775656387593983,0.4165529840855076,"less inverse, not detection"
+IF full vs PCA error 95%,squats,0.25940760754720926,0.2452714348916492,"less inverse, not detection"
+Mahalanobis vs IF full,ball_toss,0.3969148547773358,0.27775656387593983,"less inverse, not detection"
+Mahalanobis vs IF full,squats,0.3714045793712245,0.25940760754720926,"less inverse, not detection"
+Mahalanobis vs PCA error 95%,ball_toss,0.3969148547773358,0.4165529840855076,"less inverse, not detection"
+Mahalanobis vs PCA error 95%,squats,0.3714045793712245,0.2452714348916492,"less inverse, not detection"
