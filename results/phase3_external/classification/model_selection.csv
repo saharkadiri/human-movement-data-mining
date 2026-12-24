@@ -1,0 +1,3 @@
+model,best_params,cv_macro_f1
+lr,"{""model__C"": 1.0}",0.8918418077221526
+rf,"{""model__max_depth"": 20, ""model__min_samples_leaf"": 1, ""model__n_estimators"": 100}",0.8836001432529395

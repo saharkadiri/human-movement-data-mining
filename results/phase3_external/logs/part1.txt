@@ -1,0 +1,3 @@
+rows=21142 active=17397 zero=['BT13/stairs_2_12_down_on', 'BT18/stairs_3_12_down_on', 'BT19/stairs_3_11_up_on', 'BT19/stairs_3_12_down_on', 'BT21/stairs_2_12_down_on', 'BT22/stairs_3_12_down_on', 'BT24/stairs_2_11_up_on', 'BT24/stairs_2_12_down_on'] nonfinite_lost={'BT18/curb_up_1_1_on': 0, 'BT21/side_shuffle_1_1_on': 0, 'BT23/twister_1_1_on': 0} errors=[]
+
+Recomputed project nonfinite discard counts (window_recording n_discarded): BT18/curb_up_1_1_on lost_windows=0; BT21/side_shuffle_1_1_on lost_windows=0; BT23/twister_1_1_on lost_windows=0
