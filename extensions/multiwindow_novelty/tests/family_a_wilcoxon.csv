@@ -1,0 +1,5 @@
+family,comparison,metric,n_participants,n_nonzero_pairs,mean_difference,wilcoxon_statistic,p_raw,rank_biserial,p_holm
+A,if_full m5 vs if_full m1,auroc,15,15,0.003139915571042451,20.0,0.02154541015625,0.6666666666666666,0.0430908203125
+A,if_full m5 vs if_full m1,sensitivity,15,15,0.004696397379000585,41.0,0.30279541015625,0.31666666666666665,0.30279541015625
+A,pca_error_95 m5 vs pca_error_95 m1,auroc,15,15,0.009172775489477526,0.0,6.103515625e-05,1.0,0.000244140625
+A,pca_error_95 m5 vs pca_error_95 m1,sensitivity,15,15,0.024717812190239476,0.0,6.103515625e-05,1.0,0.000244140625

@@ -1,0 +1,2 @@
+model,macro_f1,balanced_accuracy,saved_macro_f1,saved_balanced_accuracy,best_params
+rf,0.9219627618117768,0.9130494311413591,0.9219627618117768,0.9130494311413591,"{""model__max_depth"": 20, ""model__min_samples_leaf"": 1, ""model__n_estimators"": 100}"

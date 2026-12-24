@@ -54,3 +54,13 @@ results/phase3_external/features_phase3_*.csv
 results/phase3_external/REPORT.md
 results/phase3_external/novelty/scores.csv
 results/phase3_external/**/*.joblib
+
+# Same external-validation outputs, final location
+results/external_validation/similarity_analysis/*.csv
+!results/external_validation/similarity_analysis/activity_similarity.csv
+!results/external_validation/similarity_analysis/participant_similarity.csv
+!results/external_validation/similarity_analysis/correlations.csv
+results/external_validation/features_phase3_*.csv
+results/external_validation/REPORT.md
+results/external_validation/novelty/scores.csv
+results/external_validation/**/*.joblib
