@@ -288,7 +288,7 @@ def test_generated_stats_novelty_csv_schema_and_counts() -> None:
 
 
 def test_novelty_stats_doc_flags_below_chance_activities() -> None:
-    doc_path = Path(__file__).resolve().parent.parent / "docs" / "novelty_stats.md"
+    doc_path = Path(__file__).resolve().parent.parent / "docs" / "results" / "novelty_stats.md"
     text = doc_path.read_text(encoding="utf-8")
     assert "large, statistically significant AUROC gains" not in text
     assert "below chance" in text.lower()

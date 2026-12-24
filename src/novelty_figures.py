@@ -11,8 +11,8 @@ import re
 from src.novelty import summarize_all_activities
 
 
-TABLE_DIR = Path("results/tables")
-FIGURE_DIR = Path("results/figures")
+TABLE_DIR = Path("results/novelty")
+FIGURE_DIR = Path("results/novelty")
 
 
 SETTING_ORDER = [
@@ -276,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
     TABLE_DIR.mkdir(parents=True, exist_ok=True)
     comparison.to_csv(TABLE_DIR / "novelty_comparison.csv", index=False)
     update_report_tables(
-        Path("reports/novelty_pca_results.md"),
+        Path("docs/results/novelty_pca_results.md"),
         pd.read_csv(TABLE_DIR / "novelty_summary_pca.csv"),
     )
     make_figure(comparison)

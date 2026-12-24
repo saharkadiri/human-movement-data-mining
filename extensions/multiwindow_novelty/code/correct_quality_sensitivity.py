@@ -5,7 +5,9 @@ import pandas as pd
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support, roc_auc_score
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / 'results/novelty_extension'
+# Provenance only: quality_scan.csv and the full score tables were not kept,
+# so this script documents the F2 check but cannot be rerun as is.
+OUT = ROOT / 'extensions/multiwindow_novelty/data_quality'
 
 def bootstrap(x, seed=42, n=2000):
     x=np.asarray(x,dtype=float); rng=np.random.default_rng(seed)
@@ -75,7 +77,7 @@ def main():
 
     rows=[]
     for model,file in [('LR','clf_lr_full_predictions.csv'),('RF','clf_rf_full_predictions.csv')]:
-        d=pd.read_csv(ROOT/'results/tables'/file); labs=sorted(d.activity_label_true.unique())
+        d=pd.read_csv(ROOT/'results/classification'/file); labs=sorted(d.activity_label_true.unique())
         d['f2']=d.apply(lambda r:(r.participant_id,r.trial_id) in f2,axis=1)
         for scope,sub in [('pooled',d),('BT01',d[d.participant_id=='BT01'])]:
             for state,part in [('before',sub),('after_F2',sub[~sub.f2])]:

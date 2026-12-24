@@ -2,7 +2,7 @@ from pathlib import Path
 from datetime import datetime,timezone
 import pandas as pd,hashlib,subprocess,json,time
 from sklearn.metrics import f1_score,balanced_accuracy_score
-R=Path(__file__).resolve().parents[3];O=R/'results/phase3_external'
+R=Path(__file__).resolve().parents[3];O=R/'results/external_validation'
 def table(df):
  if df.empty:return '*No rows.*'
  cols=list(df.columns);lines=['| '+' | '.join(cols)+' |','| '+' | '.join(['---']*len(cols))+' |']
@@ -12,11 +12,11 @@ def main():
  t=time.time();allf=pd.read_csv(O/'features_phase3_all.csv');act=pd.read_csv(O/'features_phase3_active.csv');
  report=['# Phase 3 external validation','',f"Preregistration SHA-256: `{hashlib.sha256((O/'D19_preregistration.md').read_bytes()).hexdigest()}`",'', '## Part 0','',f"HEAD: `{subprocess.check_output(['git','rev-parse','HEAD'],cwd=R,text=True).strip()}`",'Baseline pytest: 261 passed. Final pytest result is recorded below.','Equivalence passed with rtol=1e-9, atol=1e-9. Three trial maxima and predictor names are in logs/part0.txt. The initial atol-only comparison showed FFT relative rounding around 1e-15; loader was corrected to the specified relative tolerance.','', '### Window counts','',table(allf.groupby(['activity_label','group']).size().rename('before').reset_index().merge(act.groupby(['activity_label','group']).size().rename('after').reset_index(),how='outer',on=['activity_label','group']).fillna(0)),'',f"No-window trials: {Path(O/'logs/part1.txt').read_text(encoding='utf-8') if (O/'logs/part1.txt').exists() else 'see run log; no separate no-window list persisted' }",'','## Part 3 classification','']
  for p in sorted((O/'classification').glob('*.csv')):report+=['### '+p.stem,'',table(pd.read_csv(p)),'']
- lopo=R/'results/tables/clf_final_full.csv'
+ lopo=R/'results/classification/clf_final_full.csv'
  if lopo.exists():
   lr=pd.read_csv(lopo);ref=[]
   for m,q in lr.groupby('model'):ref.append({'model':m,'mean_macro_f1':q.macro_f1.mean(),'min_macro_f1':q.macro_f1.min(),'max_macro_f1':q.macro_f1.max()})
-  report+=['### LOPO reference from results/tables/clf_final_full.csv','',table(pd.DataFrame(ref)),'']
+  report+=['### LOPO reference from results/classification/clf_final_full.csv','',table(pd.DataFrame(ref)),'']
  pooled=[]
  for model in ['lr','rf']:
   z=pd.read_csv(O/f'classification/predictions_{model}.csv')

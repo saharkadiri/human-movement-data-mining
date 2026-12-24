@@ -22,8 +22,14 @@ ACTIVITIES = (
 C_VALUES = {0.1, 1.0, 10.0}
 WINDOW_COUNTS = {"v1": 14_504, "v2": 12_114}
 RUN_DIRS = {
-    "v1": ROOT / "results" / "tables" / "v1_all_windows",
-    "v2": ROOT / "results" / "tables",
+    "v1": {
+        "full": ROOT / "results" / "sensitivity" / "v1_all_windows",
+        "pca": ROOT / "results" / "sensitivity" / "v1_all_windows",
+    },
+    "v2": {
+        "full": ROOT / "results" / "classification",
+        "pca": ROOT / "results" / "pca",
+    },
 }
 
 
@@ -85,7 +91,8 @@ def _validate_c_values(table: pd.DataFrame, path: Path) -> None:
 
 
 def _validate_run(version: str) -> tuple[set[str], dict[str, pd.DataFrame]]:
-    root = RUN_DIRS[version]
+    full_dir = RUN_DIRS[version]["full"]
+    pca_dir = RUN_DIRS[version]["pca"]
     feature_path = ROOT / "data" / "features" / f"features_{version}.csv"
     features = _read_csv(feature_path)
     expected_windows = WINDOW_COUNTS[version]
@@ -102,7 +109,7 @@ def _validate_run(version: str) -> tuple[set[str], dict[str, pd.DataFrame]]:
 
     tables: dict[str, pd.DataFrame] = {}
     for model in ("lr", "rf"):
-        participant_path = root / f"clf_{model}_full_participant_metrics.csv"
+        participant_path = full_dir / f"clf_{model}_full_participant_metrics.csv"
         participant_table = _read_csv(participant_path)
         _validate_participants(participant_table, participants, participant_path)
         if len(participant_table) != 15:
@@ -114,7 +121,7 @@ def _validate_run(version: str) -> tuple[set[str], dict[str, pd.DataFrame]]:
             raise ValueError(f"{participant_path} does not cover all windows")
         tables[f"{model}_participants"] = participant_table
 
-        pooled_path = root / f"clf_{model}_full_pooled_metrics.csv"
+        pooled_path = full_dir / f"clf_{model}_full_pooled_metrics.csv"
         pooled_table = _read_csv(pooled_path)
         if (
             len(pooled_table) != 1
@@ -124,7 +131,7 @@ def _validate_run(version: str) -> tuple[set[str], dict[str, pd.DataFrame]]:
             raise ValueError(f"{pooled_path} has invalid participant/window coverage")
         tables[f"{model}_pooled"] = pooled_table
 
-        prediction_path = root / f"clf_{model}_full_predictions.csv"
+        prediction_path = full_dir / f"clf_{model}_full_predictions.csv"
         predictions = _read_csv(prediction_path)
         _validate_windows(predictions, version, prediction_path)
         _validate_participants(predictions, participants, prediction_path)
@@ -134,7 +141,7 @@ def _validate_run(version: str) -> tuple[set[str], dict[str, pd.DataFrame]]:
 
     for components in (5, 10, 20):
         model = f"lr_pca_k{components}"
-        participant_path = root / f"clf_{model}.csv"
+        participant_path = pca_dir / f"clf_{model}.csv"
         participant_table = _read_csv(participant_path)
         _validate_participants(participant_table, participants, participant_path)
         if len(participant_table) != 15:
@@ -144,7 +151,7 @@ def _validate_run(version: str) -> tuple[set[str], dict[str, pd.DataFrame]]:
         _validate_c_values(participant_table, participant_path)
         tables[f"{model}_participants"] = participant_table
 
-        prediction_path = root / f"predictions_lr_pca_k{components}.csv"
+        prediction_path = pca_dir / f"predictions_lr_pca_k{components}.csv"
         predictions = _read_csv(prediction_path)
         _validate_windows(predictions, version, prediction_path)
         _validate_participants(predictions, participants, prediction_path)
@@ -153,12 +160,12 @@ def _validate_run(version: str) -> tuple[set[str], dict[str, pd.DataFrame]]:
         _validate_c_values(predictions, prediction_path)
         tables[f"{model}_predictions"] = predictions
 
-    variance_path = root / "pca_explained_variance_lopo.csv"
+    variance_path = pca_dir / "pca_explained_variance_lopo.csv"
     variance = _read_csv(variance_path)
     _validate_participants(variance, participants, variance_path)
     tables["pca_variance"] = variance
 
-    lr_participant_path = root / "clf_lr_full_participant_metrics.csv"
+    lr_participant_path = full_dir / "clf_lr_full_participant_metrics.csv"
     _validate_c_values(tables["lr_participants"], lr_participant_path)
     return participants, tables
 
@@ -264,7 +271,7 @@ def build_comparison() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 def main() -> None:
     comparison, per_class = build_comparison()
-    tables_dir = ROOT / "results" / "tables"
+    tables_dir = ROOT / "results" / "sensitivity"
     tables_dir.mkdir(parents=True, exist_ok=True)
     comparison_path = tables_dir / "sensitivity_v1_vs_v2.csv"
     per_class_path = tables_dir / "per_class_f1_v1_vs_v2.csv"

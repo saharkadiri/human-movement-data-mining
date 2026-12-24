@@ -25,7 +25,7 @@ EXPECTED_FEATURE_WINDOW_COUNT = 14_504
 DEFAULT_INPUT = Path("data") / "features" / "features_v1.csv"
 DEFAULT_OUTPUT = Path("data") / "features" / "features_v2.csv"
 DEFAULT_RAW_DATA_DIR = Path("data") / "raw"
-DEFAULT_REPORT_DIR = Path("results") / "tables"
+DEFAULT_REPORT_DIR = Path("results") / "data_quality"
 
 
 def _validate_threshold(value: float) -> float:

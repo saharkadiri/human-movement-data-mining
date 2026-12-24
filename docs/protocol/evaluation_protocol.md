@@ -38,4 +38,4 @@ The LR and RF parameter grids are deliberately small. A `DummyClassifier(strateg
 
 ## Outputs
 
-`src/models.py` writes one participant-metrics CSV, one pooled-metrics CSV, and one row-level held-out-predictions CSV for each model under `results/tables/`. The `notebooks/04_classification.ipynb` notebook verifies those saved predictions and regenerates participant/pooled summary tables and pooled confusion matrices under `results/figures/`.
+`src/models.py` writes one participant-metrics CSV, one pooled-metrics CSV, and one row-level held-out-predictions CSV for each model under `results/classification/`. The `notebooks/04_classification.ipynb` notebook verifies those saved predictions and regenerates participant/pooled summary tables and pooled confusion matrices in the same folder.

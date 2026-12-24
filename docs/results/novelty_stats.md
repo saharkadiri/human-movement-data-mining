@@ -1,8 +1,8 @@
 # P5-09 — Novelty Detection Statistical Analysis Report
 
-**Authoritative data source:** [`results/tables/stats_novelty.csv`](../results/tables/stats_novelty.csv)  
-**Implementation:** [`src/novelty_stats.py`](../src/novelty_stats.py) (reusing statistical primitives from [`src/stats.py`](../src/stats.py))  
-**Governing decisions:** [D10, D11, and D18](../docs/decisions.md); protocol in [`docs/novelty_protocol.md`](../docs/novelty_protocol.md) (Sections 6.1 and 8.3)
+**Authoritative data source:** [`results/statistics/stats_novelty.csv`](../../results/statistics/stats_novelty.csv)  
+**Implementation:** [`src/novelty_stats.py`](../../src/novelty_stats.py) (reusing statistical primitives from [`src/stats.py`](../../src/stats.py))  
+**Governing decisions:** [D10, D11, and D18](../decisions.md); protocol in [`docs/protocol/novelty_protocol.md`](../protocol/novelty_protocol.md) (Sections 6.1 and 8.3)
 
 ---
 
@@ -36,7 +36,7 @@ Six detector/representation configurations are evaluated from the raw participan
 
 ## 2. Statistical Methodology
 
-All statistical primitives are reused directly from [`src/stats.py`](../src/stats.py) without modification:
+All statistical primitives are reused directly from [`src/stats.py`](../../src/stats.py) without modification:
 
 - **Paired, two-sided Wilcoxon signed-rank test (`compute_wilcoxon_test`, `zero_method="wilcox"`):** Tests the null hypothesis of zero location shift in the paired differences (A minus B), using the signed ranks of the 15 participant-level differences. It does not require the differences to follow a normal distribution, but its location-shift interpretation relies on a symmetry assumption. Exact-zero pairs are excluded from ranking (`zero_method="wilcox"`); in the actual dataset, all 67 tests have `15` non-zero pairs. If all differences were zero, the shared helper returns `statistic = 0`, `p = 1`, `effect_size = 0`.
 - **Difference direction (`A minus B`):** Every test defines paired difference as metric(A) − metric(B). A **positive** mean difference and effect size favor **representation A**; a **negative** mean difference and effect size favor **representation B**.
@@ -61,7 +61,7 @@ The primary family implements the protocol-required evaluation (D10, D18): **7 r
 
 Each test pairs the 15 participants within a single unknown activity. One **Holm-Bonferroni correction** is applied across all **49** primary raw p-values.
 
-### 3.1 Primary Results (`results/tables/stats_novelty.csv`, `family = "primary"`)
+### 3.1 Primary Results (`results/statistics/stats_novelty.csv`, `family = "primary"`)
 
 All 49 rows have `n_participants = 15`, `n_nonzero_differences = 15`, and `metric = auroc`.
 
@@ -144,7 +144,7 @@ The secondary family summarizes **overall participant-level performance** across
 
 The two cross-detector comparisons added to the secondary family compare both Isolation Forest configurations against **PCA error 95%**, chosen a priori to match the 95%-variance representation.
 
-### 4.1 Secondary Results (`results/tables/stats_novelty.csv`, `family = "secondary"`)
+### 4.1 Secondary Results (`results/statistics/stats_novelty.csv`, `family = "secondary"`)
 
 All 18 rows have `activity = all_activities`, `n_participants = 15`, and `n_nonzero_differences = 15`.
 
@@ -223,7 +223,7 @@ The two families answer different questions: the **primary family** asks whether
 
 - **Small sample size (`n = 15` participants):** Exact two-sided Wilcoxon tests with `n = 15` have a minimum achievable raw p-value of \(2 / 2^{15} \approx 6.10 \times 10^{-5}\). Under Holm correction across 49 primary tests, the smallest achievable adjusted p-value is \(49 \times 6.10 \times 10^{-5} \approx 0.00299\), which reduces power for moderate effects.
 - **Fixed set of 7 activities:** Results apply only to leaving out one of the 7 recorded EPIC Lab activities at a time, among active windows (`features_v2.csv`, `active_fraction >= 0.25`). Idle and transition windows are excluded.
-- **Imbalanced activity supports:** Rare activities such as `stairs` and `squats` have fewer windows per participant, which can make per-participant metrics noisier (Section 6 of `docs/novelty_protocol.md`).
+- **Imbalanced activity supports:** Rare activities such as `stairs` and `squats` have fewer windows per participant, which can make per-participant metrics noisier (Section 6 of `docs/protocol/novelty_protocol.md`).
 - **Exploratory secondary family:** The 18 overall participant-average tests (including cross-detector comparisons at 95% variance) are exploratory and weight all 7 activities equally regardless of window count.
 - **Generalizability:** Findings reflect a single cohort (15 participants), fixed detector hyperparameters (D11), and one sensor setup; generalizing to unseen cohorts, sensor layouts, or activities requires external validation.
 

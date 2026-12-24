@@ -34,7 +34,7 @@ from src.splitting import inner_group_kfold_splits, outer_lopo_splits
 
 
 DEFAULT_FEATURES_PATH = Path("data/features/features_v2.csv")
-DEFAULT_RESULTS_DIR = Path("results/tables")
+DEFAULT_RESULTS_DIR = Path("results/novelty")
 ACTIVITIES = (
     "ball_toss", "cutting", "jump", "lift_weight", "normal_walk", "squats", "stairs",
 )

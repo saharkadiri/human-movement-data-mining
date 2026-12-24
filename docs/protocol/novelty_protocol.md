@@ -327,7 +327,7 @@ For each case, detector and representation, include:
 ### 8.3 Code, outputs and tests
 
 - **Isolation Forest implementation:** `src/novelty.py` (P5-02, P5-03). Run both representations with `python -m src.novelty`; optionally select one with `--representation full` or `--representation pca`. The runner uses the default `data/features/features_v2.csv`, or accepts `--features PATH` and `--results-dir PATH`.
-- **Outputs:** `results/tables/novelty_if_full.csv`, `novelty_if_pca.csv`, `novelty_pca_error.csv`, and the summary tables `novelty_summary_if.csv` and `novelty_summary_pca.csv`.
+- **Outputs:** `results/novelty/novelty_if_full.csv`, `novelty_if_pca.csv`, `novelty_pca_error.csv`, and the summary tables `novelty_summary_if.csv` and `novelty_summary_pca.csv`.
 - **Isolation Forest outputs:** `novelty_if_full.csv` and `novelty_if_pca.csv` contain one row per held-out participant × excluded activity case; `novelty_summary_if.csv` summarizes metrics by representation and excluded activity. The PCA output records the final fit's component count and the count/participant split for every inner calibration fit.
 - Dataset: features_v2.csv, identified by its content fingerprint (scripts/dataset_fingerprint.py, value in README.md); byte-level SHA-256 can differ between machines.
 - **Validation:** `tests/test_novelty.py` covers leakage boundaries, cross-fit coverage, PCA fit records, threshold calculation, score orientation, estimator settings, missing-class AUROC, and case/output summaries.

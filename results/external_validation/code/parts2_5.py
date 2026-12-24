@@ -10,7 +10,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import f1_score,balanced_accuracy_score,precision_recall_fscore_support,confusion_matrix,roc_auc_score
-ROOT=Path(__file__).resolve().parents[3];sys.path.insert(0,str(ROOT));OUT=ROOT/'results/phase3_external'
+ROOT=Path(__file__).resolve().parents[3];sys.path.insert(0,str(ROOT));OUT=ROOT/'results/external_validation'
 from src.leakage_checks import get_predictor_columns
 from src.classifiers import make_logistic_regression,make_random_forest,LR_C_GRID,RF_PARAM_GRID
 from src.novelty import isolation_forest_detector,pca_reconstruction_error_detector,participant_balanced_threshold

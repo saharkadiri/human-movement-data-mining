@@ -351,7 +351,7 @@ def test_refactored_if_matches_saved_real_cases(
     row = novelty.evaluate_novelty_case(
         data, participant, activity, representation,
     )
-    saved = pd.read_csv(f"results/tables/novelty_if_{representation}.csv")
+    saved = pd.read_csv(f"results/novelty/novelty_if_{representation}.csv")
     expected = saved[
         (saved.held_out_participant == participant)
         & (saved.unknown_activity == activity)
@@ -514,12 +514,12 @@ def test_all_activities_ci_bounds_and_seed_reproducibility():
 
 
 def test_refactored_isolation_forest_summary_matches_saved_csv():
-    path = Path("results/tables/novelty_summary_if.csv")
+    path = Path("results/novelty/novelty_summary_if.csv")
     if not path.is_file():
         pytest.skip("novelty_summary_if.csv not available")
     raw = pd.concat([
-        pd.read_csv("results/tables/novelty_if_full.csv"),
-        pd.read_csv("results/tables/novelty_if_pca.csv"),
+        pd.read_csv("results/novelty/novelty_if_full.csv"),
+        pd.read_csv("results/novelty/novelty_if_pca.csv"),
     ], ignore_index=True)
     computed = novelty.summarize_novelty(raw)
     saved = pd.read_csv(path)
@@ -534,7 +534,7 @@ def test_refactored_isolation_forest_summary_matches_saved_csv():
 def test_generated_report_tables_match_pca_summary_rounded():
     from src.novelty_figures import PCA_REPRESENTATIONS, build_report_tables
 
-    summary = pd.read_csv("results/tables/novelty_summary_pca.csv")
+    summary = pd.read_csv("results/novelty/novelty_summary_pca.csv")
     by_activity, all_activities = build_report_tables(summary)
     decimal_pattern = r"\b\d+\.\d{4}\b"
 

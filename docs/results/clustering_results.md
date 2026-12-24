@@ -1,6 +1,6 @@
 # Phase 3 clustering results
 
-This note describes the files produced by [`notebooks/06_clustering.ipynb`](../notebooks/06_clustering.ipynb) from `data/features/features_v2.csv`. The reported values below are from the current 12,114-row active-window feature dataset and the notebook's 15-fold participant-level LOPO evaluation. Each fold selects its own K using its training Silhouette scores. Re-run the notebook to regenerate the output files.
+This note describes the files produced by [`notebooks/06_clustering.ipynb`](../../notebooks/06_clustering.ipynb) from `data/features/features_v2.csv`. The reported values below are from the current 12,114-row active-window feature dataset and the notebook's 15-fold participant-level LOPO evaluation. Each fold selects its own K using its training Silhouette scores. Re-run the notebook to regenerate the output files.
 
 The latest run reports three undefined right-foot acceleration correlations in one window. The X, Y, and Z axes are each constant there, so the Pearson correlations are undefined; these are not missing sensor readings. The values remain unchanged in the source CSV and are median-imputed using only each fold's training participants before scaling and clustering.
 
@@ -8,7 +8,7 @@ The latest run reports three undefined right-foot acceleration correlations in o
 
 ### Silhouette-versus-K table
 
-File: [`results/tables/silhouette_vs_k.csv`](../results/tables/silhouette_vs_k.csv)
+File: [`results/clustering/silhouette_vs_k.csv`](../../results/clustering/silhouette_vs_k.csv)
 
 One row summarizes each tested number of clusters. Silhouette is computed on a reproducible, participant-balanced sample of up to 2,000 training rows in each fold, then summarized across folds. This global summary is descriptive; it is not used to select one K for every held-out participant.
 
@@ -39,8 +39,8 @@ K=4 has the highest global mean score (0.243531), followed by K=6 (0.200461) and
 
 Files:
 
-- [`results/tables/clustering_silhouette_by_fold.csv`](../results/tables/clustering_silhouette_by_fold.csv)
-- [`results/tables/clustering_selected_k_by_fold.csv`](../results/tables/clustering_selected_k_by_fold.csv)
+- [`results/clustering/clustering_silhouette_by_fold.csv`](../../results/clustering/clustering_silhouette_by_fold.csv)
+- [`results/clustering/clustering_selected_k_by_fold.csv`](../../results/clustering/clustering_selected_k_by_fold.csv)
 
 The first file records every tested K and its training Silhouette score/status for each LOPO fold. The second records the fold's selected K, its corresponding training Silhouette score, number of training participants, and Silhouette sample size.
 
@@ -64,13 +64,13 @@ The first file records every tested K and its training Silhouette score/status f
 
 ### Silhouette-versus-K figure
 
-File: [`results/figures/silhouette_vs_k.png`](../results/figures/silhouette_vs_k.png)
+File: [`results/clustering/silhouette_vs_k.png`](../../results/clustering/silhouette_vs_k.png)
 
 The x-axis is K and the y-axis is the mean training-fold Silhouette score. Error bars show the standard deviation across participant folds. Larger Silhouette values indicate better separation and cohesion under this metric; they do not measure activity-prediction accuracy or replace fold-specific K selection.
 
 ### Clusters-versus-activity contingency table
 
-File: [`results/tables/clustering_vs_activity.csv`](../results/tables/clustering_vs_activity.csv)
+File: [`results/clustering/clustering_vs_activity.csv`](../../results/clustering/clustering_vs_activity.csv)
 
 This long-form table contains held-out observations assigned using each fold's selected K (K=4 in all 15 folds). Each row gives the count of windows for one activity within one cluster for one held-out participant.
 
@@ -85,13 +85,13 @@ The file has 217 populated combinations across 15 held-out participants. Cluster
 
 ### Readable per-participant contingency tables
 
-File: [`results/tables/clustering_vs_activity_crosstab.csv`](../results/tables/clustering_vs_activity_crosstab.csv)
+File: [`results/clustering/clustering_vs_activity_crosstab.csv`](../../results/clustering/clustering_vs_activity_crosstab.csv)
 
 This wide table has one row per held-out participant and cluster ID, and one column per real activity. The cell values are held-out window counts. The participant column keeps cluster IDs scoped to the fold that produced them; the notebook also displays a separate cross-tab for each participant.
 
 ### Per-participant clustering metrics
 
-File: [`results/tables/clustering_metrics_by_participant.csv`](../results/tables/clustering_metrics_by_participant.csv)
+File: [`results/clustering/clustering_metrics_by_participant.csv`](../../results/clustering/clustering_metrics_by_participant.csv)
 
 One row reports external metrics for the held-out participant in each LOPO fold, using that fold's selected K.
 
@@ -106,7 +106,7 @@ One row reports external metrics for the held-out participant in each LOPO fold,
 
 ### Summary clustering metrics
 
-File: [`results/tables/clustering_metrics_summary.csv`](../results/tables/clustering_metrics_summary.csv)
+File: [`results/clustering/clustering_metrics_summary.csv`](../../results/clustering/clustering_metrics_summary.csv)
 
 This file summarizes the per-participant external scores. `mean` and `std` are calculated across the 15 participant folds; they are not pooled scores over all windows.
 
@@ -131,9 +131,9 @@ The notebook overwrites the result CSVs and PNG when rerun.
 
 ## Phase 4 clustering stability and k selection (`P4-05`, `features_v2.csv`)
 
-Implemented in [`src/clustering_stability.py`](../src/clustering_stability.py) (decision [D17](./decisions.md)) on the 12,114 active windows of `data/features/features_v2.csv` (15 participants, 378 predictors), reusing the exact median `SimpleImputer`, `StandardScaler`, `KMeans(init="k-means++", n_init=10, random_state=42)`, and participant-balanced Silhouette sampling (`<= 2,000` training rows, `seed=42`) from `notebooks/06_clustering.ipynb`.
+Implemented in [`src/clustering_stability.py`](../../src/clustering_stability.py) (decision [D17](../decisions.md)) on the 12,114 active windows of `data/features/features_v2.csv` (15 participants, 378 predictors), reusing the exact median `SimpleImputer`, `StandardScaler`, `KMeans(init="k-means++", n_init=10, random_state=42)`, and participant-balanced Silhouette sampling (`<= 2,000` training rows, `seed=42`) from `notebooks/06_clustering.ipynb`.
 
-### Stability table and selection (`results/tables/clustering_stability.csv`, `clustering_stability_choice.csv`)
+### Stability table and selection (`results/clustering/clustering_stability.csv`, `clustering_stability_choice.csv`)
 
 For `k in 4..12`:
 - `silhouette_mean`, `silhouette_std`: across the 15 LOPO training folds.
@@ -153,7 +153,7 @@ For `k in 4..12`:
 | 11 | 0.1176 ± 0.0093 | 0.6656 ± 0.0792 | 0.6606 (0.5373–0.8775) | 0.2730 | 0.4991 |
 | 12 | 0.1182 ± 0.0076 | 0.7294 ± 0.0830 | 0.7278 (0.5891–0.9564) | 0.2852 | 0.5207 |
 
-**Selected `k = 4`:** highest `silhouette_mean` (`0.2435`) among `k` with `resampling_ari_p05 >= 0.60` (eligible `k`: `4, 5, 7, 9, 10`). Figure: [`results/figures/clustering_stability_vs_k.png`](../results/figures/clustering_stability_vs_k.png).
+**Selected `k = 4`:** highest `silhouette_mean` (`0.2435`) among `k` with `resampling_ari_p05 >= 0.60` (eligible `k`: `4, 5, 7, 9, 10`). Figure: [`results/clustering/clustering_stability_vs_k.png`](../../results/clustering/clustering_stability_vs_k.png).
 
 ### Limitations
 
